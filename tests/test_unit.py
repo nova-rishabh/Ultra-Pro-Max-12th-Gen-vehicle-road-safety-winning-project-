@@ -180,3 +180,14 @@ def test_non_violator_tag_purged_after_keep_s(config):
 def test_unknown_role_rejected(config):
     with pytest.raises(ValueError):
         RoadsideUnit("X", "bridge", 0.0, config, None, None, None, False, None)
+
+
+def test_untagged_vehicle_does_not_take_next_vehicles_tag(config):
+    u = stretch(config)["U1"]
+    u.on_radar(RadarReading("U1", 10.0, 1, 50.0, 1, 39.0))  # two-wheeler, no tag
+    u.on_radar(RadarReading("U1", 10.6, 2, 50.0, 1, 39.0))  # car
+    u.on_tag(TagRead("U1", 10.6, "cartag"))
+    for t in (11.0, 11.6, 12.0):
+        u.tick(t)
+    tagged = {e["track_id"]: e["tagged"] for e in u.log if e["kind"] == "pass"}
+    assert tagged == {1: False, 2: True}

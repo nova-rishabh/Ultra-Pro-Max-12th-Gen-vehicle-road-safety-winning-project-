@@ -53,6 +53,7 @@ class _State:
     tags: list[TagRead] = field(default_factory=list)
     upstream_pool: list[PassReport] = field(default_factory=list)
     history: dict[str, PassReport] = field(default_factory=dict)
+    recent: list[float] = field(default_factory=list)  # measurement times of recently finalised passes
     sign: SignState | None = None
     msg_count: int = 0
     record_count: int = 0
@@ -117,6 +118,7 @@ class RoadsideUnit:
         for p in ready:
             self._state.pending.remove(p)
             out += self._finalise_pass(p, t)
+            self._state.recent.append(p.t)
         self._drop_stale(t)
         if self._state.sign is not None and self._state.sign.until_t <= t:
             self._state.sign = None
@@ -182,8 +184,14 @@ class RoadsideUnit:
         return self._route_record(record, r.t, 0)
 
     def _attach_tag(self, p: _Pending) -> str | None:
+        """The nearest tag read within the window that no other measured vehicle is closer to.
+
+        Without the second condition an untagged two-wheeler would take the next car's read.
+        """
         window = self.stretch_cfg["tag_window_s"]
-        near = [tr for tr in self._state.tags if abs(tr.t - p.t) <= window]
+        others = [q.t for q in self._state.pending] + [t for t in self._state.recent if t != p.t]
+        near = [tr for tr in self._state.tags if abs(tr.t - p.t) <= window
+                and all(abs(tr.t - q) >= abs(tr.t - p.t) for q in others)]
         if not near:
             return None
         best = min(near, key=lambda tr: abs(tr.t - p.t))
@@ -267,6 +275,7 @@ class RoadsideUnit:
         self._state.upstream_pool = keep
         self._state.history = {h: r for h, r in self._state.history.items() if t - r.t <= self.keep_s}
         self._state.tags = [tr for tr in self._state.tags if t - tr.t <= 2 * tag_window]
+        self._state.recent = [r for r in self._state.recent if t - r <= 2 * tag_window]
 
     # ------------------------------------------------------------------ records and radio
 
