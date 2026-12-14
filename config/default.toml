@@ -58,3 +58,13 @@ volume_factor = 1.0        # design: multiplies every class's hourly volume (fin
 wrong_way_per_hour = 0.0   # assumption: synthetic wrong-way tracks injected per hour (swept by the wrongway experiment)
 minutes = 60
 seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+[video]
+mog2_history = 500         # assumption: OpenCV MOG2 default, frames of background memory
+mog2_var_threshold = 16.0  # assumption: OpenCV MOG2 default, pixel-to-background distance for foreground
+detect_shadows = true      # design: MOG2 marks shadows separately; they are dropped from the vehicle mask
+kernel_px = 5              # assumption: morphological open/close kernel size in pixels
+min_area_px = 400.0        # assumption: smallest contour counted as a vehicle; tune per video
+max_match_px = 60.0        # assumption: largest centroid jump between frames for the same vehicle
+max_missed_frames = 5      # assumption: frames a vehicle may go undetected before its track ends
+frame_tolerance = 15       # assumption: max frames between a hand-timed and a software crossing to pair them (0.5 s at 30 fps)

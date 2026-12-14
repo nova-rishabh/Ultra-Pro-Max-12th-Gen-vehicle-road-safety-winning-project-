@@ -35,3 +35,11 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | LoRa duty-cycle limit | not modelled | | India's limit not found; listed as a limitation |
 | Traffic volume and mix | from our road video | volume x1 and x2 | Our own count |
 | Traffic speeds | from our road video | | Our own measurement |
+| Video: MOG2 background history | 500 frames | | Assumption; OpenCV default |
+| Video: MOG2 variance threshold | 16 | | Assumption; OpenCV default |
+| Video: shadows dropped from the vehicle mask | yes | | Design choice |
+| Video: morphological kernel | 5 px | | Assumption |
+| Video: minimum vehicle contour area | 400 px | | Assumption; tune per video |
+| Video: largest centroid jump for the same vehicle | 60 px per frame | | Assumption |
+| Video: frames a vehicle may be lost before its track ends | 5 | | Assumption |
+| Video: hand-timed vs software crossing pairing tolerance | 15 frames | | Assumption (0.5 s at 30 fps) |
