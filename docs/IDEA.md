@@ -13,8 +13,8 @@ Drivers and riders of every vehicle type on two-lane rural highways: at blind cu
 
 ## 4. Proposed solution
 Solar roadside units that see every vehicle with radar and talk to each other over LoRa radio, with no mobile network.
-- **At a blind curve,** the unit on one side detects an oncoming vehicle and the sign on the other side warns: "Vehicle coming, 40 km/h". Vehicles with V2V also get the warning by radio.
-- **Through a village,** a chain of units shows a speeding driver their speed, then checks at the next units whether the same vehicle slowed. A vehicle still over the limit at three units in a row gets a violation record with its FASTag ID and a plate photo, passed unit to unit to the nearest police post or toll plaza for an e-challan.
+- **Through a village,** a chain of units shows a speeding driver their speed, then checks at the next units whether the same vehicle stayed slow. A vehicle still over the limit at three units in a row gets a violation record with its FASTag ID and a plate photo, passed unit to unit to the nearest police post or toll plaza for an e-challan.
+- **At a blind curve,** the same units can also warn: the unit on one side detects an oncoming vehicle and the sign on the other side shows "Vehicle coming, 40 km/h". Vehicles with V2V also get the warning by radio.
 - **A dashboard** shows where and when people speed or drive the wrong way, and what share of drivers slowed after each sign.
 
 ## 5. Novelty
@@ -26,7 +26,8 @@ Full comparison: [PRIOR_ART.md](PRIOR_ART.md). We don't claim to be first at any
 - **Already exists, and we credit it:** blind-curve warning poles (Roads that Honk on the Jammu-Srinagar highway, 2017; Japan; China), roadside units for unconnected cars (ETSI Collective Perception), toll tags used against speeders (E-ZPass, 2014), V2V itself.
 
 ## 6. Road safety impact
-- **Target outcomes:** more hidden-vehicle encounters at curves warned in time; more speeding drivers slowing down in village stretches; repeat speeders identified.
+- **Target outcomes:** more speeding drivers slowing down, and staying slow, through village stretches; repeat speeders identified; more hidden-vehicle encounters at curves warned in time.
+- **Real-road evidence:** on [TBD: road], two cameras 250 m apart measured how many drivers sped up again after [TBD: the sign], and whether our matching software recognised the same vehicles [TBD from results/realmatch.csv].
 - **How we measure it:** the units measure the share of drivers who slowed after each warning, per sign and per hour of day. In our simulation on real roads, with real traffic speeds we filmed: [TBD from results/mix.csv and results/measure.csv].
 
 ## 7. Evidence

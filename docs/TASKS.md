@@ -10,7 +10,7 @@ Owners: **S** Shaurya (code), **A** Aaryav (creative and everything else), **R**
 - [ ] T03 S: Pick scenario A (curve) and scenario B (village) roads per TRD section 5. Write name, lat/lon and why in DECISIONS.md. Ask Aaryav where he'll film; prefer B = the filmed road.
 - [ ] T04 S: `velink/privacy.py`, `velink/rules.py` with their tests passing.
 - [ ] T05 S: `velink/match.py` and `velink/lora.py` with their tests passing.
-- [ ] T06 A: Find the filming spot (roof or shop by a fast divided road, owner's OK). Measure the distance between two landmarks. Tell Shaurya the road.
+- [ ] T06 A: Find two filming spots about 250 m apart on the same fast road (roof or shop, owner's OK): A at a speed-limit or village-entry sign, B after it. Find a second person to hold phone B. Measure the landmarks in each view and the A-to-B distance. Tell Shaurya the road.
 - [ ] T07 A: First pass of IDEA.md wording (parts 1 to 5).
 - [ ] T08 A: Deck outline: 10 slide titles and one line each.
 - [ ] T09 R: Review and merge T04, T05.
@@ -19,15 +19,16 @@ Owners: **S** Shaurya (code), **A** Aaryav (creative and everything else), **R**
 - [ ] T10 S: `velink/unit.py` (curve, stretch, gateway) with `tests/test_unit.py` passing.
 - [ ] T11 S: Build both SUMO networks from OSM; commit the OSM file, `.net.xml` and the commands in `sim/network/README.md`.
 - [ ] T12 S: `sim/sensors.py`, `sim/truth.py`, `sim/run.py` for the village scenario: smoke test passes (TEST_PLAN 2).
-- [ ] T13 A: Film 1 hour daytime + 15 min dusk (PLAN.md section 8). Hand count by vehicle class for 15 minutes. **By 6 pm.**
-- [ ] T14 A: Hand-time 30 vehicles: crossing frame at each landmark, into `road-video/ground_truth.csv`.
+- [ ] T13 A: Film 1 hour daytime on both phones at once, synced by a phone-call countdown, plus 15 min dusk on phone A (PLAN.md section 8). Note 5 easy-to-spot vehicles passing both. Hand count by vehicle class for 15 minutes. **By 6 pm.**
+- [ ] T14 A: Hand-time 30 vehicles: crossing frame at each landmark, into `road-video/ground_truth.csv`. Hand-match 30 other vehicles between video A and video B (frame in each), into `road-video/ground_truth_match.csv`.
 - [ ] T15 A: Cost table: radar, microcontroller, LoRa radio, UHF FASTag reader, camera, LED sign, solar panel and battery, pole, enclosure, with real prices and links.
 - [ ] T16 R: Review and merge T10 to T12.
 
 ## Thu 17 Dec
 - [ ] T17 S: Flow 2 end to end in SUMO: pass reports, matching, signs, drivers, violations to the gateway, authority inbox.
 - [ ] T18 S: Flow 1 end to end in SUMO on the curve: detections, signs, encounters and "warned in time" in truth.
-- [ ] T19 S: `road-video/speed_from_video.py` and `check.py` on Aaryav's footage; real traffic into `traffic.toml` (placeholders gone).
+- [ ] T19 S: `road-video/speed_from_video.py` and `check.py` on both videos; real traffic into `traffic.toml` (placeholders gone).
+- [ ] T19b S: `road-video/match_real.py` (TRD section 7): real matching test, `results/realmatch.csv`.
 - [ ] T20 A: Video script (20 s problem, 70 s working solution, 30 s impact), shown to Rishabh before recording.
 - [ ] T21 A: Deck draft.
 - [ ] T22 R: **50% check, night:** run both flows end to end. If either fails, cut per PLAN.md section 10 tonight and log it in DECISIONS.md.

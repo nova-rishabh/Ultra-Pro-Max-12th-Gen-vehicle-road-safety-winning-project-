@@ -218,6 +218,13 @@ Speed-up: `v2v_share` and the V2V side of `mix` don't change traffic, so one SUM
 - Known weak spots, to report: vehicles hiding each other, two-wheelers close together, headlight glare at dusk, camera shake.
 - Privacy: no frames with readable plates or faces are committed; only CSVs and, at most, a blurred clip.
 
+### Two cameras and the real matching test (road-video/match_real.py)
+- Two videos, camera A (at a sign) and camera B (about 250 m after it), each with its own `calibration.json` entry including `camera` ("A" or "B") and `position_m` (B minus A, measured along the road).
+- Clock sync: `sync_offset_s` per video from the counted "3, 2, 1, now" on a phone call, then refined with the 5 noted landmark vehicles: offset = median of (t_B - t_A - gap / v_A) for those vehicles. The 5 sync vehicles are excluded from scoring.
+- `speed_from_video.py` runs on each video. `match_real.py` turns each row into a `PassReport` (no tag, `direction` from the video) and calls `velink.match.match()` with the real gap, so the product code is tested on real traffic.
+- Check: `ground_truth_match.csv` lists 30 vehicles matched by hand (`vehicle_note, frame_A, frame_B`). Output `results/realmatch.csv`: correct, wrong, ambiguous, unmatched, and the share of matched vehicles faster at B than at A, with the mean speed change.
+- State plainly: this tests time-based matching only (no FASTag in video), on one road, one hour.
+
 ## 8. Dashboard (dashboard/app.py)
 `streamlit run dashboard/app.py`. Reads `sim/out/<run>/` and `results/`. Pages: Map (units on both roads, pydeck), Curve (timeline of detections, sign states, encounters warned or not), Village (per sign: warned, matched, share who slowed), Records (violations and wrong-way, hashed IDs only), Results (each experiment's chart and table). No live SUMO connection needed; it replays a finished run.
 

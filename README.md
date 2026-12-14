@@ -1,6 +1,6 @@
 # VE Link (working name)
 
-Roadside units that see every vehicle on dangerous rural stretches, warn drivers about what they can't see and about their speed, and check whether they slowed down. Road Safety Hackathon 2027, CoERS IIT Madras with PanIIT. Team T1.
+Roadside units for rural roads through villages: they show speeding drivers their speed, check further down the road whether the same vehicle stayed slow, and record only drivers who ignored the warning. The same units warn about oncoming vehicles at blind curves. Road Safety Hackathon 2027, CoERS IIT Madras with PanIIT. Team T1.
 
 > Work in progress. Plan: [docs/PLAN.md](docs/PLAN.md). Product: [docs/PRD.md](docs/PRD.md). Design: [docs/TRD.md](docs/TRD.md). Tests: [docs/TEST_PLAN.md](docs/TEST_PLAN.md). Tasks: [docs/TASKS.md](docs/TASKS.md). AI agents: read [AGENTS.md](AGENTS.md) first.
 

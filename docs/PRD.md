@@ -21,6 +21,8 @@ Version 1.0, Mon 14 Dec 2026. Owner of this file: Rishabh (changes through [DECI
 | Researchers | Data | An anonymised dataset |
 
 ## 3. What the product does
+**Priority: Flow 2 leads.** In India's 2023 figures (press-reported), straight roads had about 67% of accidents, and curves, potholes and steep grades together 14.47%. Blind-curve warnings also already exist ([PRIOR_ART.md](PRIOR_ART.md)). So the pitch, README and video lead with Flow 2; Flow 1 is a secondary feature of the same units. Numbering stays as is.
+
 ### Flow 1: hidden-vehicle warning (blind curve)
 - F1.1 One unit on each side of a blind curve watches its approach with radar.
 - F1.2 When a vehicle approaches, the unit sends a detection over LoRa to the unit on the other side, with speed and time to arrival.
@@ -45,9 +47,10 @@ Version 1.0, Mon 14 Dec 2026. Owner of this file: Rishabh (changes through [DECI
 - D5 Charts of every experiment's results.
 
 ### Real traffic from a real road
-- V1 One hour of video of a fast road, filmed from private property.
+- V1 One hour of video of a fast road from two phones about 250 m apart (A at a speed or village sign, B after it), filmed from private property.
 - V2 Software extracts each vehicle's speed and direction from the video.
 - V3 The simulation uses the real traffic volume, vehicle mix and speeds from V1 and V2.
+- V4 Our matching code (`velink/match.py`) runs on the real speeds from both phones: the same vehicle recognised at A and B, checked by hand, and the share of drivers faster at B than at A.
 
 ## 4. Requirements that limit the design
 - R1 No mobile network needed anywhere except the gateway.
@@ -74,6 +77,7 @@ Version 1.0, Mon 14 Dec 2026. Owner of this file: Rishabh (changes through [DECI
 | M5 | Time for a record to reach the gateway, at 0 to 20% radio loss | Experiment `offline` |
 | M6 | M1 and M3 in heavy rain | Experiment `rain` |
 | M7 | Speed error of our video method against 30 hand-timed vehicles | `road-video` |
+| M8 | On real traffic: vehicles matched correctly between two cameras 250 m apart, ambiguous ones, and the share faster at B than at A | `road-video/match_real.py` |
 
 Targets: M3 zero false fines at the chosen tolerance; M7 mean error under 5 km/h. We report what we get, whether or not we meet them.
 

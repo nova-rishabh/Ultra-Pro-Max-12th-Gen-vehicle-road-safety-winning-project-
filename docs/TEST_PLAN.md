@@ -57,6 +57,7 @@ We report whatever the numbers are. "Passed" means the experiment ran properly a
 - `check.py`: mean absolute speed error on the 30 hand-timed vehicles, plus the 3 worst cases with a reason (hidden, two vehicles merged, glare).
 - Vehicles counted by software vs the hand count for the same 15 minutes.
 - Dusk clip: same check, reported separately in the failure section.
+- `match_real.py`: on the 30 hand-matched vehicles, report correct, wrong, ambiguous and unmatched matches. A wrong match is the worst error (it could fine the wrong driver), so list every one with a reason.
 
 ## 5. Release checks (Sat 19)
 - Delete the local clone, clone fresh, follow the README word for word on a second laptop if possible. Every command works.

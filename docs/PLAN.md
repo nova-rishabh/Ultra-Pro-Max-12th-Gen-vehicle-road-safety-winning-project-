@@ -30,7 +30,7 @@ Hard deadline Sun 20 Dec 2026 (no time given). **Our deadline: Sat 19 Dec, 9 pm.
 Rule: nobody merges their own pull request. Rishabh merges.
 
 ## 3. The system in one paragraph
-Roadside units on a dangerous rural stretch see every vehicle with radar, so they work for vehicles without V2V. At a blind curve, the unit on one side tells the unit on the other side over LoRa and its sign warns the oncoming driver (Flow 1). Along a village stretch, the first unit shows a speeding driver their speed and the next units check whether the same vehicle slowed; three units in a row over the limit makes a violation record with the vehicle's FASTag ID (Flow 2). Records travel unit to unit to the nearest point with a network. A dashboard shows where people speed and what share of drivers slowed after each sign. Full idea: [IDEA.md](IDEA.md).
+Roadside units on a dangerous rural stretch see every vehicle with radar, so they work for vehicles without V2V. **The lead (Flow 2):** along a village stretch, the first unit shows a speeding driver their speed and the next units check whether the same vehicle stayed slow; three units in a row over the limit makes a violation record with the vehicle's FASTag ID. **Secondary (Flow 1):** at a blind curve, the unit on one side tells the unit on the other side over LoRa and its sign warns the oncoming driver. Curve warnings already exist ([PRIOR_ART.md](PRIOR_ART.md)), and curves are a small share of crashes, so the pitch, README and video lead with Flow 2. The flow numbers stay as they are, so code and tests don't change. Records travel unit to unit to the nearest point with a network. A dashboard shows where people speed and what share of drivers slowed after each sign. Full idea: [IDEA.md](IDEA.md).
 
 ## 4. What we build (and what we don't)
 **We build:** the unit's logic in Python, a SUMO simulation of two real road stretches that runs that logic, a speed-from-video script for real traffic, experiments, a dashboard.
@@ -93,11 +93,14 @@ Each one runs from `python sim/experiments.py <name>` and writes `results/<name>
 5. **offline:** time for a violation record to reach the gateway over the LoRa chain, at 0 to 20% packet loss.
 6. **rain:** experiments 1 and 3 with lower radar detection, for the failure section.
 Plus **video:** speed error of `speed_from_video.py` against 30 hand-timed vehicles (mean absolute error, km/h).
+Plus **realmatch:** on the two real videos, how many vehicles our `velink/match.py` matches correctly between camera A and camera B (checked against 30 vehicles matched by hand), how many are ambiguous, and how many drivers were faster at B than at A.
 
 ## 8. The road video (Aaryav)
-- One hour of daytime traffic on a fast road outside the city (a state or national highway, or a busy rural road), plus 15 minutes at dusk for the failure section.
+- **Two phones, two people, filming at the same time, about 250 m apart** on the same fast road outside the city (a state or national highway, or a busy rural road through a village). Phone A at a speed-limit sign or a village-entry sign; phone B about 250 m further on, in the direction of traffic. This gives real data on whether drivers speed up again after a sign, and tests our vehicle matching on real traffic.
+- One hour of daytime traffic on both phones together, plus 15 minutes at dusk on phone A for the failure section.
+- **Syncing the two clocks:** start both recordings, then put the two phones on a call and count "3, 2, 1, now" so both videos record the same moment. Also note 5 easy-to-spot vehicles (a bus, a coloured truck) passing both phones, with the time each passes; these fix the clocks precisely.
 - From private property with the owner's OK: a roof, shop or terrace. Nothing goes on the road and nobody stands on it.
-- Phone fixed on a tripod or ledge, looking across the road, not along it. Two fixed landmarks (poles, trees, markings) in frame. Measure the distance between them (tape, or Google Maps' measure tool) and write it down.
+- Each phone fixed on a tripod or ledge, looking across the road, not along it. Two fixed landmarks (poles, trees, markings) in each frame. Measure the distance between them (tape, or Google Maps' measure tool) and the distance from phone A to phone B along the road, and write them down.
 - Count vehicles by type for 15 minutes by hand (two-wheeler, car, truck, bus, auto). Note the place, date, time, weather and any speed limit sign.
 - Raw video stays private (number plates and faces). The repo gets the extracted CSV and, at most, a blurred clip.
 - Deadline: filmed by Wed 16, 6 pm, so the simulation can use it on Thursday.
@@ -106,8 +109,8 @@ Plus **video:** speed error of `speed_from_video.py` against 30 hand-timed vehic
 | Day | Shaurya | Aaryav | Rishabh |
 |---|---|---|---|
 | **Tue 15** | Install SUMO; pick both road stretches; `velink/` messages, unit, rules with tests | Find the filming spot; start the 8-part idea text from IDEA.md; deck outline | Add Shaurya and Aaryav to the repo; review the plan |
-| **Wed 16** | Flow 2 end to end in SUMO (detect, warn, check, violation, hand-off); start Flow 1 | Film the road; hand-time 30 vehicles; cost table with real prices | Review Tue's pull requests and idea text |
-| **Thu 17** | Flow 1 end to end; `speed_from_video.py` on the footage; traffic mix from the counts. **Night: the 50% check** | Deck draft; video script | **50% check:** run both flows end to end. Not working means we cut (section 10) that night |
+| **Wed 16** | Flow 2 end to end in SUMO (detect, warn, check, violation, hand-off); start Flow 1 | Film the road with two phones; hand-time 30 vehicles; hand-match 30 vehicles across both videos; cost table with real prices | Review Tue's pull requests and idea text |
+| **Thu 17** | Flow 1 end to end; `speed_from_video.py` on both videos; `match_real.py`; traffic mix from the counts. **Night: the 50% check** | Deck draft; video script | **50% check:** run both flows end to end. Not working means we cut (section 10) that night |
 | **Fri 18** | Experiments 1 to 6; dashboard; README technical sections and results, including failures | Record screen captures; edit the video; finish the deck | Review everything; idea text final |
 | **Sat 19** | Fixes from review; fresh clone, follow the README, check it runs | Final video (2 min max) and deck (10 slides max) | Full check against the rules; everything ready by 9 pm |
 | **Sun 20** | Buffer | Buffer | Submit on Unstop early in the day |
@@ -117,7 +120,7 @@ Plus **video:** speed error of `speed_from_video.py` against 30 hand-timed vehic
 2. Rain runs (keep one sentence on radar in rain, from sources).
 3. LoRa loss sweep (keep a single delay number).
 4. Dashboard map polish (a table is enough).
-Never cut: experiment 1 (V2V alone vs our units), experiment 3 (false fines), the real video data, the honest failure section.
+Never cut, in priority order: experiment 3 (false fines), experiment 2 (measured vs true share who slowed), the two-camera real matching test, experiment 1 (V2V alone vs our units), the real video data, the honest failure section.
 
 ## 11. How we work
 - Every session, human or AI, starts by reading this file, [DECISIONS.md](DECISIONS.md) and the last 10 lines of [LOG.md](LOG.md), and ends by adding a line to LOG.md.

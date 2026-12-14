@@ -14,3 +14,6 @@ One line per decision, newest at the bottom. Never edit an old line; a reversal 
 | 14 Dec | Stack and experiments as in PLAN.md sections 6 and 7 | Set by Claude, which Rishabh asked to own the plan | Rishabh |
 | 14 Dec | Repo stays public; no licence file (all rights reserved) | Rishabh's answers | Rishabh |
 | 14 Dec | Claude writes PRD, TRD, test plan, task list and the repo skeleton (interfaces, config, stubs, pytest); Shaurya writes all the code from Tue 15 | Rishabh: plan and set up everything before coding starts | Rishabh |
+| 15 Dec | Lead the pitch, README and video with Flow 2 (village stretch); Flow 1 (curve) is secondary | Straight roads ~67% of accidents vs curves+potholes+grades 14.47% (2023, press); curve warnings already exist | Rishabh |
+| 15 Dec | Film with two phones about 250 m apart (A at a sign, B after it); new real matching test (T19b, results/realmatch.csv) | Real data on drivers speeding up after a sign; tests velink.match on real traffic | Rishabh |
+| 15 Dec | Plan frozen: no more doc changes unless a task can't be done as written | Rishabh: stop changing, let Shaurya start | Rishabh |
