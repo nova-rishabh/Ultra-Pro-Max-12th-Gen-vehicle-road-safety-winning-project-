@@ -1,0 +1,59 @@
+"""docs/TEST_PLAN.md section 1, match."""
+
+from velink.match import match
+from velink.messages import PassReport
+
+GAP, WMIN, WFRAC, AMB = 250.0, 1.5, 0.2, 1.0
+
+
+def rep(t: float, speed: float = 60.0, tag: str | None = None, direction: int = 1, src: str = "U1") -> PassReport:
+    return PassReport(src, t, speed, direction, tag, False, False)
+
+
+def run(new, upstream):
+    return match(new, upstream, GAP, WMIN, WFRAC, AMB)
+
+
+def test_tag_match_wins_even_when_time_is_off():
+    up = rep(0.0, tag="aa")
+    result = run(rep(100.0, tag="aa", src="U2"), [rep(0.0), up])
+    assert result.method == "tag" and result.report is up
+
+
+def test_time_match_inside_window():
+    up = rep(0.0)  # 60 km/h -> expected arrival 15.0 s, window 3.0 s
+    result = run(rep(15.8, src="U2"), [up])
+    assert result.method == "time" and result.report is up
+
+
+def test_no_match_outside_window():
+    assert run(rep(19.0, src="U2"), [rep(0.0)]).method == "none"
+
+
+def test_ambiguous_when_two_candidates_close():
+    a, b = rep(0.0), rep(0.4)
+    result = run(rep(15.2, src="U2"), [a, b])
+    assert result.method == "ambiguous" and result.report is None
+
+
+def test_nearest_taken_when_second_is_far_enough():
+    a, b = rep(0.0), rep(1.5)
+    result = run(rep(15.0, src="U2"), [a, b])
+    assert result.method == "time" and result.report is a
+
+
+def test_opposite_direction_never_matched():
+    assert run(rep(15.0, src="U2"), [rep(0.0, direction=-1)]).method == "none"
+    assert run(rep(15.0, tag="aa", src="U2"), [rep(0.0, tag="aa", direction=-1)]).method == "none"
+
+
+def test_consumed_report_not_matched_twice():
+    up = rep(0.0)
+    pool = [up]
+    first = run(rep(15.0, src="U2"), pool)
+    pool.remove(first.report)
+    assert run(rep(15.1, src="U2"), pool).method == "none"
+
+
+def test_empty_upstream():
+    assert run(rep(15.0, src="U2"), []).method == "none"
