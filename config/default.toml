@@ -17,6 +17,13 @@ keep_s = 600.0            # design choice: non-violators' hashes deleted after 1
 share = 0.0               # swept 0 to 1; only new vehicles from Oct 2028 (docs/SOURCES.md)
 range_m = 300.0           # assumption
 
+[relay]
+enabled = false           # opt in with --relay for a village run
+demo_share = 1.0          # --relay default, override with --set v2v.share=...
+warning_interval_s = 10.0 # simulated local warning cadence
+max_carriers = 4          # distinct other vehicles per incident
+cooldown_s = 240.0        # incident time to incident time, per origin
+
 [drivers]
 reaction_s = 2.5          # commonly used reaction time; IRC source to be added
 true_compliance = 0.5     # swept 0 to 1; an input, never a result
