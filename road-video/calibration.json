@@ -1,0 +1,18 @@
+{
+  "_help": "One entry per video in road-video/raw/. Lines are pixel segments across the road; distance_m is measured along the road between them (docs/TRD.md section 7).",
+  "videos": [
+    {
+      "file": "EXAMPLE.mp4",
+      "place": "",
+      "date": "",
+      "start_time": "",
+      "weather": "",
+      "posted_limit_kmh": null,
+      "fps": 30,
+      "line_a": [[0, 0], [0, 0]],
+      "line_b": [[0, 0], [0, 0]],
+      "distance_m": 0.0,
+      "direction_names": {"+1": "", "-1": ""}
+    }
+  ]
+}

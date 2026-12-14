@@ -6,7 +6,8 @@ venv/
 .pytest_cache/
 
 # Raw road video: never commit (number plates, faces)
-road-video/raw/
+road-video/raw/*
+!road-video/raw/README.md
 *.mp4
 *.mov
 
@@ -16,3 +17,4 @@ sim/out/
 # Local
 .env
 .DS_Store
+road-video/out/

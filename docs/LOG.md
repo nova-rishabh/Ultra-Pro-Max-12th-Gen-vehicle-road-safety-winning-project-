@@ -7,3 +7,5 @@ Format: `YYYY-MM-DD HH:MM | who | what | where`
 - 2026-12-14 19:30 | Rishabh, Shaurya, Aaryav | Call: chose Aaryav's VE Link idea; set roles | call
 - 2026-12-14 22:00 | Claude (Rishabh's) | Checked the facts (V2V draft rule, FASTag, prior art, event rules); refined the idea | docs/SOURCES.md, docs/IDEA.md
 - 2026-12-14 23:00 | Claude (Rishabh's) | Wrote the build plan, assumptions, decisions, README skeleton and agent rules | docs/, README.md, AGENTS.md
+- 2026-12-15 00:30 | Claude (Rishabh's) | Wrote PRD, TRD (architecture, fixed interfaces, algorithms, sim design, file formats), TEST_PLAN, TASKS (T01 to T32); set up config/default.toml, velink/ messages and config (working) plus stubs, sim/, road-video/, dashboard/ placeholders, pyproject, tests; pytest 4 passed on Python 3.11 | docs/, config/, velink/, tests/
+- 2026-12-15 01:00 | Claude (Rishabh's) | Setup check on Python 3.11 (Windows): pip install -r requirements.txt, all imports, sumo 1.29.0, a 50-step libsumo run and pytest (4 passed) all work. Added libsumo and traci to requirements (not bundled with eclipse-sumo) | requirements.txt, README.md

@@ -1,6 +1,9 @@
-eclipse-sumo>=1.29
+eclipse-sumo==1.29.0
+libsumo==1.29.0
+traci==1.29.0
 opencv-python>=4.10
 numpy
 pandas
+matplotlib
 streamlit
 pytest

@@ -13,3 +13,4 @@ One line per decision, newest at the bottom. Never edit an old line; a reversal 
 | 14 Dec | Roles: Shaurya builds, Aaryav creative and other work, Rishabh reviews and merges | Rishabh's call | Rishabh |
 | 14 Dec | Stack and experiments as in PLAN.md sections 6 and 7 | Set by Claude, which Rishabh asked to own the plan | Rishabh |
 | 14 Dec | Repo stays public; no licence file (all rights reserved) | Rishabh's answers | Rishabh |
+| 14 Dec | Claude writes PRD, TRD, test plan, task list and the repo skeleton (interfaces, config, stubs, pytest); Shaurya writes all the code from Tue 15 | Rishabh: plan and set up everything before coding starts | Rishabh |

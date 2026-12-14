@@ -37,9 +37,11 @@ Roadside units on a dangerous rural stretch see every vehicle with radar, so the
 **We don't build before 20 Dec:** any physical hardware, a real V2V radio, a real FASTag reader. They appear as modelled sensors in the simulation and as a costed design in the deck. (Rishabh, 14 Dec.)
 
 ## 5. Repository layout
+Full detail, interfaces and file formats: [TRD.md](TRD.md). Day-by-day tasks: [TASKS.md](TASKS.md).
 ```
 README.md            8 required sections (filled by Fri 18)
-docs/                PLAN, IDEA, DECISIONS, LOG, ASSUMPTIONS, SOURCES
+config/default.toml  every model parameter
+docs/                PLAN, PRD, TRD, TEST_PLAN, TASKS, IDEA, DECISIONS, LOG, ASSUMPTIONS, SOURCES
 velink/              the roadside unit's logic. Pure Python, no SUMO import
   messages.py        Detection, Warning, Violation, Handoff message types
   unit.py            RoadsideUnit: takes sensor readings, keeps state, emits messages
@@ -66,7 +68,7 @@ deck/, video/        Aaryav
 ## 6. Technical decisions
 | Topic | Decision | Why |
 |---|---|---|
-| Language | Python 3.11 or newer | SUMO's Python wheel works there |
+| Language | Python 3.11 (tested) | All requirements install and import there, 15 Dec |
 | Simulator | SUMO 1.29 via `pip install eclipse-sumo`, controlled with TraCI | Free (EPL-2.0), standard, Indian studies use it |
 | Roads | Two real stretches from OpenStreetMap: (A) a two-lane road with a blind curve, (B) a state or national highway through a village, 1 to 1.5 km | Real geometry. Shaurya picks both by Tue 15 night and logs them in DECISIONS.md |
 | Traffic | Volume, mix (two-wheeler, car, truck, bus, auto) and speeds taken from our road video | Real Indian data, which the rules ask for |

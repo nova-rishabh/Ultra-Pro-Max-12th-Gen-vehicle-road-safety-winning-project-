@@ -1,0 +1,20 @@
+# Traffic per scenario: hourly volume per class and speed distribution per class (km/h).
+# PLACEHOLDER until the road video is processed (task T19). run.py must warn while source = "placeholder".
+# No result made with placeholder traffic goes in the README.
+
+source = "placeholder"
+
+[village.volume_per_hour]
+motorcycle = 0
+passenger = 0
+auto = 0
+truck = 0
+bus = 0
+
+[village.speed_kmh]
+# mean and standard deviation per class, from road-video/out/vehicles.csv
+motorcycle = { mean = 0.0, sd = 0.0 }
+passenger = { mean = 0.0, sd = 0.0 }
+auto = { mean = 0.0, sd = 0.0 }
+truck = { mean = 0.0, sd = 0.0 }
+bus = { mean = 0.0, sd = 0.0 }

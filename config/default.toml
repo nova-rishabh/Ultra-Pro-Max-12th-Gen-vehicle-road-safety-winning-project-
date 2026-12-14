@@ -1,0 +1,57 @@
+# All model parameters. Every value matches a row in docs/ASSUMPTIONS.md.
+# Override for a run with: python sim/run.py --set section.key=value
+
+[radar]
+range_m = 70.0            # users' reports for HLK-LD2451 (30 to 70 m); not measured by us
+speed_sd_kmh = 1.0        # assumption
+p_detect = 0.95           # assumption, clear weather
+p_detect_rain = 0.80      # assumption, heavy rain
+period_s = 0.1            # assumption, one reading per sim step
+
+[fastag]
+read_p = 0.90             # assumption; no published read rate at speed found
+salt = "velink-simulation-only"   # simulation only; a real deployment keeps a secret salt
+keep_s = 600.0            # design choice: non-violators' hashes deleted after 10 minutes
+
+[v2v]
+share = 0.0               # swept 0 to 1; only new vehicles from Oct 2028 (docs/SOURCES.md)
+range_m = 300.0           # assumption
+
+[drivers]
+reaction_s = 2.5          # commonly used reaction time; IRC source to be added
+true_compliance = 0.5     # swept 0 to 1; an input, never a result
+slow_down_s = 4.0         # assumption
+
+[rules]
+limit_kmh = 40.0          # placeholder until the chosen road's posted limit is known
+tolerance = 0.10          # assumption: violation above limit * 1.10
+wrong_way_min_speed_kmh = 5.0   # assumption
+
+[stretch]
+units = 4                 # design
+gap_m = 250.0             # assumption, swept 150 to 500
+measure_offset_m = 40.0   # design: measurement line 40 m before each unit, inside radar range
+tag_window_s = 1.0        # design: tag read attached if within 1 s of the measurement
+sign_hold_s = 4.0         # design
+
+[match]
+window_min_s = 1.5        # design
+window_frac = 0.2         # design
+ambiguity_s = 1.0         # design
+
+[curve]
+extra_hold_s = 2.0        # design: sign stays lit 2 s after the vehicle should have left the blind zone
+
+[lora]
+sf = 7                    # assumption
+bw_hz = 125000.0          # assumption
+cr = 1                    # coding rate 4/5
+preamble = 8
+loss = 0.05               # assumption, swept 0 to 0.2
+retries = 3               # design
+backoff_s = 2.0           # design
+
+[sim]
+step_s = 0.1
+minutes = 60
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]

@@ -2,7 +2,7 @@
 
 Roadside units that see every vehicle on dangerous rural stretches, warn drivers about what they can't see and about their speed, and check whether they slowed down. Road Safety Hackathon 2027, CoERS IIT Madras with PanIIT. Team T1.
 
-> Work in progress. The build plan is in [docs/PLAN.md](docs/PLAN.md). AI agents: read [AGENTS.md](AGENTS.md) first.
+> Work in progress. Plan: [docs/PLAN.md](docs/PLAN.md). Product: [docs/PRD.md](docs/PRD.md). Design: [docs/TRD.md](docs/TRD.md). Tests: [docs/TEST_PLAN.md](docs/TEST_PLAN.md). Tasks: [docs/TASKS.md](docs/TASKS.md). AI agents: read [AGENTS.md](AGENTS.md) first.
 
 ## 1. Theme and problem
 Theme 1: Safer speeds on rural roads and highways. [TBD: final text from docs/IDEA.md, parts 2 and 3]
@@ -14,7 +14,14 @@ Theme 1: Safer speeds on rural roads and highways. [TBD: final text from docs/ID
 [TBD: the unit, Flow 1 (blind curve), Flow 2 (village stretch), the LoRa hand-off, privacy]
 
 ## 4. Setup and run
-[TBD: exact commands, tested on a fresh clone. Python 3.11+, `pip install -r requirements.txt`, then run the flows, the experiments and the dashboard]
+Tested on Python 3.11 (Windows). SUMO comes from pip; no separate install needed.
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+pytest
+```
+[TBD: commands to run both flows, the experiments and the dashboard, tested on a fresh clone]
 
 ## 5. Data and components
 [TBD: our road video data (place, date, how speeds were measured), OpenStreetMap roads, simulation assumptions (docs/ASSUMPTIONS.md), unit parts list with cost]
