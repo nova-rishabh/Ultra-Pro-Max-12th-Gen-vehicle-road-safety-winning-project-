@@ -1,0 +1,156 @@
+"""Score one finished run against its ground truth (TRD sections 4 and 5). Used by sim/experiments.py.
+
+Everything the units claim comes from events.jsonl and authority_inbox.jsonl; everything true
+comes from truth.csv and encounters.csv.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+
+def load_run(out_dir: Path) -> dict[str, Any]:
+    meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
+    events = [json.loads(line) for line in (out_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    inbox = [json.loads(line) for line in
+             (out_dir / "authority_inbox.jsonl").read_text(encoding="utf-8").splitlines()]
+    with open(out_dir / "truth.csv", encoding="utf-8") as f:
+        truth = list(csv.DictReader(f))
+    encounters: list[dict] = []
+    if (out_dir / "encounters.csv").exists():
+        with open(out_dir / "encounters.csv", encoding="utf-8") as f:
+            encounters = list(csv.DictReader(f))
+    return {"meta": meta, "events": events, "inbox": inbox, "truth": truth, "encounters": encounters}
+
+
+def _true_speeds(truth: list[dict]) -> dict[tuple[str, str], float]:
+    return {(r["unit_id"], r["vehicle_id"]): float(r["true_speed_kmh"]) for r in truth}
+
+
+def _unit_order(meta: dict) -> list[str]:
+    return [u["unit_id"] for u in sorted(meta["units"], key=lambda u: u["position_m"])]
+
+
+# ---------------------------------------------------------------------- measure (who slowed)
+
+def score_measure(run: dict[str, Any]) -> dict[str, Any]:
+    """Measured share who slowed (from unit outputs only) against the true share."""
+    meta, events = run["meta"], run["events"]
+    limit = meta["limit_kmh"]
+    order = _unit_order(meta)
+    passes = [e for e in events if e["kind"] == "pass"]
+    next_unit = dict(zip(order, order[1:]))
+    matched_at_next = {(e["matched_src"], e["matched_t"]): e for e in passes if e.get("matched_src")}
+    warned = [e for e in passes if e["warned"] and e["unit"] in next_unit]
+    slowed = matched = 0
+    for e in warned:
+        nxt = matched_at_next.get((e["unit"], e["t"]))
+        if nxt is not None and nxt["unit"] == next_unit[e["unit"]]:
+            matched += 1
+            slowed += nxt["speed_kmh"] <= limit
+    true_slowed, true_warned = _true_slowed(run, next_unit, limit)
+    measured = slowed / matched if matched else math.nan
+    true_share = true_slowed / true_warned if true_warned else math.nan
+    return {"warned": len(warned), "matched": matched, "unmatched": len(warned) - matched,
+            "measured_share": measured, "true_share": true_share, "error": measured - true_share}
+
+
+def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float) -> tuple[int, int]:
+    speeds = _true_speeds(run["truth"])
+    warned = {(e["unit"], e["vid"]) for e in run["events"]
+              if e["kind"] == "sign" and e.get("vid") and e["unit"] in next_unit}
+    total = slowed = 0
+    for unit, vid in warned:
+        nxt = speeds.get((next_unit[unit], vid))
+        if nxt is None:
+            continue
+        total += 1
+        slowed += nxt <= limit
+    return slowed, total
+
+
+# ---------------------------------------------------------------------- fines
+
+def score_fines(run: dict[str, Any]) -> dict[str, Any]:
+    meta, events = run["meta"], run["events"]
+    threshold = meta["limit_kmh"] * (1 + meta["tolerance"])
+    speeds = _true_speeds(run["truth"])
+    pass_vid = {(e["unit"], e["t"]): e.get("vid") for e in events if e["kind"] == "pass"}
+    violations = [e for e in events if e["kind"] == "violation"]
+    false_fines = 0
+    fined: set[str] = set()
+    for v in violations:
+        vids = {pass_vid.get((u, t)) for u, t in zip(v["units"], v["times"])}
+        vid = next(iter(vids)) if len(vids) == 1 else None
+        true_ok = vid is not None and all(speeds.get((u, vid), 0.0) > threshold for u in v["units"])
+        if true_ok:
+            fined.add(vid)
+        else:
+            false_fines += 1
+    repeat = _true_repeat_speeders(run, threshold)
+    return {"violations": len(violations), "false_fines": false_fines,
+            "true_repeat_speeders_tagged": len(repeat),
+            "recall": len(fined & repeat) / len(repeat) if repeat else math.nan}
+
+
+def _true_repeat_speeders(run: dict[str, Any], threshold: float) -> set[str]:
+    order = _unit_order(run["meta"])
+    by_vid: dict[str, dict[str, float]] = defaultdict(dict)
+    tagged: set[str] = set()
+    for r in run["truth"]:
+        by_vid[r["vehicle_id"]][r["unit_id"]] = float(r["true_speed_kmh"])
+        if r["has_tag"] == "True":
+            tagged.add(r["vehicle_id"])
+    out = set()
+    for vid in tagged:
+        fast = [by_vid[vid].get(u, 0.0) > threshold for u in order]
+        if any(all(fast[i:i + 3]) for i in range(len(order) - 2)):
+            out.add(vid)
+    return out
+
+
+# ---------------------------------------------------------------------- wrong way, offline
+
+def score_wrongway(run: dict[str, Any]) -> dict[str, Any]:
+    flagged = {e.get("vid") for e in run["events"] if e["kind"] == "wrong_way"}
+    detected = {v for v in flagged if v and v.startswith("ww")}
+    return {"injected": run["meta"]["wrong_way_injected"], "detected": len(detected),
+            "false_alarms": len(flagged - detected)}
+
+
+def score_offline(run: dict[str, Any]) -> dict[str, Any]:
+    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way")]
+    delays = [r["t_received"] - r["t_created"] for r in run["inbox"] if r.get("t_created") is not None]
+    return {"records": len(records), "delivered": len(run["inbox"]),
+            "median_delay_s": float(np.median(delays)) if delays else math.nan,
+            "max_delay_s": max(delays) if delays else math.nan}
+
+
+# ---------------------------------------------------------------------- mix (curve)
+
+def score_mix(run: dict[str, Any], v2v_share: float, v2v_range_m: float) -> dict[str, Any]:
+    """Relabel V2V after the run (TRD section 6 speed-up): traffic doesn't depend on V2V."""
+    encounters = run["encounters"]
+    vids = sorted({r["vid_a"] for r in encounters} | {r["vid_b"] for r in encounters})
+    rng = np.random.default_rng([run["meta"]["seed"], round(v2v_share * 1000)])
+    equipped = dict(zip(vids, rng.random(len(vids)) < v2v_share))
+    sides = units = v2v = both = 0
+    for r in encounters:
+        pair_v2v = bool(equipped[r["vid_a"]] and equipped[r["vid_b"]])
+        for side in ("a", "b"):
+            sides += 1
+            u = r[f"warned_units_{side}"] == "True"
+            v = pair_v2v and float(r[f"dist_{side}_m"]) <= v2v_range_m
+            units += u
+            v2v += v
+            both += u or v
+    share = (lambda n: n / sides) if sides else (lambda n: math.nan)
+    return {"encounters": len(encounters), "warned_units": units, "warned_v2v": v2v, "warned_both": both,
+            "share_units": share(units), "share_v2v": share(v2v), "share_both": share(both)}
