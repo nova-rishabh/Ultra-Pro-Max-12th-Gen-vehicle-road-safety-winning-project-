@@ -28,9 +28,10 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Sign extra hold (curve) | 2 s after the vehicle should have left the blind zone | | Design choice |
 | Matching window | max(1.5 s, 20% of expected travel time) | | Design choice |
 | Ambiguity margin | 1.0 s | | Design choice |
+| Wrong-way vehicles injected (synthetic radar tracks) | 0 per hour by default | 0 to 20 per hour | Assumption: SUMO can't drive against a one-way carriageway (TRD 5) |
 | Wrong-way minimum speed | 5 km/h | | Assumption |
 | Driver slow-down time | 4 s, to limit x U(0.9, 1.0) | | Assumption (only used to test our measurement) |
 | LoRa retries and backoff | 3 retries, 2 s apart | | Design choice |
 | LoRa duty-cycle limit | not modelled | | India's limit not found; listed as a limitation |
-| Traffic volume and mix | from our road video | | Our own count |
+| Traffic volume and mix | from our road video | volume x1 and x2 | Our own count |
 | Traffic speeds | from our road video | | Our own measurement |

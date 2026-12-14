@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-14T21:04:34.043850+05:30 by Eclipse SUMO netconvert 1.29.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="/tmp/tmpuuxi6s98/n.nod.xml"/>
+        <edge-files value="/tmp/tmpuuxi6s98/e.edg.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/shaurya/Desktop/Road_Project/repo/sim/network/village.net.xml"/>
+    </output>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+    </junctions>
+
+</netconvertConfiguration>
+-->
+
+<net version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="0.00,0.00,1250.00,0.00" origBoundary="0.00,0.00,1250.00,0.00" projParameter="!"/>
+
+    <edge id="main" from="A" to="B" priority="-1">
+        <lane id="main_0" index="0" speed="27.78" length="1250.00" shape="0.00,-4.80 1250.00,-4.80"/>
+        <lane id="main_1" index="1" speed="27.78" length="1250.00" shape="0.00,-1.60 1250.00,-1.60"/>
+    </edge>
+    <edge id="opp" from="B" to="A" priority="-1">
+        <lane id="opp_0" index="0" speed="27.78" length="1250.00" shape="1250.00,4.80 0.00,4.80"/>
+        <lane id="opp_1" index="1" speed="27.78" length="1250.00" shape="1250.00,1.60 0.00,1.60"/>
+    </edge>
+
+    <junction id="A" type="dead_end" x="0.00" y="0.00" incLanes="opp_0 opp_1" intLanes="" shape="0.00,0.00 0.00,6.40 0.00,0.00"/>
+    <junction id="B" type="dead_end" x="1250.00" y="0.00" incLanes="main_0 main_1" intLanes="" shape="1250.00,0.00 1250.00,-6.40 1250.00,0.00"/>
+
+</net>

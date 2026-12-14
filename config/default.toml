@@ -54,5 +54,7 @@ backoff_s = 2.0           # design
 
 [sim]
 step_s = 0.1
+volume_factor = 1.0        # design: multiplies every class's hourly volume (fines experiment runs x1 and x2)
+wrong_way_per_hour = 0.0   # assumption: synthetic wrong-way tracks injected per hour (swept by the wrongway experiment)
 minutes = 60
 seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]

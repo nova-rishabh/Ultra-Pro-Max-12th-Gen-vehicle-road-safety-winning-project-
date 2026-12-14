@@ -1,3 +1,39 @@
-"""Driver response to signs, Flow 2 only (TRD section 5, Drivers). T17."""
+"""Driver response to signs, Flow 2 only (TRD section 5, Drivers). T17.
 
-# Shaurya: implement per docs/TRD.md and docs/TASKS.md
+A complier who passes a lit sign showing their speed slows to limit * U(0.9, 1.0) over
+`slow_down_s` and keeps that maximum to the end of the stretch. Non-compliers don't change.
+The share of compliers is an input we sweep, never a result: this model exists only to test
+whether the units measure compliance correctly.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from numpy.random import Generator
+
+SLOW_TARGET_LOW = 0.9   # TRD: limit x U(0.9, 1.0)
+SLOW_TARGET_HIGH = 1.0
+
+
+@dataclass(frozen=True)
+class SlowDown:
+    vid: str
+    target_kmh: float
+    duration_s: float
+
+
+@dataclass
+class DriverModel:
+    limit_kmh: float
+    slow_down_s: float
+    rng: Generator
+    _slowed: set[str] = field(default_factory=set)
+
+    def on_warned(self, vid: str, is_complier: bool) -> SlowDown | None:
+        """Called when `vid` passes a sign lit for it. Returns the speed command, if any."""
+        if not is_complier or vid in self._slowed:
+            return None
+        self._slowed.add(vid)
+        target = self.limit_kmh * float(self.rng.uniform(SLOW_TARGET_LOW, SLOW_TARGET_HIGH))
+        return SlowDown(vid, target, self.slow_down_s)

@@ -1,20 +1,38 @@
 # Traffic per scenario: hourly volume per class and speed distribution per class (km/h).
-# PLACEHOLDER until the road video is processed (task T19). run.py must warn while source = "placeholder".
-# No result made with placeholder traffic goes in the README.
+# PLACEHOLDER until the road video is processed (task T19). run.py warns while source = "placeholder".
+# The values below are NOT measurements: they only let the simulation run end to end before the
+# video exists. No result made with placeholder traffic goes in the README, deck or video.
+# Replace every value from road-video/out/vehicles.csv and the 15-minute hand count, then set
+# source = "road video, <place>, <date>".
 
 source = "placeholder"
 
+# Village stretch: one carriageway, direction +1 (the one the units watch).
 [village.volume_per_hour]
-motorcycle = 0
-passenger = 0
-auto = 0
-truck = 0
-bus = 0
+motorcycle = 360
+passenger = 240
+auto = 60
+truck = 90
+bus = 30
 
 [village.speed_kmh]
-# mean and standard deviation per class, from road-video/out/vehicles.csv
-motorcycle = { mean = 0.0, sd = 0.0 }
-passenger = { mean = 0.0, sd = 0.0 }
-auto = { mean = 0.0, sd = 0.0 }
-truck = { mean = 0.0, sd = 0.0 }
-bus = { mean = 0.0, sd = 0.0 }
+motorcycle = { mean = 48.0, sd = 8.0 }
+passenger = { mean = 55.0, sd = 10.0 }
+auto = { mean = 35.0, sd = 6.0 }
+truck = { mean = 45.0, sd = 8.0 }
+bus = { mean = 48.0, sd = 8.0 }
+
+# Blind curve: volume per direction (both directions use these values).
+[curve.volume_per_hour]
+motorcycle = 120
+passenger = 100
+auto = 20
+truck = 40
+bus = 15
+
+[curve.speed_kmh]
+motorcycle = { mean = 40.0, sd = 7.0 }
+passenger = { mean = 45.0, sd = 8.0 }
+auto = { mean = 30.0, sd = 5.0 }
+truck = { mean = 35.0, sd = 6.0 }
+bus = { mean = 38.0, sd = 6.0 }

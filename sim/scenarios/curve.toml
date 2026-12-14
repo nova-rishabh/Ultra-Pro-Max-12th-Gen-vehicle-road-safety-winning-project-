@@ -1,0 +1,16 @@
+# Scenario A: blind curve (TRD section 5). PLACEHOLDER road until task T03 picks the real one.
+# Positions are metres along the "east" edge. The bend runs from about 300 m to 394 m.
+network = "curve.net.xml"
+placeholder_network = true
+blind_start_m = 270.0       # our estimate: 30 m before the bend
+blind_end_m = 424.0         # our estimate: 30 m after the bend
+
+[[routes]]
+id = "r_east"
+edges = ["east"]
+direction = 1
+
+[[routes]]
+id = "r_west"
+edges = ["west"]
+direction = -1
