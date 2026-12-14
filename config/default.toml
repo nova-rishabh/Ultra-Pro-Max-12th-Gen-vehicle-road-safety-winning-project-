@@ -41,6 +41,7 @@ ambiguity_s = 1.0         # design
 
 [curve]
 extra_hold_s = 2.0        # design: sign stays lit 2 s after the vehicle should have left the blind zone
+blind_zone_m = 120.0      # our estimate from the satellite view; set per scenario by sim/run.py from the road chosen in T03
 
 [lora]
 sf = 7                    # assumption

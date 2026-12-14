@@ -24,6 +24,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Measurement line | 40 m before each unit | | Design choice, inside radar range |
 | FASTag read attached to a vehicle if within | 1 s of its measurement | | Design choice |
 | Sign hold (village) | 4 s | | Design choice |
+| Blind zone length (curve) | 120 m until the curve road is chosen, then measured | | Our estimate from the satellite view of the chosen curve (TRD 5) |
 | Sign extra hold (curve) | 2 s after the vehicle should have left the blind zone | | Design choice |
 | Matching window | max(1.5 s, 20% of expected travel time) | | Design choice |
 | Ambiguity margin | 1.0 s | | Design choice |
