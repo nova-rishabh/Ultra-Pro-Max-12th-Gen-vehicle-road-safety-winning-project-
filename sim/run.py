@@ -26,6 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from sim.drivers import DriverModel  # noqa: E402
+from sim.relay import RelayRun  # noqa: E402
 from sim.sensors import Radar, TagReader, VehicleState, fake_epc  # noqa: E402
 from sim.traffic import (MIN_SPEED_FRACTION, Arrival, import_libsumo, load_traffic, schedule,  # noqa: E402
                          write_route_file)
@@ -95,6 +96,8 @@ class Simulation:
     def __init__(self, scenario: str, seed: int, minutes: float, overrides: dict[str, Any]):
         self.scenario, self.seed, self.minutes, self.overrides = scenario, seed, minutes, overrides
         self.config = load_config(overrides=overrides)
+        if self.config["relay"]["enabled"] and scenario != "village":
+            raise ValueError("Offline toll relay requires the village scenario")
         self.scen = load_scenario(scenario)
         if scenario == "curve":
             self.config["curve"]["blind_zone_m"] = self.scen["blind_end_m"] - self.scen["blind_start_m"]
@@ -119,6 +122,14 @@ class Simulation:
                             if scenario == "curve" else None)
         self.traffic = load_traffic(scenario)
         self.state = RunState()
+        self.relay = None
+        if self.config["relay"]["enabled"]:
+            toll = self.specs[-1].position_m
+            if not 0 < toll < self.scen["road_length_m"]:
+                raise ValueError("The toll must lie on the village road")
+            self.relay = RelayRun(run_id_for(scenario, seed, minutes, overrides), self.config, toll)
+            self.state.events = self.relay.events
+            self.state.inbox = self.relay.inbox
         self.edge_length: dict[str, float] = {}
 
     def _radar(self, s: UnitSpec) -> Radar:
@@ -196,12 +207,23 @@ class Simulation:
                 self._step(sumo, step, t)
         finally:
             sumo.close()
+            if self.relay is not None:
+                self.relay.ledger.close()
         route_file.unlink(missing_ok=True)
         return self._write(out_dir, time.time() - wall)
 
     def _step(self, sumo: Any, step: int, t: float) -> None:
         self._apply_speed_caps(sumo, t)
         vehicles = self._vehicle_states(sumo)
+        if self.relay is not None:
+            equipped = [v for v in vehicles if self.truth.labels[v.vid].v2v]
+            for vid in self.relay.step(t, equipped):
+                self._respond(sumo, vid, t)
+            for v in vehicles:
+                if self.truth.crossed(v, self.relay.toll_m):
+                    self.truth.record_crossing(v.vid, "toll", t, v.speed_kmh)
+            self.truth.end_step(vehicles)
+            return
         if self.curve_truth is not None:
             self.curve_truth.observe(step, t, vehicles)
         radar_view = vehicles + self._wrong_way_tracks()
@@ -285,13 +307,16 @@ class Simulation:
         if vid is None or vid not in self.truth.labels:
             return
         self.truth.warned[(uid, vid)] = sign.t
+        self._respond(sumo, vid, sign.t)
+
+    def _respond(self, sumo: Any, vid: str, t: float) -> None:
         cmd = self.drivers.on_warned(vid, self.truth.labels[vid].complier)
         if cmd is None:
             return
         target_ms = min(cmd.target_kmh / KMH_PER_MS, sumo.vehicle.getSpeed(vid))  # never speeds anyone up
         sumo.vehicle.slowDown(vid, target_ms, cmd.duration_s)
         # Cap the max speed only once the ramp is over, so the 4 s slow-down isn't cut short.
-        self.state.speed_caps.append((sign.t + cmd.duration_s, vid, target_ms))
+        self.state.speed_caps.append((t + cmd.duration_s, vid, target_ms))
 
     def _apply_speed_caps(self, sumo: Any, t: float) -> None:
         due = [c for c in self.state.speed_caps if c[0] <= t]
@@ -329,7 +354,7 @@ class Simulation:
         unit_events = self._unit_events()
         created = {e["record_id"]: e["t"] for e in unit_events if e["kind"] in ("violation", "wrong_way")}
         for entry in self.state.inbox:
-            entry["t_created"] = created.get(entry["record_id"])
+            entry.setdefault("t_created", created.get(entry["record_id"]))
         events = sorted(unit_events + self.state.events, key=lambda e: e["t"])
         _write_jsonl(out_dir / "events.jsonl", events)
         _write_jsonl(out_dir / "authority_inbox.jsonl", self.state.inbox)
@@ -337,6 +362,10 @@ class Simulation:
             self._finish_curve(out_dir, unit_events)
         self.truth.write_csv(out_dir / "truth.csv")
         meta = self._run_meta(wall_s)
+        if self.relay is not None:
+            meta["relay"] = self.relay.summary()
+            meta["units"] = [{"unit_id": "toll", "role": "toll", "position_m": self.relay.toll_m,
+                              "is_gateway": True}]
         (out_dir / "run.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
         return meta
 
@@ -384,6 +413,8 @@ def run(scenario: str, seed: int, minutes: float | None = None, overrides: dict[
         out_root: Path = OUT_ROOT, quiet: bool = False) -> Path:
     """Run one simulation and return its output directory."""
     overrides = dict(overrides or {})
+    if overrides.get("relay.enabled"):
+        overrides.setdefault("v2v.share", load_config()["relay"]["demo_share"])
     minutes = minutes if minutes is not None else load_config()["sim"]["minutes"]
     sim = Simulation(scenario, seed, minutes, overrides)
     if not quiet:
@@ -419,11 +450,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--scenario", choices=["village", "curve"], required=True)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--minutes", type=float, default=None)
+    p.add_argument("--relay", action="store_true",
+                   help="Run offline vehicle-to-toll relay instead of roadside units (village only)")
     p.add_argument("--set", action="append", default=[], metavar="section.key=value")
     args = p.parse_args(argv)
-    out = run(args.scenario, args.seed, args.minutes, parse_set(args.set))
+    overrides = parse_set(args.set)
+    if args.relay:
+        if args.scenario != "village":
+            p.error("--relay requires --scenario village")
+        overrides["relay.enabled"] = True
+    out = run(args.scenario, args.seed, args.minutes, overrides)
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
     print(f"{out}  vehicles={meta['vehicles']}  wall={meta['wall_s']} s")
+    if "relay" in meta:
+        print("Offline relay (mock reviews only)", json.dumps(meta["relay"], sort_keys=True))
     return 0
 
 

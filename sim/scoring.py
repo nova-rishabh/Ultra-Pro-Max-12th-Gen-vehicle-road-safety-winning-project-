@@ -137,7 +137,7 @@ def score_wrongway(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def score_offline(run: dict[str, Any]) -> dict[str, Any]:
-    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way")]
+    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way", "relay_incident")]
     delays = [r["t_received"] - r["t_created"] for r in run["inbox"] if r.get("t_created") is not None]
     return {"records": len(records), "delivered": len(run["inbox"]),
             "median_delay_s": float(np.median(delays)) if delays else math.nan,
