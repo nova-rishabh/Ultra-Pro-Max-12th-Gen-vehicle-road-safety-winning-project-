@@ -18,10 +18,12 @@ Solar roadside units that see every vehicle with radar and talk to each other ov
 - **A dashboard** shows where and when people speed or drive the wrong way, and what share of drivers slowed after each sign.
 
 ## 5. Novelty
-- It works for vehicles **without** V2V. V2V between two vehicles only helps when both have it; if 10% of vehicles are equipped, about 1 encounter in 100 has both ends equipped. Our units sense everyone.
-- **Every sign measures its own effect,** all the time. Researchers have studied whether drivers stay slow after a speed sign in short studies; we found no deployed sign that measures it continuously.
-- **It runs offline** on stretches with no toll plaza, camera or network, and fines only repeated, confirmed speeding.
-- What already exists, and we say so: V2V itself (coming by law), curve warning poles (Roads that Honk on the Jammu-Srinagar highway; IIT Mandi's blind-turn system), FASTag-based and toll-timestamp fines (Mumbai-Pune Expressway, 2020; Hyderabad's 2026 proposal).
+Full comparison: [PRIOR_ART.md](PRIOR_ART.md). We don't claim to be first at any single part.
+- **It checks drivers after the sign, not just at it.** Speed signs that report how many drivers slowed at the sign exist (All Traffic Solutions). But drivers brake at a speed sign and speed up again after it. Our next units recognise the same vehicle and measure whether it stayed slow. We found no product that does this.
+- **Warn first, fine only if ignored.** The driver is warned in the moment; only a vehicle still over the limit at three units in a row gets a record. Cities that warn before fining do it by post (Minneapolis, Los Angeles).
+- **Section control for roads with no power or network.** Average-speed systems (Italy's Tutor, UK cameras) need mains power, plate cameras and a network; a UK camera costs about £40,000 to £45,000. Ours runs on solar over LoRa, with FASTag for identity. We found no offline or LoRa version.
+- **Works for India's mixed fleet today.** V2V helps only when both vehicles have it: at 20% equipped, 4% of two-vehicle encounters are covered (US DOT, 2020). Our units sense every vehicle now and add V2V when it arrives.
+- **Already exists, and we credit it:** blind-curve warning poles (Roads that Honk on the Jammu-Srinagar highway, 2017; Japan; China), roadside units for unconnected cars (ETSI Collective Perception), toll tags used against speeders (E-ZPass, 2014), V2V itself.
 
 ## 6. Road safety impact
 - **Target outcomes:** more hidden-vehicle encounters at curves warned in time; more speeding drivers slowing down in village stretches; repeat speeders identified.

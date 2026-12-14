@@ -26,6 +26,17 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - Wrong-way detection: Connecticut DOT (2026, 300th system); Massachusetts DOT.
 - Vehicles carrying roadside sensor data: Virginia Tech, symbiotic highway sensor network (2005).
 
+## Added 15 Dec (prior-art check, see PRIOR_ART.md)
+- V2V benefit scales with the square of the equipped share (20% gives 4%): US DOT, Connected Vehicle Deployment Decision Support, Summary Report, Mar 2020 (transportation.gov).
+- Speed-sign "sign effectiveness" chart: All Traffic Solutions StreetSmart reporting guide (Dec 2022, via townsend.delaware.gov). Unverified.
+- Drivers brake at a radar pédagogique and re-accelerate after it: French Senate report r16-644 (2016), citing a parliamentary question.
+- Average-speed camera cost about £40,000 to £45,000 per fixed camera: Oxfordshire County Council paper, Sep 2021.
+- E-ZPass suspensions for repeat speeders in MD, NY, PA: Washington Times, 20 Dec 2014.
+- Warnings before fines by post: Minneapolis (minneapolismn.gov), Los Angeles (laist.com).
+- LoRa traffic-flow detection: Asiain and Antolin, Sensors 21(2):338, 2021. Virginia DOT VTRC 21-R24, 2021.
+- Roads that Honk, Jammu-Srinagar NH1: drivespark.com, 26 Apr 2017.
+- Curves, potholes and steep grades 14.47% of accidents in 2023 (press, via Vikaspedia); MoRTH Road Accidents in India 2023, Table 3.5 to be read.
+
 ## Tools and credits
 - SUMO, Eclipse Foundation, EPL-2.0: sumo.dlr.de.
 - OpenStreetMap data, ODbL, © OpenStreetMap contributors.
