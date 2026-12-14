@@ -1,0 +1,6 @@
+eclipse-sumo>=1.29
+opencv-python>=4.10
+numpy
+pandas
+streamlit
+pytest

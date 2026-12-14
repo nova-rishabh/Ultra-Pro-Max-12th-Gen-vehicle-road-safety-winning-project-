@@ -1,0 +1,38 @@
+# The idea, in the 8 parts the organisers ask for
+
+Status: **first draft.** Aaryav polishes the wording, Rishabh approves. Gaps marked [TBD] are filled from `results/` or the cost table, never guessed. Working name: VE Link.
+
+## 1. Theme
+Theme 1: Safer speeds on rural roads and highways.
+
+## 2. Problem
+Over-speeding was linked to 68.1% of India's road deaths in 2023, and most deaths happen on rural roads. On those roads, drivers can't see a truck coming round a blind curve or through fog, and nothing checks whether a speed warning made anyone slow down. India will require vehicle-to-vehicle (V2V) radios only in new vehicles from October 2028, so the vehicles already on the road stay invisible to each other for years.
+
+## 3. Road users and place
+Drivers and riders of every vehicle type on two-lane rural highways: at blind curves on hill and ghat roads, and on stretches where a fast highway passes through a village.
+
+## 4. Proposed solution
+Solar roadside units that see every vehicle with radar and talk to each other over LoRa radio, with no mobile network.
+- **At a blind curve,** the unit on one side detects an oncoming vehicle and the sign on the other side warns: "Vehicle coming, 40 km/h". Vehicles with V2V also get the warning by radio.
+- **Through a village,** a chain of units shows a speeding driver their speed, then checks at the next units whether the same vehicle slowed. A vehicle still over the limit at three units in a row gets a violation record with its FASTag ID and a plate photo, passed unit to unit to the nearest police post or toll plaza for an e-challan.
+- **A dashboard** shows where and when people speed or drive the wrong way, and what share of drivers slowed after each sign.
+
+## 5. Novelty
+- It works for vehicles **without** V2V. V2V between two vehicles only helps when both have it; if 10% of vehicles are equipped, about 1 encounter in 100 has both ends equipped. Our units sense everyone.
+- **Every sign measures its own effect,** all the time. Researchers have studied whether drivers stay slow after a speed sign in short studies; we found no deployed sign that measures it continuously.
+- **It runs offline** on stretches with no toll plaza, camera or network, and fines only repeated, confirmed speeding.
+- What already exists, and we say so: V2V itself (coming by law), curve warning poles (Roads that Honk on the Jammu-Srinagar highway; IIT Mandi's blind-turn system), FASTag-based and toll-timestamp fines (Mumbai-Pune Expressway, 2020; Hyderabad's 2026 proposal).
+
+## 6. Road safety impact
+- **Target outcomes:** more hidden-vehicle encounters at curves warned in time; more speeding drivers slowing down in village stretches; repeat speeders identified.
+- **How we measure it:** the units measure the share of drivers who slowed after each warning, per sign and per hour of day. In our simulation on real roads, with real traffic speeds we filmed: [TBD from results/mix.csv and results/measure.csv].
+
+## 7. Evidence
+- Over-speeding and road deaths: MoRTH 2023, via PTI (SOURCES.md).
+- V2V rule: draft amendment to the Central Motor Vehicles Rules, 3 Aug 2026 (SOURCES.md).
+- Our own data: one hour of traffic filmed on [TBD: road, place, date], speeds extracted by our software and checked against 30 hand-timed vehicles [TBD: error].
+
+## 8. Feasibility
+- **Who deploys:** state PWD or NHAI at blind curves and village stretches they already list as accident-prone; police receive the violation records.
+- **Rough cost:** [TBD from Aaryav's cost table: radar, microcontroller, LoRa radio, FASTag reader, camera, LED sign, solar panel and battery, pole] per unit; [TBD] per curve (2 units) and per village stretch (4 units).
+- **After the pilot:** units run on solar with no network bill; maintenance is cleaning and battery checks.
