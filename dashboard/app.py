@@ -1,3 +1,167 @@
-"""streamlit run dashboard/app.py. Replays a finished run and shows results/ (docs/TRD.md section 8). Task T24."""
+"""streamlit run dashboard/app.py. Replays finished runs and shows results/ (docs/TRD.md section 8). Task T24.
 
-# Shaurya: implement per docs/TRD.md and docs/TASKS.md
+Pages: Map, Village (Flow 2), Curve (Flow 1), Records, Results. Reads sim/out/<run>/ and results/;
+needs no live SUMO. Loading lives in dashboard/data.py.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from dashboard import data  # noqa: E402
+
+PLACEHOLDER_BANNER = (
+    "PLACEHOLDER: made on a placeholder road network or placeholder traffic. "
+    "Do not quote these numbers in the README, deck or video."
+)
+EVENT_KINDS_ON_TIMELINE = ("detection", "sign", "pass")
+
+
+def hint(what: str, command: str) -> None:
+    st.info(f"No {what} yet. From the repository root, run:")
+    st.code(command, language="bash")
+
+
+def placeholder_banner(flag: bool) -> None:
+    if flag:
+        st.error(PLACEHOLDER_BANNER)
+
+
+def pick_run(scenario: str) -> data.Run | None:
+    runs = data.list_runs(scenario=scenario)
+    if not runs:
+        hint(f"{scenario} runs in sim/out/", data.RUN_HINT)
+        return None
+    run_id = st.sidebar.selectbox(f"{scenario.capitalize()} run", runs, key=f"run-{scenario}")
+    run = data.load_run(data.RUNS_DIR / run_id)
+    placeholder_banner(run.placeholder)
+    st.caption(f"Run {run.run_id}: seed {run.meta.get('seed')}, {run.meta.get('minutes')} min, "
+               f"{run.meta.get('vehicles', '?')} vehicles, limit {run.limit_kmh} km/h, "
+               f"{run.meta.get('sumo_version', '')}")
+    return run
+
+
+def page_map() -> None:
+    st.header("Units on both roads")
+    runs = [data.load_run(data.RUNS_DIR / ids[0])
+            for ids in (data.list_runs(scenario=s) for s in ("village", "curve")) if ids]
+    units = data.units_table(runs)
+    if units.empty:
+        hint("runs in sim/out/", data.RUN_HINT)
+        return
+    placeholder_banner(any(r.placeholder for r in runs))
+    st.caption("Position along each road in metres. The roads are not georeferenced yet (task T03).")
+    st.scatter_chart(units, x="position_m", y="scenario", color="role")
+    st.dataframe(units, hide_index=True)
+    for r in runs:
+        if r.meta.get("blind_zone"):
+            start, end = r.meta["blind_zone"]
+            st.write(f"Curve blind zone: {start} m to {end} m along the road (our estimate).")
+
+
+def page_village() -> None:
+    st.header("Village stretch (Flow 2): who slowed after each sign")
+    run = pick_run("village")
+    if run is None:
+        return
+    per_sign = data.village_per_sign(run)
+    if per_sign.empty:
+        st.warning("This run has no passes.")
+        return
+    st.dataframe(per_sign, hide_index=True)
+    st.caption("share_slowed = warned vehicles matched at the next unit whose speed there was at or under "
+               "the limit, divided by those matched. Unmatched vehicles are counted, not guessed.")
+    st.bar_chart(per_sign.set_index("unit")[["warned", "matched_next", "slowed"]])
+    passes = run.of_kind("pass")
+    st.subheader("Every pass")
+    st.scatter_chart(passes, x="t", y="speed_kmh", color="unit")
+    st.subheader("How each pass was matched to the unit before")
+    st.bar_chart(passes.groupby(["unit", "match"]).size().unstack(fill_value=0))
+
+
+def page_curve() -> None:
+    st.header("Blind curve (Flow 1): oncoming vehicles warned")
+    run = pick_run("curve")
+    if run is None:
+        return
+    enc = data.curve_encounters(run)
+    if enc.empty:
+        st.warning("No hidden-vehicle encounters in this run.")
+    else:
+        col1, col2 = st.columns(2)
+        col1.metric("Encounters", len(enc))
+        col2.metric("Both drivers warned in time", int(enc["both_warned"].sum()))
+        st.dataframe(enc, hide_index=True)
+    parts = [p for p in (run.of_kind(k) for k in EVENT_KINDS_ON_TIMELINE) if not p.empty]
+    timeline = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    if not timeline.empty:
+        st.subheader("Timeline: detections, signs lit and passes")
+        st.scatter_chart(timeline, x="t", y="unit", color="kind")
+    signs = run.of_kind("sign")
+    if not signs.empty:
+        st.subheader("Sign states")
+        st.dataframe(signs, hide_index=True)
+
+
+def page_records() -> None:
+    st.header("Records sent to the authority (hashed IDs only)")
+    run = pick_run("village")
+    if run is None:
+        return
+    if run.inbox.empty:
+        st.info("No violation or wrong-way records reached the gateway in this run.")
+    else:
+        st.dataframe(run.inbox, hide_index=True)
+    radio = run.of_kind("radio")
+    if not radio.empty:
+        lost = int(radio["delivered_t"].isna().sum()) if "delivered_t" in radio else 0
+        st.caption(f"Radio messages: {len(radio)} sent, {lost} lost.")
+    for kind in ("violation", "wrong_way"):
+        rows = run.of_kind(kind)
+        st.subheader(kind.replace("_", "-").capitalize() + " events at the units")
+        if rows.empty:
+            st.write("None.")
+        else:
+            st.dataframe(rows, hide_index=True)
+
+
+def page_results() -> None:
+    st.header("Experiments (docs/PLAN.md section 7)")
+    names = data.list_results()
+    if not names:
+        hint("results in results/", data.RESULTS_HINT)
+        return
+    for name in names:
+        df = data.load_result(name)
+        st.subheader(name)
+        placeholder_banner(data.is_placeholder(df))
+        chart = data.RESULTS_DIR / f"{name}.png"
+        if chart.exists():
+            st.image(str(chart))
+        st.dataframe(df, hide_index=True)
+
+
+PAGES = {
+    "Map": page_map,
+    "Village": page_village,
+    "Curve": page_curve,
+    "Records": page_records,
+    "Results": page_results,
+}
+
+
+def main() -> None:
+    st.set_page_config(page_title="VE Link dashboard", layout="wide")
+    st.sidebar.title("VE Link")
+    PAGES[st.sidebar.radio("Page", list(PAGES))]()
+
+
+main()
