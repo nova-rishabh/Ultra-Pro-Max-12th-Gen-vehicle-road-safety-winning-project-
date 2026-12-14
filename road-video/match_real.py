@@ -47,18 +47,34 @@ def to_report(row: dict[str, Any], src: str) -> PassReport:
                       tag_hash=None, over_limit=False, warned=False)
 
 
-def run_matching(a_rows: list[dict[str, Any]], b_rows: list[dict[str, Any]], gap_m: float,
-                 match_cfg: dict[str, Any]) -> Outcome:
-    """Match every B vehicle against the A pool, in B time order; matched A reports are consumed."""
-    a_reports = [(to_report(r, "A"), r["vehicle_id"]) for r in a_rows]
-    pool = [rep for rep, _ in a_reports]
-    a_id = {id(rep): vid for rep, vid in a_reports}
-    outcome: Outcome = {}
-    for row in sorted(b_rows, key=lambda r: r["t_b"]):
-        result = match(to_report(row, "B"), pool, gap_m, **match_cfg)
+def _match_one_way(up_rows: list[dict[str, Any]], down_rows: list[dict[str, Any]], up: str, down: str,
+                   gap_m: float, match_cfg: dict[str, Any]) -> dict[int, tuple[str, int | None]]:
+    """Match each downstream vehicle against the upstream pool, in time order; matches are consumed.
+    Returns downstream vehicle_id -> (method, matched upstream vehicle_id)."""
+    reports = [(to_report(r, up), r["vehicle_id"]) for r in up_rows]
+    pool = [rep for rep, _ in reports]
+    up_id = {id(rep): vid for rep, vid in reports}
+    out: dict[int, tuple[str, int | None]] = {}
+    for row in sorted(down_rows, key=lambda r: r["t_b"]):
+        result = match(to_report(row, down), pool, gap_m, **match_cfg)
         if result.report is not None:
             pool = [rep for rep in pool if rep is not result.report]
-        outcome[row["vehicle_id"]] = (result.method, None if result.report is None else a_id[id(result.report)])
+        out[row["vehicle_id"]] = (result.method, None if result.report is None else up_id[id(result.report)])
+    return out
+
+
+def run_matching(a_rows: list[dict[str, Any]], b_rows: list[dict[str, Any]], gap_m: float,
+                 match_cfg: dict[str, Any]) -> Outcome:
+    """Direction +1 travels A to B, so B vehicles are matched against an A pool. Direction -1 travels
+    B to A, so A vehicles are matched against a B pool. Keyed by B vehicle_id either way."""
+    def side(rows: list[dict[str, Any]], d: int) -> list[dict[str, Any]]:
+        return [r for r in rows if r["direction"] == d]
+
+    outcome: Outcome = _match_one_way(side(a_rows, 1), side(b_rows, 1), "A", "B", gap_m, match_cfg)
+    backwards = _match_one_way(side(b_rows, -1), side(a_rows, -1), "B", "A", gap_m, match_cfg)
+    matched_b = {b: (method, a) for a, (method, b) in backwards.items() if b is not None}
+    for row in side(b_rows, -1):
+        outcome[row["vehicle_id"]] = matched_b.get(row["vehicle_id"], ("none", None))
     return outcome
 
 

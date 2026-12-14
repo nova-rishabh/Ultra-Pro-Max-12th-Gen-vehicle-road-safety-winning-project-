@@ -55,7 +55,7 @@ def test_tag_reader_hashes_and_skips_untagged():
 
 
 def test_driver_slows_compliers_once_only():
-    d = DriverModel(40.0, 4.0, np.random.default_rng(0))
+    d = DriverModel(40.0, 4.0, np.random.default_rng(0), 0.9, 1.0)
     cmd = d.on_warned("a", True)
     assert cmd is not None and 36.0 <= cmd.target_kmh <= 40.0 and cmd.duration_s == 4.0
     assert d.on_warned("a", True) is None

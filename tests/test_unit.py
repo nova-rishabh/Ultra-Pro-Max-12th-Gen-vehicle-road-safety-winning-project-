@@ -191,3 +191,16 @@ def test_untagged_vehicle_does_not_take_next_vehicles_tag(config):
         u.tick(t)
     tagged = {e["track_id"]: e["tagged"] for e in u.log if e["kind"] == "pass"}
     assert tagged == {1: False, 2: True}
+
+
+def test_stale_history_does_not_join_a_later_chain(config):
+    bus = Bus(stretch(config))
+    gap = tm(50)
+    bus.drive([50, 50], "tagS", gap_s=gap)          # fast at U1 and U2, then missed at U3
+    later = 5 * gap
+    for k, uid in enumerate(["U2", "U3"]):          # same tag much later, at U2 and U3 only
+        t = later + k * gap
+        bus.handle(bus.units[uid].on_radar(RadarReading(uid, t, 50 + k, 50.0, 1, 39.0)), t)
+        bus.units[uid].on_tag(TagRead(uid, t, "tagS"))
+        bus.tick(t + 1.0)
+    assert bus.authority == []

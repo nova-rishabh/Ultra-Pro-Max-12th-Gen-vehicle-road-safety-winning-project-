@@ -51,22 +51,31 @@ def score_measure(run: dict[str, Any]) -> dict[str, Any]:
                        for e in passes if e.get("matched_src")}
     warned = [e for e in passes if e["warned"] and e["unit"] in next_unit]
     slowed = matched = 0
+    matched_vids: set[tuple[str, str]] = set()  # (unit, vid) of warned vehicles the units matched
     for e in warned:
         nxt = matched_at_next.get((e["unit"], e["t"], e["speed_kmh"]))
         if nxt is not None and nxt["unit"] == next_unit[e["unit"]]:
             matched += 1
             slowed += nxt["speed_kmh"] <= limit
+            matched_vids.add((e["unit"], e.get("vid")))
     true_slowed, true_warned = _true_slowed(run, next_unit, limit)
+    m_slowed, m_total = _true_slowed(run, next_unit, limit, only=matched_vids)
     measured = slowed / matched if matched else math.nan
     true_share = true_slowed / true_warned if true_warned else math.nan
+    true_matched = m_slowed / m_total if m_total else math.nan
     return {"warned": len(warned), "matched": matched, "unmatched": len(warned) - matched,
-            "measured_share": measured, "true_share": true_share, "error": measured - true_share}
+            "measured_share": measured, "true_share": true_share, "error": measured - true_share,
+            "true_share_matched": true_matched, "error_matched": measured - true_matched}
 
 
-def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float) -> tuple[int, int]:
+def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float,
+                 only: set[tuple[str, str]] | None = None) -> tuple[int, int]:
+    """True count of warned vehicles slower than the limit at the next unit (optionally a subset)."""
     speeds = _true_speeds(run["truth"])
     warned = {(e["unit"], e["vid"]) for e in run["events"]
               if e["kind"] == "sign" and e.get("vid") and e["unit"] in next_unit}
+    if only is not None:
+        warned &= only
     total = slowed = 0
     for unit, vid in warned:
         nxt = speeds.get((next_unit[unit], vid))

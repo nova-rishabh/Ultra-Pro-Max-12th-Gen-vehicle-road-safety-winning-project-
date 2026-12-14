@@ -262,19 +262,19 @@ class RoadsideUnit:
         elif report.tag_hash is not None:
             self._state.history[report.tag_hash] = report  # the upstream unit's own upstream report
 
+    def _still_expected(self, report: PassReport, t: float, hops: int) -> bool:
+        """Could the vehicle in `report`, sent from `hops` units upstream, still reach this unit?"""
+        if report.speed_kmh <= 0:
+            return False
+        travel = hops * self.stretch_cfg["gap_m"] / (report.speed_kmh / KMH_PER_MS)
+        window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
+        return t - (report.t + travel) <= window + self.stretch_cfg["tag_window_s"]
+
     def _drop_stale(self, t: float) -> None:
-        gap = self.stretch_cfg["gap_m"]
         tag_window = self.stretch_cfg["tag_window_s"]
-        keep: list[PassReport] = []
-        for u in self._state.upstream_pool:
-            if u.speed_kmh <= 0:
-                continue
-            travel = gap / (u.speed_kmh / KMH_PER_MS)
-            window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
-            if t - (u.t + travel) <= window + tag_window:
-                keep.append(u)
-        self._state.upstream_pool = keep
-        self._state.history = {h: r for h, r in self._state.history.items() if t - r.t <= self.keep_s}
+        self._state.upstream_pool = [u for u in self._state.upstream_pool if self._still_expected(u, t, 1)]
+        # History comes from two units upstream; a stale entry must never join a later chain.
+        self._state.history = {h: r for h, r in self._state.history.items() if self._still_expected(r, t, 2)}
         self._state.tags = [tr for tr in self._state.tags if t - tr.t <= 2 * tag_window]
         self._state.recent = [r for r in self._state.recent if t - r <= 2 * tag_window]
 

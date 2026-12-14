@@ -12,9 +12,6 @@ from dataclasses import dataclass, field
 
 from numpy.random import Generator
 
-SLOW_TARGET_LOW = 0.9   # TRD: limit x U(0.9, 1.0)
-SLOW_TARGET_HIGH = 1.0
-
 
 @dataclass(frozen=True)
 class SlowDown:
@@ -28,6 +25,8 @@ class DriverModel:
     limit_kmh: float
     slow_down_s: float
     rng: Generator
+    target_low: float   # config drivers.slow_target_low (TRD: limit x U(0.9, 1.0))
+    target_high: float  # config drivers.slow_target_high
     _slowed: set[str] = field(default_factory=set)
 
     def on_warned(self, vid: str, is_complier: bool) -> SlowDown | None:
@@ -35,5 +34,5 @@ class DriverModel:
         if not is_complier or vid in self._slowed:
             return None
         self._slowed.add(vid)
-        target = self.limit_kmh * float(self.rng.uniform(SLOW_TARGET_LOW, SLOW_TARGET_HIGH))
+        target = self.limit_kmh * float(self.rng.uniform(self.target_low, self.target_high))
         return SlowDown(vid, target, self.slow_down_s)

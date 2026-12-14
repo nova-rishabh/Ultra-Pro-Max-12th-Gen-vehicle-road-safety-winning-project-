@@ -21,6 +21,8 @@ range_m = 300.0           # assumption
 reaction_s = 2.5          # commonly used reaction time; IRC source to be added
 true_compliance = 0.5     # swept 0 to 1; an input, never a result
 slow_down_s = 4.0         # assumption
+slow_target_low = 0.9     # assumption: a complier slows to limit x U(low, high)
+slow_target_high = 1.0    # assumption
 
 [rules]
 limit_kmh = 40.0          # placeholder until the chosen road's posted limit is known

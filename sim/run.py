@@ -27,7 +27,8 @@ if str(ROOT) not in sys.path:
 
 from sim.drivers import DriverModel  # noqa: E402
 from sim.sensors import Radar, TagReader, VehicleState, fake_epc  # noqa: E402
-from sim.traffic import Arrival, import_libsumo, load_traffic, schedule, write_route_file  # noqa: E402
+from sim.traffic import (MIN_SPEED_FRACTION, Arrival, import_libsumo, load_traffic, schedule,  # noqa: E402
+                         write_route_file)
 from sim.truth import CurveTruth, Labels, Truth, write_encounters  # noqa: E402
 from velink.config import load_config  # noqa: E402
 from velink.lora import Link  # noqa: E402
@@ -64,6 +65,7 @@ class RunState:
     radio_seq: int = 0
     wrong_way: dict[str, list[float]] = field(default_factory=dict)  # vid -> [pos, speed]
     wrong_way_injected: int = 0
+    speed_caps: list[tuple[float, str, float]] = field(default_factory=list)  # (when, vid, max m/s)
 
 
 def load_scenario(name: str) -> dict[str, Any]:
@@ -109,8 +111,9 @@ class Simulation:
         self.readers = {s.unit_id: TagReader(s.unit_id, fastag["read_p"], fastag["salt"], self.rng_sensors)
                         for s in self.specs}
         self.links: dict[tuple[str, str], Link] = {}
-        self.drivers = DriverModel(self.config["rules"]["limit_kmh"], self.config["drivers"]["slow_down_s"],
-                                   self.rng_drivers)
+        drv = self.config["drivers"]
+        self.drivers = DriverModel(self.config["rules"]["limit_kmh"], drv["slow_down_s"], self.rng_drivers,
+                                   drv["slow_target_low"], drv["slow_target_high"])
         self.truth = Truth()
         self.curve_truth = (CurveTruth(self.scen["blind_start_m"], self.scen["blind_end_m"], self.step_s)
                             if scenario == "curve" else None)
@@ -197,6 +200,7 @@ class Simulation:
         return self._write(out_dir, time.time() - wall)
 
     def _step(self, sumo: Any, step: int, t: float) -> None:
+        self._apply_speed_caps(sumo, t)
         vehicles = self._vehicle_states(sumo)
         if self.curve_truth is not None:
             self.curve_truth.observe(step, t, vehicles)
@@ -236,7 +240,7 @@ class Simulation:
             speed = float(self.rng_traffic.normal(speed_cfg["mean"], speed_cfg["sd"]))
             vid = f"ww{self.state.wrong_way_injected}"
             self.state.wrong_way_injected += 1
-            self.state.wrong_way[vid] = [self.scen["road_length_m"], max(speed, speed_cfg["mean"] / 2)]
+            self.state.wrong_way[vid] = [self.scen["road_length_m"], max(speed, MIN_SPEED_FRACTION * speed_cfg["mean"])]
         tracks = []
         for vid, (pos, speed) in list(self.state.wrong_way.items()):
             pos -= speed / KMH_PER_MS * self.step_s
@@ -282,9 +286,22 @@ class Simulation:
             return
         self.truth.warned[(uid, vid)] = sign.t
         cmd = self.drivers.on_warned(vid, self.truth.labels[vid].complier)
-        if cmd is not None:
-            sumo.vehicle.slowDown(vid, cmd.target_kmh / KMH_PER_MS, cmd.duration_s)
-            sumo.vehicle.setMaxSpeed(vid, cmd.target_kmh / KMH_PER_MS)
+        if cmd is None:
+            return
+        target_ms = min(cmd.target_kmh / KMH_PER_MS, sumo.vehicle.getSpeed(vid))  # never speeds anyone up
+        sumo.vehicle.slowDown(vid, target_ms, cmd.duration_s)
+        # Cap the max speed only once the ramp is over, so the 4 s slow-down isn't cut short.
+        self.state.speed_caps.append((sign.t + cmd.duration_s, vid, target_ms))
+
+    def _apply_speed_caps(self, sumo: Any, t: float) -> None:
+        due = [c for c in self.state.speed_caps if c[0] <= t]
+        if not due:
+            return
+        self.state.speed_caps = [c for c in self.state.speed_caps if c[0] > t]
+        live = set(sumo.vehicle.getIDList())
+        for _, vid, target_ms in due:
+            if vid in live:
+                sumo.vehicle.setMaxSpeed(vid, target_ms)
 
     def _to_authority(self, rec: AuthorityRecord) -> None:
         r = rec.record
