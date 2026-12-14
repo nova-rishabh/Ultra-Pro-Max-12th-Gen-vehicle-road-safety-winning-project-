@@ -248,3 +248,51 @@ One file, one section per area, names exactly as used in code. Every value has a
 | Time-matching mixes up vehicles in dense traffic | It's measured (`ambiguous`, false fines) and reported, not hidden |
 | `libsumo` prints a pyarrow version warning (pyarrow comes with Streamlit) | Harmless in our check: a libsumo run of 50 steps worked on 15 Dec. If libsumo misbehaves, run the sim in a venv without Streamlit, or use `traci` |
 | Runs too slow for 10 seeds | Drop to 5 seeds and say so |
+
+## 12. Optional offline vehicle relay
+
+Run from the project root with the same dependencies as the village simulation.
+
+```sh
+python sim/run.py --scenario village --seed 1 --minutes 5 --relay
+streamlit run dashboard/app.py
+```
+
+Select the new run in **Village** to trace one incident. **Records** shows accepted
+mock reviews. Omit `--relay` for the original roadside experiment. Relay mode
+uses local speed samples and the existing driver response model. It bypasses
+roadside enforcement to avoid two paths creating a record for the same offence.
+Use `--set v2v.share=0.5` for partial participation. The placeholder warnings
+still apply. This experiment does not estimate real enforcement outcomes.
+
+1. Each equipped vehicle checks its own speed. Three warnings at least 10 s
+   apart above the existing tolerance threshold create one incident. A dip to
+   or below the threshold breaks an incomplete sequence. After a complete
+   sequence, return to the speed limit before another episode can begin.
+2. A UUID derived from the simulation run, origin and incident time identifies
+   that event. The origin stores the original and copies the same immutable
+   record to up to four distinct nearby vehicles. Carriers do not forward it
+   again. A later contact can fill a free slot.
+3. A carrier or the origin crossing the toll can deliver it. The shared SQLite
+   ledger inserts the first copy by event ID. Other copies have no effect,
+   even after the cooldown. A new simulation starts a fresh ledger. Readers
+   sharing a ledger file also deduplicate after reopening it.
+4. The cooldown is per origin. With a first incident at 20 s, a later third
+   warning at 259.9 s is suppressed. One at 260 s is eligible after a reset
+   and a fresh sequence. Suppressed episodes never become delayed charges.
+   Earlier warnings may occur during the cooldown. Toll arrival times have
+   no bearing on this check.
+
+The event log separates `relay_warning`, `relay_incident`, `relay_copy`,
+`relay_delivery` and `relay_cooldown`. Compare deliveries and unique reviews
+in `run.json` with `authority_inbox.jsonl`. No toll contact means no review.
+Four copies improve opportunities for delivery but do not guarantee it.
+
+Only synthetic references are used. The trace has simulation vehicle IDs for
+debugging. The incident contains an event-specific subject reference, times
+and speeds. There is no live FASTag access, encryption, authentication,
+toll integration or monetary deduction. Independent disconnected ledgers
+would need reconciliation before acting. Local vehicle state lasts one run.
+
+Run `python -m pytest -q tests/test_v2v_relay.py` to reproduce the four-carrier
+case, cooldown boundary, delayed copies, shared readers and dashboard checks.

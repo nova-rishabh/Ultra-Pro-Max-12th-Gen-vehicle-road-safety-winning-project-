@@ -17,3 +17,4 @@ One line per decision, newest at the bottom. Never edit an old line; a reversal 
 | 15 Dec | Lead the pitch, README and video with Flow 2 (village stretch); Flow 1 (curve) is secondary | Straight roads ~67% of accidents vs curves+potholes+grades 14.47% (2023, press); curve warnings already exist | Rishabh |
 | 15 Dec | Film with two phones about 250 m apart (A at a sign, B after it); new real matching test (T19b, results/realmatch.csv) | Real data on drivers speeding up after a sign; tests velink.match on real traffic | Rishabh |
 | 15 Dec | Plan frozen: no more doc changes unless a task can't be done as written | Rishabh: stop changing, let Shaurya start | Rishabh |
+| 15 Dec | Proposed opt-in V2V simulation on the core branch. Keep the roadside baseline. | "transfers this data to 4 other vehicles" and "the toll reader to read it as only 1 violation" with "4 min ( a cooldown time)" | User request in chat, pending team review |
