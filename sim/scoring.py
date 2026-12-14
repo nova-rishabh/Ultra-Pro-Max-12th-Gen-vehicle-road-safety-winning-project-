@@ -47,11 +47,12 @@ def score_measure(run: dict[str, Any]) -> dict[str, Any]:
     order = _unit_order(meta)
     passes = [e for e in events if e["kind"] == "pass"]
     next_unit = dict(zip(order, order[1:]))
-    matched_at_next = {(e["matched_src"], e["matched_t"]): e for e in passes if e.get("matched_src")}
+    matched_at_next = {(e["matched_src"], e["matched_t"], e["matched_speed_kmh"]): e
+                       for e in passes if e.get("matched_src")}
     warned = [e for e in passes if e["warned"] and e["unit"] in next_unit]
     slowed = matched = 0
     for e in warned:
-        nxt = matched_at_next.get((e["unit"], e["t"]))
+        nxt = matched_at_next.get((e["unit"], e["t"], e["speed_kmh"]))
         if nxt is not None and nxt["unit"] == next_unit[e["unit"]]:
             matched += 1
             slowed += nxt["speed_kmh"] <= limit
@@ -82,12 +83,13 @@ def score_fines(run: dict[str, Any]) -> dict[str, Any]:
     meta, events = run["meta"], run["events"]
     threshold = meta["limit_kmh"] * (1 + meta["tolerance"])
     speeds = _true_speeds(run["truth"])
-    pass_vid = {(e["unit"], e["t"]): e.get("vid") for e in events if e["kind"] == "pass"}
+    # Two vehicles side by side can cross a line in the same step, so the speed is part of the key.
+    pass_vid = {(e["unit"], e["t"], e["speed_kmh"]): e.get("vid") for e in events if e["kind"] == "pass"}
     violations = [e for e in events if e["kind"] == "violation"]
     false_fines = 0
     fined: set[str] = set()
     for v in violations:
-        vids = {pass_vid.get((u, t)) for u, t in zip(v["units"], v["times"])}
+        vids = {pass_vid.get(key) for key in zip(v["units"], v["times"], v["speeds"])}
         vid = next(iter(vids)) if len(vids) == 1 else None
         true_ok = vid is not None and all(speeds.get((u, vid), 0.0) > threshold for u in v["units"])
         if true_ok:

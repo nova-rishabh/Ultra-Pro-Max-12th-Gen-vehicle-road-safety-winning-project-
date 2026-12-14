@@ -218,7 +218,8 @@ class RoadsideUnit:
                          "direction": p.direction, "tagged": tag is not None, "over_limit": p.over_limit,
                          "warned": p.over_limit, "match": method,
                          "matched_src": matched.src if matched else None,
-                         "matched_t": matched.t if matched else None})
+                         "matched_t": matched.t if matched else None,
+                         "matched_speed_kmh": matched.speed_kmh if matched else None})
         out = self._check_chain(own, matched, t)
         if self.downstream is not None:
             out.append(self._envelope(self.downstream, own, 0))
