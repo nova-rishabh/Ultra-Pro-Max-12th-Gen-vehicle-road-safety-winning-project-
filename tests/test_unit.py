@@ -204,3 +204,65 @@ def test_stale_history_does_not_join_a_later_chain(config):
         bus.units[uid].on_tag(TagRead(uid, t, "tagS"))
         bus.tick(t + 1.0)
     assert bus.authority == []
+
+
+def drive_ticking(bus: Bus, tag: str | None, *stops: tuple[str, float, float]) -> None:
+    """One vehicle measured at (unit, speed, time) stops, with a tick every second in between as in the simulation."""
+    for k, (uid, speed, t) in enumerate(stops):
+        unit = bus.units[uid]
+        bus.handle(unit.on_radar(RadarReading(uid, t, 1, speed, 1, 39.0)), t)
+        if tag is not None:
+            unit.on_tag(TagRead(uid, t, tag))
+        end = stops[k + 1][2] if k + 1 < len(stops) else t + 3.0
+        while (t := t + 1.0) < end:
+            bus.tick(t)
+
+
+def passes(unit: RoadsideUnit) -> list[dict]:
+    return [e for e in unit.log if e["kind"] == "pass"]
+
+
+def test_tagged_driver_who_slows_is_still_matched_by_tag(config):
+    """60 km/h at U1 predicts 15 s; slowing to 38 km/h takes 23 s, past the time window. The tag still matches."""
+    bus = Bus(stretch(config))
+    drive_ticking(bus, "tagT", ("U1", 60.0, 0.0), ("U2", 38.0, 23.0))
+    assert (passes(bus.units["U2"])[0]["match"], passes(bus.units["U2"])[0]["matched_speed_kmh"]) == ("tag", 60)
+
+
+def test_untagged_driver_past_the_time_window_is_not_matched(config):
+    bus = Bus(stretch(config))
+    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 23.0))
+    assert passes(bus.units["U2"])[0]["match"] == "none"
+
+
+def test_a_newer_report_of_the_same_tag_replaces_the_older_one(config):
+    bus = Bus(stretch(config))
+    bus.drive([60], "tagN", t0=0.0)
+    bus.drive([50, 50], "tagN", t0=200.0, gap_s=tm(50), track=2)
+    assert passes(bus.units["U2"])[0]["matched_t"] == 200.0
+
+
+def test_a_report_matched_by_time_cannot_be_matched_again_by_tag(config):
+    bus = Bus(stretch(config))
+    u2 = bus.units["U2"]
+    bus.drive([50], "tagC", t0=0.0)
+    for track, t, tag in ((1, tm(50), None), (2, tm(50) + 5.0, "tagC")):
+        bus.handle(u2.on_radar(RadarReading("U2", t, track, 50.0, 1, 39.0)), t)
+        if tag:
+            u2.on_tag(TagRead("U2", t, tag))
+        bus.tick(t + 1.0)
+    assert [e["match"] for e in passes(u2)] == ["time", "none"]
+
+
+def test_unmatched_tag_hash_is_forgotten_after_keep_s(config):
+    bus = Bus(stretch(config))
+    bus.drive([60], "tagF")
+    bus.tick(config["fastag"]["keep_s"] + 5.0)
+    assert "tagF" not in repr(bus.units["U2"]._state)
+
+
+def test_repeat_speeder_who_eases_off_but_stays_over_the_threshold_gets_a_violation(config):
+    """70 then 46 and 46 km/h is over 44 at all three units, though slower than the first speed predicts."""
+    bus = Bus(stretch(config))
+    drive_ticking(bus, "tagR", ("U1", 70.0, 0.0), ("U2", 46.0, 18.0), ("U3", 46.0, 37.6))
+    assert len(bus.authority) == 1

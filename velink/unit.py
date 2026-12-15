@@ -17,7 +17,7 @@ it holds no tag hashes.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from velink.match import KMH_PER_MS, match
@@ -52,7 +52,8 @@ class _State:
     tracks: dict[int, _Track] = field(default_factory=dict)
     pending: list[_Pending] = field(default_factory=list)
     tags: list[TagRead] = field(default_factory=list)
-    upstream_pool: list[PassReport] = field(default_factory=list)
+    upstream_pool: list[PassReport] = field(default_factory=list)  # could still be matched by arrival time
+    upstream_tagged: dict[str, PassReport] = field(default_factory=dict)  # by tag hash, oldest first
     history: dict[str, PassReport] = field(default_factory=dict)
     recent: list[float] = field(default_factory=list)  # measurement times of recently finalised passes
     sign: SignState | None = None
@@ -205,12 +206,23 @@ class RoadsideUnit:
     def _match_upstream(self, own: PassReport) -> tuple[str, PassReport | None]:
         if self.upstream is None:
             return "first", None
-        result = match(own, self._state.upstream_pool, self.stretch_cfg["gap_m"],
+        # A tag match holds even when the time is off (TRD section 4): a driver who slows down for the
+        # sign arrives later than their old speed predicts, after their report has left the time pool.
+        same_tag = self._state.upstream_tagged.get(own.tag_hash) if own.tag_hash is not None else None
+        candidates = self._state.upstream_pool if same_tag is None else [same_tag]
+        result = match(own, candidates, self.stretch_cfg["gap_m"],
                        self.match_cfg["window_min_s"], self.match_cfg["window_frac"],
                        self.match_cfg["ambiguity_s"])
         if result.report is not None:
-            self._state.upstream_pool.remove(result.report)
+            self._consume(result.report)
         return result.method, result.report
+
+    def _consume(self, report: PassReport) -> None:
+        """A matched report can't match again, by time or by tag."""
+        if report in self._state.upstream_pool:
+            self._state.upstream_pool.remove(report)
+        if report.tag_hash is not None and self._state.upstream_tagged.get(report.tag_hash) == report:
+            del self._state.upstream_tagged[report.tag_hash]
 
     def _finalise_pass(self, p: _Pending, t: float) -> list[Out]:
         tag = self._attach_tag(p)
@@ -264,9 +276,12 @@ class RoadsideUnit:
         if report.src == env.src:
             self._state.upstream_pool.append(report)
             self._expires(self._last_expected(report, 1))
+            if report.tag_hash is not None:
+                self._state.upstream_tagged.pop(report.tag_hash, None)  # keeps the dict in time order
+                self._state.upstream_tagged[report.tag_hash] = report
         elif report.tag_hash is not None:
             self._state.history[report.tag_hash] = report  # the upstream unit's own upstream report
-            self._expires(self._last_expected(report, 2))
+            self._expires(self._history_expires(report))
 
     def _last_expected(self, report: PassReport, hops: int) -> float:
         """The latest time the vehicle in `report`, sent from `hops` units upstream, could be finalised here
@@ -277,21 +292,29 @@ class RoadsideUnit:
         window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
         return report.t + travel + window + self.stretch_cfg["tag_window_s"]
 
+    def _history_expires(self, report: PassReport) -> float:
+        """As above for history from two units upstream, which only a driver still over the violation
+        threshold can turn into a record. They may have eased off since, but not to below it."""
+        slowest = min(report.speed_kmh, self.limit_kmh * (1.0 + self.tolerance))
+        return self._last_expected(replace(report, speed_kmh=slowest), 2)
+
     def _expires(self, t: float) -> None:
         self._state.next_drop = min(self._state.next_drop, t)
 
     def _drop_stale(self, t: float) -> None:
         s = self._state
+        while s.upstream_tagged and t - next(iter(s.upstream_tagged.values())).t > self.keep_s:
+            del s.upstream_tagged[next(iter(s.upstream_tagged))]  # privacy: same limit as TagStore
         if t <= s.next_drop:
             return
         keep_tag_s = 2 * self.stretch_cfg["tag_window_s"]
         s.upstream_pool = [u for u in s.upstream_pool if t <= self._last_expected(u, 1)]
         # History comes from two units upstream; a stale entry must never join a later chain.
-        s.history = {h: r for h, r in s.history.items() if t <= self._last_expected(r, 2)}
+        s.history = {h: r for h, r in s.history.items() if t <= self._history_expires(r)}
         s.tags = [tr for tr in s.tags if t <= tr.t + keep_tag_s]
         s.recent = [r for r in s.recent if t <= r + keep_tag_s]
         s.next_drop = min([self._last_expected(u, 1) for u in s.upstream_pool]
-                          + [self._last_expected(r, 2) for r in s.history.values()]
+                          + [self._history_expires(r) for r in s.history.values()]
                           + [tr.t + keep_tag_s for tr in s.tags] + [r + keep_tag_s for r in s.recent],
                           default=math.inf)
 
