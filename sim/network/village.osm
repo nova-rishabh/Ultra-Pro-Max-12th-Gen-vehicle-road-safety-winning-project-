@@ -1,0 +1,237 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" copyright="OpenStreetMap contributors" license="http://opendatacommons.org/licenses/odbl/1-0/">
+  <node id="2357271188" version="2" timestamp="2021-01-11T10:20:58Z" lat="31.4598892" lon="76.3065079" />
+  <node id="2357271190" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4599647" lon="76.3065440" />
+  <node id="2357271192" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4611149" lon="76.2822251" />
+  <node id="2357271193" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4611397" lon="76.2818760" />
+  <node id="2357271194" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4611440" lon="76.2894914" />
+  <node id="2357271195" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4611615" lon="76.2867884" />
+  <node id="2357271196" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4611756" lon="76.2899728" />
+  <node id="2357271197" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4611994" lon="76.2819943" />
+  <node id="2357271198" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612001" lon="76.2841533" />
+  <node id="2357271199" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612052" lon="76.2823090" />
+  <node id="2357271200" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612225" lon="76.2891338" />
+  <node id="2357271201" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612265" lon="76.2848610" />
+  <node id="2357271202" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612300" lon="76.2870131" />
+  <node id="2357271203" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612374" lon="76.2896924" />
+  <node id="2357271204" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612405" lon="76.2853958" />
+  <node id="2357271205" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612514" lon="76.2814745" />
+  <node id="2357271206" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612678" lon="76.2816714" />
+  <node id="2357271207" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612821" lon="76.2858872" />
+  <node id="2357271208" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612821" lon="76.2900764" />
+  <node id="2357271209" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612896" lon="76.2904994" />
+  <node id="2357271210" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4612945" lon="76.2842610" />
+  <node id="2357271211" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4613119" lon="76.2852094" />
+  <node id="2357271212" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4613631" lon="76.2812127" />
+  <node id="2357271213" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4613696" lon="76.2813998" />
+  <node id="2357271214" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4613789" lon="76.2905098" />
+  <node id="2357271215" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4615064" lon="76.2811530" />
+  <node id="2357271216" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4615217" lon="76.3036412" />
+  <node id="2357271217" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4615988" lon="76.2808607" />
+  <node id="2357271218" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4616731" lon="76.2809267" />
+  <node id="2357271219" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4619476" lon="76.2923898" />
+  <node id="2357271220" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4620935" lon="76.2925782" />
+  <node id="2357271221" version="1" timestamp="2013-06-23T14:21:41Z" lat="31.4620985" lon="76.2927786" />
+  <node id="2357271222" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4621830" lon="76.2803919" />
+  <node id="2357271223" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4622226" lon="76.2928546" />
+  <node id="2357271224" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4622810" lon="76.2931345" />
+  <node id="2357271230" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4624285" lon="76.2932124" />
+  <node id="2357271234" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4626618" lon="76.3019107" />
+  <node id="2357271236" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4627089" lon="76.2935499" />
+  <node id="2357271237" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4627162" lon="76.2936919" />
+  <node id="2357271245" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4628934" lon="76.2940293" />
+  <node id="2357271248" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4629298" lon="76.2938902" />
+  <node id="2357271249" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4629758" lon="76.2942638" />
+  <node id="2357271251" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4630340" lon="76.2941811" />
+  <node id="2357271252" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4630861" lon="76.2943993" />
+  <node id="2357271254" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4631347" lon="76.2798303" />
+  <node id="2357271257" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4633824" lon="76.2965296" />
+  <node id="2357271259" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4635288" lon="76.3003435" />
+  <node id="2357271260" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4636543" lon="76.3002787" />
+  <node id="2357271262" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4637422" lon="76.2998431" />
+  <node id="2357271263" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4637893" lon="76.2987842" />
+  <node id="2357271264" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4638107" lon="76.2998859" />
+  <node id="2357271265" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4638116" lon="76.2995231" />
+  <node id="2357271266" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4638280" lon="76.2986292" />
+  <node id="2357271267" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4638290" lon="76.2991391" />
+  <node id="2357271268" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4638802" lon="76.2996154" />
+  <node id="2357271269" version="1" timestamp="2013-06-23T14:21:42Z" lat="31.4638851" lon="76.2989405" />
+  <node id="2357271270" version="1" timestamp="2013-06-23T14:21:43Z" lat="31.4639149" lon="76.2992925" />
+  <node id="2357271271" version="1" timestamp="2013-06-23T14:21:43Z" lat="31.4639762" lon="76.2790733" />
+  <node id="2357271272" version="2" timestamp="2018-09-16T13:24:35Z" lat="31.4646119" lon="76.2785865" />
+  <node id="2357271273" version="2" timestamp="2018-09-16T13:24:35Z" lat="31.4646771" lon="76.2786038" />
+  <node id="2357271274" version="2" timestamp="2018-09-16T13:24:35Z" lat="31.4648101" lon="76.2783892" />
+  <node id="2357271275" version="4" timestamp="2020-11-30T16:38:31Z" lat="31.4656382" lon="76.2770924" />
+  <node id="5538663661" version="2" timestamp="2021-01-04T14:45:28Z" lat="31.4629865" lon="76.2943485" />
+  <node id="5538663664" version="1" timestamp="2018-04-08T20:25:46Z" lat="31.4629436" lon="76.2941723" />
+  <node id="5538663676" version="1" timestamp="2018-04-08T20:25:46Z" lat="31.4638032" lon="76.2995619" />
+  <node id="5538663686" version="1" timestamp="2018-04-08T20:25:46Z" lat="31.4637188" lon="76.2983938" />
+  <node id="5538663696" version="1" timestamp="2018-04-08T20:25:46Z" lat="31.4637543" lon="76.2997873" />
+  <node id="5538663716" version="1" timestamp="2018-04-08T20:25:47Z" lat="31.4636437" lon="76.2979773" />
+  <node id="5909800553" version="2" timestamp="2021-01-04T23:16:54Z" lat="31.4654068" lon="76.2776166" />
+  <node id="5909800555" version="1" timestamp="2018-09-16T13:24:09Z" lat="31.4649663" lon="76.2781674" />
+  <node id="5909800556" version="2" timestamp="2021-01-04T23:16:54Z" lat="31.4653596" lon="76.2775693" />
+  <node id="5909800557" version="2" timestamp="2021-01-04T23:16:54Z" lat="31.4651116" lon="76.2781465" />
+  <node id="5909800734" version="1" timestamp="2018-09-16T13:24:10Z" lat="31.4615682" lon="76.2809065" />
+  <node id="5909800751" version="1" timestamp="2018-09-16T13:24:10Z" lat="31.4611559" lon="76.2876489" />
+  <node id="5909800752" version="1" timestamp="2018-09-16T13:24:10Z" lat="31.4612278" lon="76.2876463" />
+  <node id="5909801738" version="1" timestamp="2018-09-16T13:24:23Z" lat="31.4619647" lon="76.2805671" />
+  <node id="5909801739" version="1" timestamp="2018-09-16T13:24:23Z" lat="31.4619548" lon="76.2807154" />
+  <node id="5909802031" version="1" timestamp="2018-09-16T13:24:28Z" lat="31.4620923" lon="76.3028711" />
+  <node id="5909802032" version="1" timestamp="2018-09-16T13:24:28Z" lat="31.4620269" lon="76.3028111" />
+  <node id="5909802034" version="1" timestamp="2018-09-16T13:24:28Z" lat="31.4616240" lon="76.3034731" />
+  <node id="6094129892" version="1" timestamp="2018-11-27T00:51:32Z" lat="31.4637409" lon="76.2981328" />
+  <node id="6094141478" version="1" timestamp="2018-11-27T00:59:51Z" lat="31.4605364" lon="76.3055167" />
+  <node id="7090706525" version="1" timestamp="2019-12-28T14:03:37Z" lat="31.4633919" lon="76.3007101" />
+  <node id="8158570023" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4627886" lon="76.3015596" />
+  <node id="8158570024" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4623236" lon="76.2931891" />
+  <node id="8158570055" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4613089" lon="76.3040131" />
+  <node id="8158570074" version="2" timestamp="2021-01-11T10:20:58Z" lat="31.4599993" lon="76.3063153" />
+  <node id="8158570080" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4604255" lon="76.3055566" />
+  <node id="8158570148" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4635042" lon="76.2967832" />
+  <node id="8158570154" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4631347" lon="76.2946763" />
+  <node id="8158570155" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4628596" lon="76.2937820" />
+  <node id="8158570166" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4618424" lon="76.2918513" />
+  <node id="8158570169" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4615895" lon="76.2911192" />
+  <node id="8158570174" version="1" timestamp="2020-11-24T15:43:22Z" lat="31.4613655" lon="76.2907175" />
+  <node id="8179873196" version="1" timestamp="2020-11-30T15:00:59Z" lat="31.4612728" lon="76.2860874" />
+  <node id="8179873205" version="1" timestamp="2020-11-30T15:00:59Z" lat="31.4612538" lon="76.2833713" />
+  <node id="8179873246" version="1" timestamp="2020-11-30T15:00:59Z" lat="31.4612981" lon="76.2844579" />
+  <node id="8179906942" version="2" timestamp="2021-01-04T14:12:22Z" lat="31.4606778" lon="76.3052928" />
+  <node id="8179906986" version="1" timestamp="2020-11-30T15:11:03Z" lat="31.4620488" lon="76.3029444" />
+  <node id="8179907013" version="1" timestamp="2020-11-30T15:11:03Z" lat="31.4629637" lon="76.3014142" />
+  <node id="8180107688" version="2" timestamp="2021-01-04T23:16:54Z" lat="31.4655244" lon="76.2772083" />
+  <node id="8180117763" version="2" timestamp="2021-01-04T23:16:54Z" lat="31.4650042" lon="76.2782897" />
+  <node id="8192089877" version="1" timestamp="2020-12-03T21:26:01Z" lat="31.4632742" lon="76.2954719" />
+  <node id="8192089880" version="1" timestamp="2020-12-03T21:26:01Z" lat="31.4633900" lon="76.2961319" />
+  <node id="8306374505" version="1" timestamp="2021-01-09T16:58:55Z" lat="31.4603520" lon="76.3058480" />
+  <node id="8306374508" version="1" timestamp="2021-01-09T16:58:55Z" lat="31.4610408" lon="76.3046711" />
+  <node id="11955709436" version="1" timestamp="2024-06-04T11:55:01Z" lat="31.4631758" lon="76.2953911" />
+  <node id="11955709437" version="1" timestamp="2024-06-04T11:55:01Z" lat="31.4632567" lon="76.2953722" />
+  <node id="11955709438" version="1" timestamp="2024-06-04T11:55:01Z" lat="31.4634363" lon="76.2968285" />
+  <way id="122065481" version="20" timestamp="2024-06-04T11:55:01Z">
+    <nd ref="2357271275" />
+    <nd ref="5909800553" />
+    <nd ref="5909800557" />
+    <nd ref="8180117763" />
+    <nd ref="2357271273" />
+    <nd ref="2357271254" />
+    <nd ref="5909801739" />
+    <nd ref="2357271218" />
+    <nd ref="2357271215" />
+    <nd ref="2357271213" />
+    <nd ref="2357271206" />
+    <nd ref="2357271197" />
+    <nd ref="2357271199" />
+    <nd ref="8179873205" />
+    <nd ref="2357271210" />
+    <nd ref="8179873246" />
+    <nd ref="2357271211" />
+    <nd ref="2357271207" />
+    <nd ref="8179873196" />
+    <nd ref="2357271202" />
+    <nd ref="5909800752" />
+    <nd ref="2357271200" />
+    <nd ref="2357271203" />
+    <nd ref="2357271208" />
+    <nd ref="2357271214" />
+    <nd ref="8158570169" />
+    <nd ref="8158570166" />
+    <nd ref="2357271220" />
+    <nd ref="2357271223" />
+    <nd ref="2357271230" />
+    <nd ref="2357271236" />
+    <nd ref="8158570155" />
+    <nd ref="2357271248" />
+    <nd ref="2357271251" />
+    <nd ref="2357271252" />
+    <nd ref="8158570154" />
+    <nd ref="11955709437" />
+    <nd ref="8192089877" />
+    <nd ref="8192089880" />
+    <nd ref="8158570148" />
+    <nd ref="6094129892" />
+    <nd ref="2357271266" />
+    <nd ref="2357271269" />
+    <nd ref="2357271270" />
+    <nd ref="2357271268" />
+    <nd ref="2357271264" />
+    <nd ref="2357271260" />
+    <nd ref="7090706525" />
+    <nd ref="8179907013" />
+    <nd ref="2357271234" />
+    <nd ref="5909802031" />
+    <nd ref="8179906986" />
+    <nd ref="8306374508" />
+    <nd ref="8179906942" />
+    <nd ref="6094141478" />
+    <nd ref="8306374505" />
+    <nd ref="2357271190" />
+    <tag k="highway" v="trunk" />
+    <tag k="lanes" v="2" />
+    <tag k="oneway" v="yes" />
+    <tag k="ref" v="NH503" />
+    <tag k="ref:old" v="SH25" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="226993602" version="11" timestamp="2024-06-04T11:55:01Z">
+    <nd ref="2357271188" />
+    <nd ref="8158570074" />
+    <nd ref="8158570080" />
+    <nd ref="8158570055" />
+    <nd ref="2357271216" />
+    <nd ref="5909802034" />
+    <nd ref="5909802032" />
+    <nd ref="8158570023" />
+    <nd ref="2357271259" />
+    <nd ref="2357271262" />
+    <nd ref="5538663696" />
+    <nd ref="5538663676" />
+    <nd ref="2357271265" />
+    <nd ref="2357271267" />
+    <nd ref="2357271263" />
+    <nd ref="5538663686" />
+    <nd ref="5538663716" />
+    <nd ref="11955709438" />
+    <nd ref="2357271257" />
+    <nd ref="11955709436" />
+    <nd ref="5538663661" />
+    <nd ref="2357271249" />
+    <nd ref="5538663664" />
+    <nd ref="2357271245" />
+    <nd ref="2357271237" />
+    <nd ref="8158570024" />
+    <nd ref="2357271224" />
+    <nd ref="2357271221" />
+    <nd ref="2357271219" />
+    <nd ref="8158570174" />
+    <nd ref="2357271209" />
+    <nd ref="2357271196" />
+    <nd ref="2357271194" />
+    <nd ref="5909800751" />
+    <nd ref="2357271195" />
+    <nd ref="2357271204" />
+    <nd ref="2357271201" />
+    <nd ref="2357271198" />
+    <nd ref="2357271192" />
+    <nd ref="2357271193" />
+    <nd ref="2357271205" />
+    <nd ref="2357271212" />
+    <nd ref="5909800734" />
+    <nd ref="2357271217" />
+    <nd ref="5909801738" />
+    <nd ref="2357271222" />
+    <nd ref="2357271271" />
+    <nd ref="2357271272" />
+    <nd ref="2357271274" />
+    <nd ref="5909800555" />
+    <nd ref="5909800556" />
+    <nd ref="8180107688" />
+    <tag k="highway" v="trunk" />
+    <tag k="lanes" v="2" />
+    <tag k="oneway" v="yes" />
+    <tag k="ref" v="NH503" />
+    <tag k="ref:old" v="SH25" />
+    <tag k="surface" v="asphalt" />
+  </way>
+</osm>

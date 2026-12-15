@@ -1,6 +1,9 @@
-# Scenario B: village stretch (TRD section 5). PLACEHOLDER road until task T03 picks the real one.
+# Scenario B: village stretch (TRD section 5). NH-503 south-east of Una, Himachal Pradesh.
+# How it was chosen and what still needs a person to check: sim/network/README.md.
+# Positions are metres along the "main" edge, the south-east bound carriageway.
+road = "NH-503 south-east of Una, Himachal Pradesh"
 network = "village.net.xml"
-placeholder_network = true
+placeholder_network = false
 road_length_m = 1250.0
 first_unit_m = 250.0        # unit 1 position; the others follow every stretch.gap_m
 allowed_direction = 1       # divided road: the watched carriageway flows +1

@@ -1,0 +1,34 @@
+# The real road behind each SUMO network (TRD section 5, tasks T03 and T11). Used by build.py.
+# To swap a road: export its area from openstreetmap.org, then change this file and
+# sim/scenarios/<name>.toml. Steps: sim/network/README.md.
+# "start" is [lat, lon]: the edge begins at the point of the way nearest to it and runs length_m
+# along the way's drawing direction.
+
+[village]
+road = "NH-503 south-east of Una, Himachal Pradesh"
+osm = "village.osm"
+length_m = 1250.0
+
+[village.edges.main]        # south-east bound carriageway, the one the units watch
+way = 122065481
+start = [31.46309, 76.29445]
+lanes = 2
+
+[village.edges.opp]         # north-west bound carriageway
+way = 226993602
+start = [31.45989, 76.30651]
+lanes = 2
+
+[curve]
+road = "NH-5 at Kharaban, between Kufri and Theog, Himachal Pradesh"
+osm = "curve.osm"
+length_m = 700.0
+
+[curve.edges.east]          # one undivided road: "west" is the same line driven the other way
+way = 42095347
+start = [31.09476, 77.28149]
+lanes = 1
+
+[curve.edges.west]
+reverse_of = "east"
+lanes = 1
