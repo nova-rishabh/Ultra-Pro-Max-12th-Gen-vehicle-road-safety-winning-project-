@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import itertools
+import json
 import math
 import multiprocessing as mp
 import sys
@@ -46,16 +47,33 @@ def _job(args: tuple[str, int, float, dict[str, Any]]) -> Path:
     return run(scenario, seed, minutes, overrides, out_root=SWEEP_RUNS, quiet=True)
 
 
+_finished: dict[tuple[str, int, float, str], Path] = {}  # runs already made by this command
+
+
+def _run_key(task: tuple[str, int, float, dict[str, Any]]) -> tuple[str, int, float, str]:
+    """Runs with the same key are the same simulation: settings equal to the default don't count."""
+    scenario, seed, minutes, settings = task
+    config = load_config()
+    changed = {k: v for k, v in settings.items() if config[k.split(".", 1)[0]][k.split(".", 1)[1]] != v}
+    return scenario, seed, minutes, json.dumps(changed, sort_keys=True)
+
+
 def run_grid(scenario: str, grid: list[dict[str, Any]], seeds: list[int], minutes: float,
              jobs: int) -> list[tuple[dict[str, Any], int, Path]]:
-    """Run every (settings, seed) pair, in parallel processes (libsumo is one sim per process)."""
+    """Run every (settings, seed) pair, in parallel processes (libsumo is one sim per process).
+
+    Several experiments include the default settings; `all` runs those once and reuses them.
+    """
     tasks = [(scenario, seed, minutes, settings) for settings in grid for seed in seeds]
-    if jobs > 1:
-        with mp.get_context("spawn").Pool(jobs) as pool:
-            outs = pool.map(_job, tasks, chunksize=1)
+    keys = [_run_key(t) for t in tasks]
+    new = {k: t for k, t in zip(keys, tasks) if k not in _finished}
+    if jobs > 1 and len(new) > 1:
+        with mp.get_context("spawn").Pool(min(jobs, len(new))) as pool:
+            outs = pool.map(_job, new.values(), chunksize=1)
     else:
-        outs = [_job(t) for t in tasks]
-    return [(t[3], t[1], out) for t, out in zip(tasks, outs)]
+        outs = [_job(t) for t in new.values()]
+    _finished.update(zip(new, outs))
+    return [(t[3], t[1], _finished[k]) for t, k in zip(tasks, keys)]
 
 
 def is_placeholder(scenario: str) -> bool:

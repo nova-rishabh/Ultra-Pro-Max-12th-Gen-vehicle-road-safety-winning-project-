@@ -16,6 +16,7 @@ it holds no tag hashes.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -57,6 +58,7 @@ class _State:
     sign: SignState | None = None
     msg_count: int = 0
     record_count: int = 0
+    next_drop: float = -math.inf  # nothing held goes stale before this time, so there is nothing to scan for
 
 
 class RoadsideUnit:
@@ -97,6 +99,7 @@ class RoadsideUnit:
 
     def on_tag(self, r: TagRead) -> list[Out]:
         self._state.tags.append(r)
+        self._expires(r.t + 2 * self.stretch_cfg["tag_window_s"])
         return []
 
     def on_message(self, env: Envelope, t: float) -> list[Out]:
@@ -114,11 +117,12 @@ class RoadsideUnit:
         """Called every sim step: finalise measured passes, expire signs, purge tag hashes."""
         out: list[Out] = []
         tag_window = self.stretch_cfg["tag_window_s"]
-        ready = [p for p in self._state.pending if t - p.t >= tag_window]
+        ready = [p for p in self._state.pending if t - p.t >= tag_window] if self._state.pending else []
         for p in ready:
             self._state.pending.remove(p)
             out += self._finalise_pass(p, t)
             self._state.recent.append(p.t)
+            self._expires(p.t + 2 * tag_window)
         self._drop_stale(t)
         if self._state.sign is not None and self._state.sign.until_t <= t:
             self._state.sign = None
@@ -259,24 +263,37 @@ class RoadsideUnit:
             return
         if report.src == env.src:
             self._state.upstream_pool.append(report)
+            self._expires(self._last_expected(report, 1))
         elif report.tag_hash is not None:
             self._state.history[report.tag_hash] = report  # the upstream unit's own upstream report
+            self._expires(self._last_expected(report, 2))
 
-    def _still_expected(self, report: PassReport, t: float, hops: int) -> bool:
-        """Could the vehicle in `report`, sent from `hops` units upstream, still reach this unit?"""
+    def _last_expected(self, report: PassReport, hops: int) -> float:
+        """The latest time the vehicle in `report`, sent from `hops` units upstream, could be finalised here
+        and still fit the time window."""
         if report.speed_kmh <= 0:
-            return False
+            return -math.inf
         travel = hops * self.stretch_cfg["gap_m"] / (report.speed_kmh / KMH_PER_MS)
         window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
-        return t - (report.t + travel) <= window + self.stretch_cfg["tag_window_s"]
+        return report.t + travel + window + self.stretch_cfg["tag_window_s"]
+
+    def _expires(self, t: float) -> None:
+        self._state.next_drop = min(self._state.next_drop, t)
 
     def _drop_stale(self, t: float) -> None:
-        tag_window = self.stretch_cfg["tag_window_s"]
-        self._state.upstream_pool = [u for u in self._state.upstream_pool if self._still_expected(u, t, 1)]
+        s = self._state
+        if t <= s.next_drop:
+            return
+        keep_tag_s = 2 * self.stretch_cfg["tag_window_s"]
+        s.upstream_pool = [u for u in s.upstream_pool if t <= self._last_expected(u, 1)]
         # History comes from two units upstream; a stale entry must never join a later chain.
-        self._state.history = {h: r for h, r in self._state.history.items() if self._still_expected(r, t, 2)}
-        self._state.tags = [tr for tr in self._state.tags if t - tr.t <= 2 * tag_window]
-        self._state.recent = [r for r in self._state.recent if t - r <= 2 * tag_window]
+        s.history = {h: r for h, r in s.history.items() if t <= self._last_expected(r, 2)}
+        s.tags = [tr for tr in s.tags if t <= tr.t + keep_tag_s]
+        s.recent = [r for r in s.recent if t <= r + keep_tag_s]
+        s.next_drop = min([self._last_expected(u, 1) for u in s.upstream_pool]
+                          + [self._last_expected(r, 2) for r in s.history.values()]
+                          + [tr.t + keep_tag_s for tr in s.tags] + [r + keep_tag_s for r in s.recent],
+                          default=math.inf)
 
     # ------------------------------------------------------------------ records and radio
 

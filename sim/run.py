@@ -40,6 +40,8 @@ NETWORKS = ROOT / "sim" / "network"
 OUT_ROOT = ROOT / "sim" / "out"
 KMH_PER_MS = 3.6
 NO_TAG_CLASSES = {"motorcycle"}  # FASTag is mandatory for four-wheelers and above only
+ZONE_MARGIN_M = 5.0  # more than a vehicle moves in two steps, so it is seen before it reaches a zone
+SKIP_SAFETY = 0.99   # look again slightly before a vehicle at its top speed could reach the next zone
 CURVE_SIGN_FOR_DIRECTION = {1: "CA", -1: "CB"}  # the sign each direction's drivers see
 
 
@@ -66,6 +68,37 @@ class RunState:
     wrong_way: dict[str, list[float]] = field(default_factory=dict)  # vid -> [pos, speed]
     wrong_way_injected: int = 0
     speed_caps: list[tuple[float, str, float]] = field(default_factory=list)  # (when, vid, max m/s)
+
+
+class ZoneWatch:
+    """Which vehicles are close enough to a unit to matter at this step.
+
+    A vehicle never drives faster than the maximum speed it was given, so one that is 300 m before
+    the next unit can be left alone until it could have got there. Reading every vehicle at every
+    step took most of a village run. Vehicles must all drive in the +1 direction.
+    """
+
+    def __init__(self, specs: list[UnitSpec], reach_m: float, step_s: float):
+        self.zones = sorted((s.position_m - reach_m - ZONE_MARGIN_M, s.position_m + ZONE_MARGIN_M) for s in specs)
+        self.step_s = step_s
+        self._due: dict[int, list[str]] = {}
+
+    def add(self, vid: str, step: int) -> None:
+        self._due.setdefault(step, []).append(vid)
+
+    def due(self, step: int) -> list[str]:
+        """Vehicles to look at now, in SUMO's own order (by id), so random draws stay the same."""
+        return sorted(self._due.pop(step, []))
+
+    def place(self, vid: str, pos_m: float, top_speed_ms: float, step: int) -> bool:
+        """True if the vehicle is in a zone. Also plans when to look at it next, if ever."""
+        for start, end in self.zones:
+            if pos_m > end:
+                continue
+            wait = int((start - pos_m) / (top_speed_ms * self.step_s) * SKIP_SAFETY)
+            self.add(vid, step + max(1, wait))
+            return pos_m >= start
+        return False  # past the last unit
 
 
 def load_scenario(name: str) -> dict[str, Any]:
@@ -119,6 +152,13 @@ class Simulation:
                             if scenario == "curve" else None)
         self.traffic = load_traffic(scenario)
         self.state = RunState()
+        if any(len(r["edges"]) != 1 for r in self.scen["routes"]):
+            raise ValueError("Each route must be one edge: positions are metres along it (sim/network/README.md)")
+        self.edge_for_direction = {r["direction"]: r["edges"][0] for r in self.scen["routes"]}
+        reach = max(self.config["radar"]["range_m"], self.config["stretch"]["measure_offset_m"])
+        self.sense_reach_m = reach + ZONE_MARGIN_M
+        self.watch = ZoneWatch(self.specs, reach, self.step_s) if scenario == "village" else None
+        self.top_speed_ms: dict[str, float] = {}
         self.edge_length: dict[str, float] = {}
         self.unit_latlon: dict[str, tuple[float, float]] = {}
         self.road_shape: list[tuple[float, float]] = []  # (lat, lon) along the reference direction
@@ -169,14 +209,26 @@ class Simulation:
         return lane_pos
 
     def _vehicle_states(self, sumo: Any) -> list[VehicleState]:
+        lane_pos, speed, labels = sumo.vehicle.getLanePosition, sumo.vehicle.getSpeed, self.truth.labels
         states = []
         for vid in sumo.vehicle.getIDList():
-            edge = sumo.vehicle.getRoadID(vid)
-            if edge not in self.edge_length:
-                continue
-            pos = self._road_pos(edge, sumo.vehicle.getLanePosition(vid))
-            states.append(VehicleState(vid, pos, sumo.vehicle.getSpeed(vid) * KMH_PER_MS,
-                                       self.truth.labels[vid].direction))
+            direction = labels[vid].direction
+            pos = self._road_pos(self.edge_for_direction[direction], lane_pos(vid))
+            states.append(VehicleState(vid, pos, speed(vid) * KMH_PER_MS, direction))
+        return states
+
+    def _states_near_units(self, sumo: Any, step: int) -> list[VehicleState]:
+        """Village only: the vehicles near a unit. Nothing in a village run depends on the others."""
+        watch = self.watch
+        assert watch is not None
+        for vid in sumo.simulation.getDepartedIDList():
+            watch.add(vid, step)
+        states = []
+        for vid in watch.due(step):
+            pos = sumo.vehicle.getLanePosition(vid)
+            if watch.place(vid, pos, self.top_speed_ms[vid], step):
+                states.append(VehicleState(vid, pos, sumo.vehicle.getSpeed(vid) * KMH_PER_MS,
+                                           self.truth.labels[vid].direction))
         return states
 
     def _insert(self, sumo: Any, arrival: Arrival, n: int) -> None:
@@ -188,7 +240,8 @@ class Simulation:
         self.truth.add_vehicle(vid, labels)
         sumo.vehicle.add(vid, arrival.route, typeID=arrival.vclass, depart="now",
                          departLane="best", departSpeed="desired")
-        sumo.vehicle.setMaxSpeed(vid, arrival.speed_kmh / KMH_PER_MS)
+        self.top_speed_ms[vid] = arrival.speed_kmh / KMH_PER_MS
+        sumo.vehicle.setMaxSpeed(vid, self.top_speed_ms[vid])
 
     # ------------------------------------------------------------------ main loop
 
@@ -215,12 +268,15 @@ class Simulation:
 
     def _step(self, sumo: Any, step: int, t: float) -> None:
         self._apply_speed_caps(sumo, t)
-        vehicles = self._vehicle_states(sumo)
+        vehicles = self._vehicle_states(sumo) if self.watch is None else self._states_near_units(sumo, step)
         if self.curve_truth is not None:
             self.curve_truth.observe(step, t, vehicles)
         radar_view = vehicles + self._wrong_way_tracks()
         for spec in self.specs:
-            self._sense(sumo, spec, step, t, vehicles, radar_view)
+            low, high = spec.position_m - self.sense_reach_m, spec.position_m + self.sense_reach_m
+            near = [v for v in radar_view if low <= v.pos_m <= high]
+            if near:
+                self._sense(sumo, spec, step, t, near)
         self._deliver_radio(sumo, t)
         for uid, unit in self.units.items():
             self._handle(sumo, uid, unit.tick(t), t)
@@ -228,12 +284,13 @@ class Simulation:
                 self.curve_truth.sign_lit(uid, step)
         self.truth.end_step(vehicles)
 
-    def _sense(self, sumo: Any, spec: UnitSpec, step: int, t: float,
-               vehicles: list[VehicleState], radar_view: list[VehicleState]) -> None:
+    def _sense(self, sumo: Any, spec: UnitSpec, step: int, t: float, near: list[VehicleState]) -> None:
+        """One unit's sensors. Wrong-way tracks are in `near` too; having no earlier position in
+        the truth, they never count as crossing the line."""
         unit = self.units[spec.unit_id]
         if spec.role == "stretch":
             line = spec.position_m - self.config["stretch"]["measure_offset_m"] * spec.approach
-            for v in vehicles:
+            for v in near:
                 if not self.truth.crossed(v, line):
                     continue
                 self.truth.record_crossing(v.vid, spec.unit_id, t, v.speed_kmh)
@@ -241,7 +298,7 @@ class Simulation:
                 tag = self.readers[spec.unit_id].read(t, fake_epc(v.vid) if has_tag else None)
                 if tag is not None:
                     unit.on_tag(tag)
-        for reading in self.radars[spec.unit_id].readings(step, t, radar_view):
+        for reading in self.radars[spec.unit_id].readings(step, t, near):
             self._handle(sumo, spec.unit_id, unit.on_radar(reading), t)
 
     def _wrong_way_tracks(self) -> list[VehicleState]:

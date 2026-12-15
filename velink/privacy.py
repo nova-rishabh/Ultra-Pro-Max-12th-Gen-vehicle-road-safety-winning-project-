@@ -21,6 +21,7 @@ class TagStore:
         self._flagged: set[str] = set()
 
     def seen(self, tag_hash: str, t: float) -> None:
+        self._last_seen.pop(tag_hash, None)  # re-insert, so the dict stays ordered by last seen
         self._last_seen[tag_hash] = t
 
     def flag(self, tag_hash: str) -> None:
@@ -29,11 +30,14 @@ class TagStore:
 
     def purge(self, t: float) -> int:
         """Delete unflagged hashes last seen more than keep_s ago. Return how many were deleted."""
-        expired = [h for h, seen_t in self._last_seen.items()
-                   if h not in self._flagged and t - seen_t > self._keep_s]
-        for h in expired:
-            del self._last_seen[h]
-        return len(expired)
+        deleted = 0
+        while self._last_seen:
+            oldest = next(iter(self._last_seen))
+            if t - self._last_seen[oldest] <= self._keep_s:
+                break
+            del self._last_seen[oldest]  # a flagged hash stays in _flagged
+            deleted += oldest not in self._flagged
+        return deleted
 
     def __contains__(self, tag_hash: str) -> bool:
         return tag_hash in self._last_seen or tag_hash in self._flagged

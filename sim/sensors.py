@@ -6,6 +6,7 @@ The simulation turns true vehicle states into the noisy, incomplete readings a r
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from numpy.random import Generator
 
@@ -13,8 +14,7 @@ from velink.messages import RadarReading, TagRead
 from velink.privacy import hash_tag
 
 
-@dataclass(frozen=True)
-class VehicleState:
+class VehicleState(NamedTuple):
     """One vehicle at one step, in road coordinates (metres along the road's reference direction)."""
     vid: str
     pos_m: float
@@ -42,17 +42,13 @@ class Radar:
     _tracks: dict[str, int] = field(default_factory=dict)
     track_to_vid: dict[int, str] = field(default_factory=dict)
 
-    def distance(self, v: VehicleState) -> float | None:
-        d = (self.position_m - v.pos_m) * self.approach
-        return d if 0.0 <= d <= self.range_m else None
-
     def readings(self, step: int, t: float, vehicles: list[VehicleState]) -> list[RadarReading]:
         if step % self.period_steps:
             return []
         out = []
         for v in vehicles:
-            d = self.distance(v)
-            if d is None:
+            d = (self.position_m - v.pos_m) * self.approach
+            if not 0.0 <= d <= self.range_m:
                 continue
             if v.vid not in self._detected:
                 self._detected[v.vid] = bool(self.rng.random() < self.p_detect)
