@@ -161,6 +161,12 @@ def make_subtractor(params: VideoParams) -> cv2.BackgroundSubtractorMOG2:
                                               detectShadows=params.detect_shadows)
 
 
+def pixel_area(contour: np.ndarray) -> float:
+    """Pixels covered, edge included. contourArea runs through the middle of the edge pixels, which
+    undercounts small vehicles, and more so at half resolution."""
+    return cv2.contourArea(contour) + cv2.arcLength(contour, True) / 2.0 + 1.0
+
+
 def detect_blobs(subtractor: cv2.BackgroundSubtractorMOG2, frame: np.ndarray, params: VideoParams) -> list[Blob]:
     # Steady-state rate from the first frames on: MOG2's warm-up rate (1/frame number) would absorb
     # slow vehicles seen early in the clip into the background.
@@ -172,7 +178,7 @@ def detect_blobs(subtractor: cv2.BackgroundSubtractorMOG2, frame: np.ndarray, pa
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     blobs = []
     for contour in contours:
-        if cv2.contourArea(contour) < params.min_area_px:
+        if pixel_area(contour) < params.min_area_px:
             continue
         x, y, w, h = cv2.boundingRect(contour)
         blobs.append(Blob((x + w / 2.0, y + h / 2.0), float(w * h)))
