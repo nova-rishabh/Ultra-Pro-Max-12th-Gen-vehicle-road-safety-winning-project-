@@ -81,6 +81,12 @@ class Track:
     area_px: float  # largest bounding-box area seen
     frame_a: float | None = None
     frame_b: float | None = None
+    step: Point = (0.0, 0.0)  # how far it moved per frame when last seen
+
+    @property
+    def expected(self) -> Point:
+        """Where it should be now: where it was last seen, or further on if it has been hidden."""
+        return (self.centroid[0] + self.step[0] * self.missed, self.centroid[1] + self.step[1] * self.missed)
 
 
 # Geometry
@@ -129,8 +135,11 @@ def region(entry: dict[str, Any], shape: tuple[int, int], params: VideoParams) -
     margin_x = px_per_m * (params.roi_along_m * ux + params.roi_across_m * uy)
     margin_y = px_per_m * (params.roi_along_m * uy + params.roi_across_m * ux)
     xs, ys = [p[0] for p in a + b], [p[1] for p in a + b]
-    return (max(0, math.floor(min(xs) - margin_x)), max(0, math.floor(min(ys) - margin_y)),
-            min(width, math.ceil(max(xs) + margin_x)), min(height, math.ceil(max(ys) + margin_y)))
+    box = (max(0, math.floor(min(xs) - margin_x)), max(0, math.floor(min(ys) - margin_y)),
+           min(width, math.ceil(max(xs) + margin_x)), min(height, math.ceil(max(ys) + margin_y)))
+    if box[0] >= box[2] or box[1] >= box[3]:
+        raise ValueError(f"{entry.get('file', '?')}: line_a and line_b are outside the picture ({width} x {height} pixels)")
+    return box
 
 
 def to_working(line: Segment, box: tuple[int, int, int, int], scale: float) -> Segment:
@@ -172,14 +181,20 @@ def detect_blobs(subtractor: cv2.BackgroundSubtractorMOG2, frame: np.ndarray, pa
 
 # Tracking
 
+def _turned_back(track: Track, blob: Blob) -> bool:
+    """A vehicle that comes back from hiding behind where it was last seen is another vehicle."""
+    dx, dy = blob.centroid[0] - track.centroid[0], blob.centroid[1] - track.centroid[1]
+    return track.missed > 0 and dx * track.step[0] + dy * track.step[1] < 0
+
+
 def associate(tracks: list[Track], blobs: list[Blob], max_px: float
               ) -> tuple[list[tuple[Track, Blob]], list[Track], list[Blob]]:
-    """Greedy nearest-neighbour pairs within max_px per frame since the track was last seen; returns
+    """Greedy nearest-neighbour pairs within max_px of where each track is expected; returns
     (pairs, unmatched tracks, unmatched blobs)."""
     candidates = sorted(
-        (math.dist(t.centroid, b.centroid), ti, bi)
+        (math.dist(t.expected, b.centroid), ti, bi)
         for ti, t in enumerate(tracks) for bi, b in enumerate(blobs)
-        if math.dist(t.centroid, b.centroid) <= max_px * (t.missed + 1)
+        if math.dist(t.expected, b.centroid) <= max_px and not _turned_back(t, b)
     )
     used_t: set[int] = set()
     used_b: set[int] = set()
@@ -204,7 +219,9 @@ def advance(track: Track, blob: Blob, frame: int, line_a: Segment, line_b: Segme
     """Move a track to its new detection, recording the first crossing of each line."""
     frame_a = track.frame_a if track.frame_a is not None else _crossing_frame(track, blob, frame, line_a)
     frame_b = track.frame_b if track.frame_b is not None else _crossing_frame(track, blob, frame, line_b)
-    return replace(track, centroid=blob.centroid, frame=frame, missed=0,
+    frames = frame - track.frame
+    moved = ((blob.centroid[0] - track.centroid[0]) / frames, (blob.centroid[1] - track.centroid[1]) / frames)
+    return replace(track, centroid=blob.centroid, frame=frame, missed=0, step=moved,
                    area_px=max(track.area_px, blob.area_px), frame_a=frame_a, frame_b=frame_b)
 
 
@@ -220,8 +237,10 @@ def step(state: TrackerState, blobs: list[Blob], frame: int, lines: tuple[Segmen
     pairs, lost, new = associate(list(state.live), blobs, params.max_match_px)
     moved = [advance(t, b, frame, *lines) for t, b in pairs]
     aged = [replace(t, missed=t.missed + 1) for t in lost]
-    kept = [t for t in aged if t.missed <= params.max_missed_frames]
-    ended = [t for t in aged if t.missed > params.max_missed_frames]
+    # A lost vehicle that has crossed both lines is finished: waiting for it could only catch another one.
+    over = [t.missed > params.max_missed_frames or (t.frame_a is not None and t.frame_b is not None) for t in aged]
+    kept = [t for t, done in zip(aged, over) if not done]
+    ended = [t for t, done in zip(aged, over) if done]
     born = [Track(state.next_id + i, b.centroid, frame, 0, b.area_px) for i, b in enumerate(new)]
     return TrackerState(tuple(moved + kept + born), state.finished + tuple(ended), state.next_id + len(born))
 

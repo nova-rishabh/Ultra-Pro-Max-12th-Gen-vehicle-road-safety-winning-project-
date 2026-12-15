@@ -256,3 +256,34 @@ def test_check_pairs_only_vehicles_going_the_same_way() -> None:
 def test_missing_video_is_reported(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="Cannot open video"):
         sfv.measure(tmp_path / "none.mp4", entry_for(tmp_path / "none.mp4"), PARAMS)
+
+
+LANES = (((100.0, 0.0), (100.0, 99.0)), ((300.0, 0.0), (300.0, 99.0)))
+
+
+def test_a_new_vehicle_is_not_taken_for_one_that_just_left() -> None:
+    """A car leaves at the right edge; two frames later another enters there, going the other way."""
+    state = sfv.TrackerState()
+    for frame in range(50):
+        right, left = 20.0 * frame, 400.0 - 20.0 * (frame - 22)
+        blobs = [sfv.Blob((x, y), 900.0) for x, y, seen in
+                 ((right, 60.0, frame <= 19), (left, 40.0, frame >= 22 and left >= 0)) if seen]
+        state = sfv.step(state, blobs, frame, LANES, PARAMS)
+    crossed = [t for t in state.finished + state.live if t.frame_a is not None and t.frame_b is not None]
+    assert len(crossed) == 2
+
+
+def test_a_hidden_vehicle_is_not_swapped_for_one_going_the_other_way() -> None:
+    state = sfv.TrackerState()
+    for frame in range(8):
+        state = sfv.step(state, [sfv.Blob((20.0 * frame, 60.0), 900.0)], frame, LANES, PARAMS)
+    for frame in (8, 9):
+        state = sfv.step(state, [], frame, LANES, PARAMS)
+    state = sfv.step(state, [sfv.Blob((90.0, 60.0), 900.0)], 10, LANES, PARAMS)  # behind where it was
+    assert len(state.live) == 2
+
+
+def test_lines_outside_the_picture_are_reported() -> None:
+    entry = {"file": "x.mp4", "line_a": [[5000, 5], [5000, 90]], "line_b": [[5200, 5], [5200, 90]], "distance_m": 20.0}
+    with pytest.raises(ValueError, match="outside the picture"):
+        sfv.region(entry, (100, 200), replace(PARAMS, roi_along_m=1.0, roi_across_m=1.0))
