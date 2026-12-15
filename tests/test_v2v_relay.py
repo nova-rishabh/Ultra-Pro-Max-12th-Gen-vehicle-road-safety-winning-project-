@@ -1,16 +1,18 @@
 """Regression cases for the optional offline vehicle-to-toll path."""
 
 from contextlib import closing
+from dataclasses import replace
 
 import pytest
 
 from dashboard import data
 from sim.relay import RelayRun, TollLedger
 from sim.run import run
-from sim.scoring import load_run, score_offline
+from sim.scoring import load_run, score_fines, score_offline
 from sim.sensors import VehicleState
 from velink.config import load_config
-from velink.relay import Onboard
+from velink.privacy import hash_tag
+from velink.relay import Onboard, authority_ref
 
 
 def sequence(car, start):
@@ -124,7 +126,7 @@ def test_no_contact_no_inbox():
     with closing(relay.ledger):
         for t in (0, 10, 20):
             relay.step(t, [vehicle("A", t * 15, 54)])
-        relay.step(30, [])
+        relay.step(30, [], left=["A"])
         assert relay.summary()["undelivered"] == 1
         assert not relay.inbox
 
@@ -157,3 +159,82 @@ def test_dashboard_displays_deduplicated_run(tmp_path, monkeypatch):
     at.sidebar.radio[0].set_value("Records").run()
     assert not at.exception
     assert len(at.dataframe[0].value) == len(r["inbox"])
+
+
+# Review fixes (15 Dec)
+
+def test_one_missed_step_loses_neither_the_warnings_nor_the_cooldown():
+    relay = RelayRun("demo", load_config(), toll_m=5000)
+    with closing(relay.ledger):
+        for t in range(0, 430, 10):
+            if t != 210:  # A drops out of tracking once, in the middle of the cooldown
+                relay.step(t / 10, [vehicle("A", t, 54)])
+        first = [e["t"] for e in relay.events if e["kind"] == "relay_incident"]
+        assert first == [20]
+
+
+def test_carried_copies_survive_a_missed_step_and_still_reach_the_toll():
+    relay = RelayRun("demo", load_config(), toll_m=1000)
+    with closing(relay.ledger):
+        for t in (0, 10, 20):
+            relay.step(t, [vehicle("A", t * 15, 54), vehicle("B", t * 15 + 20)])
+        relay.step(21, [])  # both missing for one step
+        relay.step(22, [vehicle("A", 330), vehicle("B", 350)])
+        relay.step(60, [vehicle("B", 1000)])
+        assert len(relay.inbox) == 1
+
+
+def test_a_vehicle_that_leaves_before_the_toll_takes_its_copies_with_it():
+    relay = RelayRun("demo", load_config(), toll_m=1000)
+    with closing(relay.ledger):
+        for t in (0, 10, 20):
+            relay.step(t, [vehicle("A", t * 15, 54)])
+        assert relay.summary()["in_transit"] == 1 and relay.summary()["undelivered"] == 0
+        relay.step(30, [], left=["A"])
+        assert relay.summary()["in_transit"] == 0 and relay.summary()["undelivered"] == 1
+
+
+def test_a_carrier_cannot_test_guesses_of_whose_record_it_holds():
+    """Everything a carrier knows: the record, the code and the public settings, but not the secret."""
+    cfg = load_config()
+    incident = sequence(Onboard("demo", "A", cfg), 0)
+    guess = sequence(Onboard("demo", "A", load_config(overrides={"relay.secret": "a wrong guess"})), 0)
+    assert guess.subject_ref != incident.subject_ref and guess.event_id != incident.event_id
+    assert hash_tag("A", incident.event_id) != incident.subject_ref
+    assert authority_ref("A", incident.event_id, cfg["relay"]["secret"]) == incident.subject_ref
+
+
+def test_copies_are_shared_only_with_vehicles_going_the_same_way():
+    relay = RelayRun("demo", load_config(), toll_m=1000)
+    with closing(relay.ledger):
+        for t in (0, 10, 20):
+            relay.step(t, [vehicle("A", t * 15, 54)])
+        oncoming = [VehicleState(f"O{i}", 310 + i, 35, -1) for i in range(4)]
+        relay.step(21, [vehicle("A", 315, 54), vehicle("B", 350), *oncoming])
+        assert [e["dst"] for e in relay.events if e["kind"] == "relay_copy"] == ["B"]
+
+
+def test_an_altered_copy_is_flagged_for_the_reviewer():
+    genuine = sequence(Onboard("demo", "A", load_config()), 0)
+    altered = replace(genuine, speeds=(140.0, 140.0, 140.0))
+    with closing(TollLedger()) as ledger:
+        assert ledger.submit(altered, 100)
+        assert ledger.submit(genuine, 101) is None
+        assert ledger.conflicts == [genuine.event_id]
+        assert ledger.submit(altered, 102) is None and len(ledger.conflicts) == 1
+
+
+def test_a_relay_run_is_not_scored_as_roadside_fines():
+    with pytest.raises(ValueError, match="relay"):
+        score_fines({"meta": {"relay": {}}, "events": [], "truth": []})
+
+
+def test_map_page_prefers_a_roadside_run(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setattr(data, "RUNS_DIR", tmp_path)
+    run("village", 1, 1.0, {}, out_root=tmp_path, quiet=True)
+    run("village", 1, 1.0, {"relay.enabled": True}, out_root=tmp_path, quiet=True)
+    at = AppTest.from_file(str(data.ROOT / "dashboard" / "app.py"), default_timeout=30).run()
+    assert not at.exception
+    assert {"U1", "U2", "U3", "U4"} <= set(at.dataframe[0].value["unit_id"])
