@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 from dashboard import data  # noqa: E402
 
 PLACEHOLDER_BANNER = (
-    "PLACEHOLDER: made on a placeholder road network or placeholder traffic. "
+    "PLACEHOLDER: made with placeholder traffic, not yet counts and speeds from our road video. "
     "Do not quote these numbers in the README, deck or video."
 )
 ROAD_COLOUR, UNIT_COLOUR = [60, 110, 190], [225, 120, 20]
@@ -46,8 +46,9 @@ def pick_run(scenario: str) -> data.Run | None:
     run_id = st.sidebar.selectbox(f"{scenario.capitalize()} run", runs, key=f"run-{scenario}")
     run = data.load_run(data.RUNS_DIR / run_id)
     placeholder_banner(run.placeholder)
+    limit = f"limit {run.limit_kmh} km/h, " if scenario == "village" else ""  # the curve flow has no limit
     st.caption(f"Run {run.run_id}: seed {run.meta.get('seed')}, {run.meta.get('minutes')} min, "
-               f"{run.meta.get('vehicles', '?')} vehicles, limit {run.limit_kmh} km/h, "
+               f"{run.meta.get('vehicles', '?')} vehicles, {limit}"
                f"{run.meta.get('sumo_version', '')}. Changed settings: {run.meta.get('settings') or 'none'}.")
     return run
 

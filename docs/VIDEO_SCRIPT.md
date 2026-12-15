@@ -26,7 +26,7 @@ The real roads are in (T03). Record only after the real traffic (T19) is in too,
 | 0:08 to 0:15 | Text card | "Where a fast highway runs through a village, a speed sign can warn a driver. But drivers brake at the sign and speed up again after it, and nothing checks." | "Drivers brake at the sign, then speed up after it [French Senate report r16-644, 2016]" |
 | 0:15 to 0:20 | Text card | "And a draft rule would require V2V radios only in new vehicles, from October 2028." | "V2V only in new vehicles from 1 Oct 2028 (draft rule) [MoRTH draft, 3 Aug 2026]" |
 
-Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as needing the primary document and the year. Confirm both, or drop them.
+Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as needing the primary document and the year. Confirm both, or drop them. Also check the US DOT wording behind the 4% figure: PRIOR_ART.md says "both vehicles in a crash", SOURCES.md says "benefit".
 
 ## 0:20 to 1:30, the working solution (70 s)
 

@@ -118,7 +118,8 @@ def build(name: str, road: dict[str, Any], out_dir: Path = HERE) -> Path:
                         "--proj.utm", "true", "--lefthand", "true", "--no-turnarounds", "true",
                         "--output-file", str(out)], check=True)
     text = out.read_text(encoding="utf-8")  # netconvert's header has a timestamp and this machine's paths
-    out.write_text(re.sub(r"<!-- generated on .*?-->\n*", "", text, count=1, flags=re.S), encoding="utf-8")
+    out.write_text(re.sub(r"<!-- generated on .*?-->\n*", "", text, count=1, flags=re.S),
+                   encoding="utf-8", newline="\n")
     return out
 
 
