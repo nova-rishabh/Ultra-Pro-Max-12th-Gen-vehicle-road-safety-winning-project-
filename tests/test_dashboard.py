@@ -30,10 +30,10 @@ def _write_run(root: Path, run_id: str, meta: dict, events: list[dict], *,
 
 
 def _pass(unit: str, t: float, speed: float, warned: bool, src: str | None = None,
-          src_t: float | None = None, match: str = "first") -> dict:
+          src_t: float | None = None, match: str = "first", src_speed: float | None = None) -> dict:
     return {"t": t, "kind": "pass", "unit": unit, "speed_kmh": speed, "direction": 1, "tagged": True,
             "over_limit": speed > LIMIT, "warned": warned, "match": match, "vid": "v",
-            "matched_src": src, "matched_t": src_t, "matched_speed_kmh": None}
+            "matched_src": src, "matched_t": src_t, "matched_speed_kmh": src_speed}
 
 
 VILLAGE_META = {
@@ -54,9 +54,9 @@ VILLAGE_EVENTS = [
     _pass("U1", 20.0, 55.0, True),
     _pass("U1", 30.0, 52.0, True),
     _pass("U1", 40.0, 35.0, False),
-    _pass("U2", 28.0, 38.0, False, "U1", 10.0, "tag"),
-    _pass("U2", 38.0, 54.0, True, "U1", 20.0, "time"),
-    _pass("U3", 56.0, 50.0, True, "U2", 38.0, "tag"),
+    _pass("U2", 28.0, 38.0, False, "U1", 10.0, "tag", 60.0),
+    _pass("U2", 38.0, 54.0, True, "U1", 20.0, "time", 55.0),
+    _pass("U3", 56.0, 50.0, True, "U2", 38.0, "tag", 54.0),
     {"t": 56.5, "kind": "violation", "unit": "U3", "record_id": "U3-R1", "units": ["U1", "U2", "U3"],
      "times": [20.0, 38.0, 56.0], "speeds": [55.0, 54.0, 50.0]},
     {"t": 20.0, "kind": "radio", "unit": "U1", "msg_id": "U1:1", "src": "U1", "dst": "U2",
@@ -113,6 +113,15 @@ def test_village_per_sign_counts_warned_matched_and_slowed(filled: tuple[Path, P
     assert u1.share_slowed == pytest.approx(0.5)
     assert table.loc["U2"].matched_next == 1 and table.loc["U2"].slowed == 0
     assert pd.isna(table.loc["U3"].matched_next)  # last unit has no next unit
+
+
+def test_village_per_sign_tells_apart_vehicles_measured_at_the_same_moment(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    slowed = {**_pass("U2", 30.0, 38.0, False, "U1", 10.0, "tag"), "matched_speed_kmh": 60.0}
+    _write_run(runs, "village-1-pair", VILLAGE_META,
+               [_pass("U1", 10.0, 60.0, True), _pass("U1", 10.0, 52.0, True), slowed])
+    u1 = data.village_per_sign(data.load_run(data.RUNS_DIR / "village-1-pair")).set_index("unit").loc["U1"]
+    assert (u1.warned, u1.matched_next, u1.unmatched_next, u1.slowed) == (2, 1, 1, 1)
 
 
 def test_curve_encounters_marks_both_warned(filled: tuple[Path, Path]) -> None:

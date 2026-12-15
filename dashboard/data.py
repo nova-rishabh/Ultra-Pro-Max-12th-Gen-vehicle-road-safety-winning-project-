@@ -123,7 +123,8 @@ def village_per_sign(run: Run) -> pd.DataFrame:
     order = list(run.units.sort_values("position_m")["unit_id"])
     next_unit = dict(zip(order, order[1:]))
     later = passes[passes["matched_src"].notna()] if "matched_src" in passes else passes.iloc[0:0]
-    by_source = {(r.matched_src, r.matched_t): r for r in later.itertuples()}
+    # Two vehicles side by side are measured at the same moment, so the speed is part of the key.
+    by_source = {(r.matched_src, r.matched_t, r.matched_speed_kmh): r for r in later.itertuples()}
     rows = []
     for uid in order:
         here = passes[passes["unit"] == uid]
@@ -131,7 +132,7 @@ def village_per_sign(run: Run) -> pd.DataFrame:
         has_next = uid in next_unit
         matched = slowed = 0
         for w in warned.itertuples():
-            nxt = by_source.get((uid, w.t))
+            nxt = by_source.get((uid, w.t, w.speed_kmh))
             if has_next and nxt is not None and nxt.unit == next_unit[uid]:
                 matched += 1
                 slowed += bool(nxt.speed_kmh <= run.limit_kmh)
