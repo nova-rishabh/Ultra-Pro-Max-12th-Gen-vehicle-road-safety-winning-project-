@@ -133,7 +133,7 @@ def replay(run: DeckRun) -> dict:
             relay.step(t, equipped, left=left, unequipped=unequipped)
             frames.append({"t": t, "cars": {s.vid: [round(s.pos_m, 2), s.speed_kmh] for s in (*equipped, *unequipped)}})
         labels = {e["record_id"]: e["label"] for e in relay.events if "label" in e}
-        return {"name": run.name, "page": run.page, "title": run.title, "toll_m": run.toll_m,
+        return {"name": run.name, "page": run.page, "title": run.title, "toll_m": None if run.toll_m == inf else run.toll_m,
                 "roadside": [z.__dict__ for z in run.roadside],
                 "cars": {c.vid: {"radio": c.radio} for c in run.cars},
                 "limit_kmh": config["rules"]["limit_kmh"], "labels": labels,
@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in (list(RUNS) if opts.name == "all" else [opts.name]):
         result = replay(RUNS[name])
         path = OUT_DIR / f"{name}.json"
-        path.write_text(json.dumps(result, default=lambda o: None if o == inf else str(o)))
+        path.write_text(json.dumps(result, allow_nan=False))
         print(f"{name}: {json.dumps(result['summary'], sort_keys=True)} -> {path.relative_to(ROOT)}")
     return 0
 
