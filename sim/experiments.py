@@ -21,11 +21,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from sim import scoring  # noqa: E402
-from sim.run import load_scenario, run, warn_placeholders  # noqa: E402
+from sim.run import OUT_ROOT, load_scenario, run, warn_placeholders  # noqa: E402
 from sim.traffic import load_traffic  # noqa: E402
 from velink.config import load_config  # noqa: E402
 
 RESULTS = ROOT / "results"
+SWEEP_RUNS = OUT_ROOT / "sweeps"  # apart from single runs, so the dashboard never opens on a sweep run
 
 # Sweep levels (TRD section 6 and docs/ASSUMPTIONS.md ranges).
 MIX_SHARES = [0.0, 0.1, 0.25, 0.5, 1.0]
@@ -42,7 +43,7 @@ RowFn = Callable[[dict[str, Any], int, dict[str, Any]], list[dict[str, Any]]]
 
 def _job(args: tuple[str, int, float, dict[str, Any]]) -> Path:
     scenario, seed, minutes, overrides = args
-    return run(scenario, seed, minutes, overrides, quiet=True)
+    return run(scenario, seed, minutes, overrides, out_root=SWEEP_RUNS, quiet=True)
 
 
 def run_grid(scenario: str, grid: list[dict[str, Any]], seeds: list[int], minutes: float,

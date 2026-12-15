@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +23,8 @@ PLACEHOLDER_BANNER = (
     "PLACEHOLDER: made on a placeholder road network or placeholder traffic. "
     "Do not quote these numbers in the README, deck or video."
 )
+ROAD_COLOUR, UNIT_COLOUR = [60, 110, 190], [225, 120, 20]
+MAP_ZOOM = {"village": 14.2, "curve": 15.2}
 EVENT_KINDS_ON_TIMELINE = ("detection", "sign", "pass")
 
 
@@ -45,8 +48,25 @@ def pick_run(scenario: str) -> data.Run | None:
     placeholder_banner(run.placeholder)
     st.caption(f"Run {run.run_id}: seed {run.meta.get('seed')}, {run.meta.get('minutes')} min, "
                f"{run.meta.get('vehicles', '?')} vehicles, limit {run.limit_kmh} km/h, "
-               f"{run.meta.get('sumo_version', '')}")
+               f"{run.meta.get('sumo_version', '')}. Changed settings: {run.meta.get('settings') or 'none'}.")
     return run
+
+
+def road_map(road: pd.Series, units: pd.DataFrame) -> None:
+    """One road on a street map: its shape from OpenStreetMap and the units along it."""
+    st.subheader(f"{road['scenario'].capitalize()}: {road['road']}")
+    here = units[units["scenario"] == road["scenario"]]
+    layers = [
+        pdk.Layer("PathLayer", [{"path": road["path"]}], get_path="path", get_color=ROAD_COLOUR,
+                  width_min_pixels=5),
+        pdk.Layer("ScatterplotLayer", here, get_position="[lon, lat]", get_fill_color=UNIT_COLOUR,
+                  get_radius=9, radius_min_pixels=7, pickable=True),
+        pdk.Layer("TextLayer", here, get_position="[lon, lat]", get_text="unit_id", get_size=16,
+                  get_pixel_offset=[0, -20]),
+    ]
+    view = pdk.ViewState(latitude=here["lat"].mean(), longitude=here["lon"].mean(), zoom=MAP_ZOOM[road["scenario"]])
+    st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, map_style="light",
+                             tooltip={"text": "{unit_id}: {position_m} m along the road"}))
 
 
 def page_map() -> None:
@@ -58,8 +78,14 @@ def page_map() -> None:
         hint("runs in sim/out/", data.RUN_HINT)
         return
     placeholder_banner(any(r.placeholder for r in runs))
-    st.caption("Position along each road in metres. The roads are not georeferenced yet (task T03).")
-    st.scatter_chart(units, x="position_m", y="scenario", color="role")
+    roads = data.road_paths(runs)
+    if roads.empty:
+        st.caption("Position along each road in metres. These runs used a road with no map position.")
+        st.scatter_chart(units, x="position_m", y="scenario", color="role")
+    else:
+        for _, road in roads.iterrows():
+            road_map(road, units)
+        st.caption("Road shapes © OpenStreetMap contributors, ODbL. Unit positions are our design; nothing is installed.")
     st.dataframe(units, hide_index=True)
     for r in runs:
         if r.meta.get("blind_zone"):
@@ -79,7 +105,8 @@ def page_village() -> None:
     st.dataframe(per_sign, hide_index=True)
     st.caption("share_slowed = warned vehicles matched at the next unit whose speed there was at or under "
                "the limit, divided by those matched. Unmatched vehicles are counted, not guessed.")
-    st.bar_chart(per_sign.set_index("unit")[["warned", "matched_next", "slowed"]])
+    # Side by side, not stacked: slowed is part of matched_next, which is part of warned.
+    st.bar_chart(per_sign.set_index("unit")[["warned", "matched_next", "slowed"]], stack=False)
     passes = run.of_kind("pass")
     st.subheader("Every pass")
     st.scatter_chart(passes, x="t", y="speed_kmh", color="unit")

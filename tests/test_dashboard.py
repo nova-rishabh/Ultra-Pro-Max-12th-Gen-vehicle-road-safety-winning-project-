@@ -139,6 +139,31 @@ def test_units_table_joins_both_roads(filled: tuple[Path, Path]) -> None:
     assert len(units) == 5
 
 
+def test_road_paths_lists_only_roads_with_a_map_position(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    _write_run(runs, "village-1-geo", {**VILLAGE_META, "road": "NH-1", "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, [])
+    _write_run(runs, "curve-1-nogeo", CURVE_META, [])
+    paths = data.road_paths([data.load_run(data.RUNS_DIR / r) for r in data.list_runs()])
+    assert list(paths["road"]) == ["NH-1"]
+    assert paths["path"][0] == [[77.0, 31.0], [77.1, 31.1]]
+
+
+def test_map_page_draws_georeferenced_roads(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    units = [{**u, "lat": 31.0 + i / 1000, "lon": 77.0} for i, u in enumerate(VILLAGE_META["units"])]
+    _write_run(runs, "village-1-geo", {**VILLAGE_META, "units": units, "road": "NH-1",
+                                       "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
+    at = _page("Map")
+    assert not at.exception
+    assert any("NH-1" in s.value for s in at.subheader)
+
+
+def test_dashboard_ignores_sweep_runs(filled: tuple[Path, Path]) -> None:
+    runs, _ = filled
+    _write_run(runs / "sweeps", "village-9-sweep", VILLAGE_META, VILLAGE_EVENTS)
+    assert data.list_runs(scenario="village") == ["village-1-aaaa"]
+
+
 # ---------------------------------------------------------------- pages (Streamlit AppTest)
 
 def _page(name: str):
