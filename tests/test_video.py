@@ -287,3 +287,17 @@ def test_lines_outside_the_picture_are_reported() -> None:
     entry = {"file": "x.mp4", "line_a": [[5000, 5], [5000, 90]], "line_b": [[5200, 5], [5200, 90]], "distance_m": 20.0}
     with pytest.raises(ValueError, match="outside the picture"):
         sfv.region(entry, (100, 200), replace(PARAMS, roi_along_m=1.0, roi_across_m=1.0))
+
+
+@pytest.mark.parametrize("size", [(21, 21), (40, 12), (26, 22)])
+@pytest.mark.parametrize("scale", [1.0, 0.5])
+def test_smallest_vehicles_are_kept_at_every_scale(size: tuple[int, int], scale: float) -> None:
+    """Just over min_area_px = 400 at full resolution, so it must be found at half resolution too."""
+    work = replace(PARAMS, min_area_px=400.0, scale=scale).scaled()
+    subtractor = sfv.make_subtractor(work)
+    frame = np.full((120, 160, 3), GREY, np.uint8)
+    box = (0, 0, 160, 120)
+    for _ in range(5):
+        sfv.detect_blobs(subtractor, sfv.working_frame(frame, box, scale), work)
+    frame[40:40 + size[1], 60:60 + size[0]] = WHITE
+    assert len(sfv.detect_blobs(subtractor, sfv.working_frame(frame, box, scale), work)) == 1
