@@ -99,7 +99,7 @@ class TagStore:
 def is_over_limit(speed_kmh: float, limit_kmh: float) -> bool: ...                     # speed > limit
 def is_violation_speed(speed_kmh: float, limit_kmh: float, tolerance: float) -> bool: ...  # speed > limit * (1 + tolerance)
 def is_violation(chain: list[PassReport], limit_kmh: float, tolerance: float, unit_order: list[str]) -> bool: ...
-    # True only if: len(chain) >= 3, the last three are at consecutive units in unit_order,
+    # True only if: len(chain) >= 3, the last three are at consecutive units in unit_order and in time order,
     # all three have the same non-None tag_hash, and all three speeds are violation speeds.
 def is_wrong_way(direction: int, allowed_direction: int, speed_kmh: float, min_speed_kmh: float) -> bool: ...
 ```
@@ -115,7 +115,7 @@ def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_
           window_frac: float, ambiguity_s: float) -> MatchResult: ...
 ```
 Algorithm:
-1. Keep only upstream reports with the same `direction`.
+1. Keep only upstream reports with the same `direction`, and drop those whose tag differs from the new one: two different tags are two vehicles.
 2. If `new.tag_hash` is not None and an upstream report has the same `tag_hash`: return it, method `"tag"`.
 3. Otherwise, for each upstream report `u`: expected arrival `t_exp = u.t + gap_m / (u.speed_kmh / 3.6)`. Window `w = max(window_min_s, window_frac * gap_m / (u.speed_kmh / 3.6))`. Candidates: `|new.t - t_exp| <= w`.
 4. One candidate: method `"time"`. None: `"none"`. Several: take the nearest only if the second nearest is more than `ambiguity_s` further away, else `"ambiguous"` (no match).
@@ -132,7 +132,7 @@ Semtech formula (AN1200.13): `Tsym = 2**sf / bw`; `Tpre = (preamble + 4.25) * Ts
 ```python
 class Link:
     def __init__(self, loss: float, retries: int, backoff_s: float, rng: Generator,
-                 sf: int = 7, bw_hz: float = 125e3): ...
+                 sf: int = 7, bw_hz: float = 125e3, cr: int = 1, preamble: int = 8): ...
     def send(self, env: Envelope, t: float) -> float | None: ...
         # time the message is delivered to the next hop (t + airtime + ack airtime + backoffs),
         # or None if all attempts were lost. Each attempt is lost with probability `loss`.
@@ -155,10 +155,10 @@ class RoadsideUnit:
 ```
 Behaviour by role:
 - **curve:** on a radar reading of a vehicle approaching the curve (direction toward the curve, first reading of that track), send a `Detection` to `partner` with `eta_s = distance_to_blind_zone / speed`. On receiving a `Detection`, light own sign "Vehicle coming, {speed} km/h" until `t + eta_s + blind_zone_length / speed + 2 s`.
-- **stretch:** a vehicle is measured once, when it crosses the unit's measurement line (`measure_offset_m` before the unit). Attach any `TagRead` for that vehicle within `tag_window_s`. If over the limit, light own sign with the driver's speed for `sign_hold_s`. Match against upstream `PassReport`s (`match.py`); extend the vehicle's chain; if `is_violation(chain)`, emit a `Violation` (with `photo=True`), flag the tag hash, and forward it toward the gateway. Send own `PassReport` to `downstream`.
+- **stretch:** a vehicle is measured once, when it crosses the unit's measurement line (`measure_offset_m` before the unit). Attach any `TagRead` for that vehicle within `tag_window_s`. If over the limit, light own sign with the driver's speed for `sign_hold_s`. Match against upstream `PassReport`s (`match.py`); extend the vehicle's chain; if `is_violation(chain)`, with `radar_margin_kmh` added on top of the tolerance, emit a `Violation` (with `photo=True`), flag the tag hash, and forward it toward the gateway. Send own `PassReport` to `downstream`.
 - **wrong way (stretch on a divided road):** if `is_wrong_way(...)` on two consecutive readings of a track, emit a `WrongWay` toward the gateway.
 - **gateway:** turns each `Violation` and `WrongWay` into an `AuthorityRecord` (written by the sim to `authority_inbox.jsonl`).
-- **every unit:** forwards records not addressed to it one hop toward the gateway; stores tag hashes only through `TagStore`.
+- **every unit:** forwards records not addressed to it one hop toward the gateway; stores tag hashes in `TagStore` and in the reports it still needs for matching. No hash of a non-violator is kept longer than `keep_s`; a report is usable for a tag match until a vehicle averaging `tag_min_speed_kmh` would have arrived.
 
 ### Compliance (who slowed), computed from unit outputs only
 For each `PassReport` at unit k with `warned = True` that was matched at unit k+1: slowed if `speed at k+1 <= limit`. Measured share = slowed / matched. Unmatched warned vehicles are counted separately, never guessed. `sim/experiments.py` computes this from `events.jsonl`; the truth comes from `truth.py`.
@@ -201,7 +201,7 @@ For each `PassReport` at unit k with `warned = True` that was matched at unit k+
 | Name | Scenario | Swept | Columns written |
 |---|---|---|---|
 | `mix` | curve | `v2v_share` 0, 0.1, 0.25, 0.5, 1.0 | v2v_share, seed, encounters, warned_units, warned_v2v, warned_both, share_units, share_v2v, share_both |
-| `measure` | village | `true_compliance` 0, 0.25, 0.5, 0.75, 1.0 | true_compliance, seed, warned, matched, unmatched, measured_share, true_share, error |
+| `measure` | village | `true_compliance` 0, 0.25, 0.5, 0.75, 1.0 | true_compliance, seed, warned, matched, unmatched, measured_share, true_share, error, and how many tag and time matches joined two different vehicles |
 | `fines` | village | `radar_speed_sd_kmh` 0.5, 1, 2, 3; `tag_read_p` 0.7, 0.9, 1.0; volume x1, x2 | settings, seed, violations, false_fines, true_repeat_speeders_tagged, recall |
 | `wrongway` | village | injection rate | rate, seed, injected, detected, false_alarms |
 | `offline` | village | `lora_loss` 0, 0.05, 0.1, 0.2 | loss, seed, records, delivered, median_delay_s, max_delay_s |

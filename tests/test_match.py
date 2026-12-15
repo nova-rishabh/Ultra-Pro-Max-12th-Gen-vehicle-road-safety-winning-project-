@@ -57,3 +57,11 @@ def test_consumed_report_not_matched_twice():
 
 def test_empty_upstream():
     assert run(rep(15.0, src="U2"), []).method == "none"
+
+
+def test_a_vehicle_with_a_different_tag_is_never_matched_by_time():
+    """Two different tags are two different vehicles. The other car's report must stay for that car."""
+    kw = dict(gap_m=250.0, window_min_s=1.5, window_frac=0.2, ambiguity_s=1.0)
+    up = PassReport("U1", 0.0, 60.0, 1, "carA", True, True)
+    assert match(PassReport("U2", 15.0, 60.0, 1, "carB", True, True), [up], **kw).method == "none"
+    assert match(PassReport("U2", 15.0, 60.0, 1, None, True, True), [up], **kw).method == "time"  # tag not read

@@ -80,7 +80,10 @@ class RoadsideUnit:
         self.is_gateway = is_gateway
         self.allowed_direction = allowed_direction
         self.limit_kmh: float = config["rules"]["limit_kmh"]
-        self.tolerance: float = config["rules"]["tolerance"]
+        # The radar margin goes on top of the legal tolerance, so a reading that is only slightly high
+        # can't turn a driver at the threshold into a violator.
+        self.tolerance: float = (config["rules"]["tolerance"]
+                                 + config["rules"]["radar_margin_kmh"] / config["rules"]["limit_kmh"])
         self.wrong_way_min_kmh: float = config["rules"]["wrong_way_min_speed_kmh"]
         self.stretch_cfg: dict[str, Any] = config["stretch"]
         self.match_cfg: dict[str, Any] = config["match"]
@@ -275,7 +278,7 @@ class RoadsideUnit:
             return
         if report.src == env.src:
             self._state.upstream_pool.append(report)
-            self._expires(self._last_expected(report, 1))
+            self._expires(self._pool_expires(report))
             if report.tag_hash is not None:
                 self._state.upstream_tagged.pop(report.tag_hash, None)  # keeps the dict in time order
                 self._state.upstream_tagged[report.tag_hash] = report
@@ -292,28 +295,38 @@ class RoadsideUnit:
         window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
         return report.t + travel + window + self.stretch_cfg["tag_window_s"]
 
+    def _pool_expires(self, report: PassReport) -> float:
+        """A tag hash is never kept longer than keep_s, however slow its vehicle is."""
+        last = self._last_expected(report, 1)
+        return last if report.tag_hash is None else min(last, report.t + self.keep_s)
+
+    def _tag_expires(self, report: PassReport) -> float:
+        """Until when a tag match makes sense: later than this it is a stop or another trip."""
+        slowest = self.stretch_cfg["gap_m"] / (self.stretch_cfg["tag_min_speed_kmh"] / KMH_PER_MS)
+        return report.t + min(slowest + self.stretch_cfg["tag_window_s"], self.keep_s)
+
     def _history_expires(self, report: PassReport) -> float:
         """As above for history from two units upstream, which only a driver still over the violation
         threshold can turn into a record. They may have eased off since, but not to below it."""
         slowest = min(report.speed_kmh, self.limit_kmh * (1.0 + self.tolerance))
-        return self._last_expected(replace(report, speed_kmh=slowest), 2)
+        return min(self._last_expected(replace(report, speed_kmh=slowest), 2), report.t + self.keep_s)
 
     def _expires(self, t: float) -> None:
         self._state.next_drop = min(self._state.next_drop, t)
 
     def _drop_stale(self, t: float) -> None:
         s = self._state
-        while s.upstream_tagged and t - next(iter(s.upstream_tagged.values())).t > self.keep_s:
-            del s.upstream_tagged[next(iter(s.upstream_tagged))]  # privacy: same limit as TagStore
+        while s.upstream_tagged and t > self._tag_expires(next(iter(s.upstream_tagged.values()))):
+            del s.upstream_tagged[next(iter(s.upstream_tagged))]
         if t <= s.next_drop:
             return
         keep_tag_s = 2 * self.stretch_cfg["tag_window_s"]
-        s.upstream_pool = [u for u in s.upstream_pool if t <= self._last_expected(u, 1)]
+        s.upstream_pool = [u for u in s.upstream_pool if t <= self._pool_expires(u)]
         # History comes from two units upstream; a stale entry must never join a later chain.
         s.history = {h: r for h, r in s.history.items() if t <= self._history_expires(r)}
         s.tags = [tr for tr in s.tags if t <= tr.t + keep_tag_s]
         s.recent = [r for r in s.recent if t <= r + keep_tag_s]
-        s.next_drop = min([self._last_expected(u, 1) for u in s.upstream_pool]
+        s.next_drop = min([self._pool_expires(u) for u in s.upstream_pool]
                           + [self._history_expires(r) for r in s.history.values()]
                           + [tr.t + keep_tag_s for tr in s.tags] + [r + keep_tag_s for r in s.recent],
                           default=math.inf)

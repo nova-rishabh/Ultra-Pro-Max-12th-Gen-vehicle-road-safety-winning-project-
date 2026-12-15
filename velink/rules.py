@@ -18,8 +18,8 @@ def is_violation_speed(speed_kmh: float, limit_kmh: float, tolerance: float) -> 
 
 
 def is_violation(chain: list[PassReport], limit_kmh: float, tolerance: float, unit_order: list[str]) -> bool:
-    """True only if the last three reports are at consecutive units (in unit_order), share one
-    non-None tag_hash, and all three speeds are violation speeds."""
+    """True only if the last three reports are at consecutive units (in unit_order), in time order,
+    share one non-None tag_hash, and all three speeds are violation speeds."""
     if len(chain) < CHAIN_LENGTH:
         return False
     last = chain[-CHAIN_LENGTH:]
@@ -27,6 +27,8 @@ def is_violation(chain: list[PassReport], limit_kmh: float, tolerance: float, un
         return False
     positions = [unit_order.index(r.src) for r in last]
     if any(b - a != 1 for a, b in zip(positions, positions[1:])):
+        return False
+    if any(b.t < a.t for a, b in zip(last, last[1:])):
         return False
     tag = last[0].tag_hash
     if tag is None or any(r.tag_hash != tag for r in last):

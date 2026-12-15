@@ -16,7 +16,8 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Share of warned drivers who slow | swept | 0 to 100% | An input, never a result |
 | Speed limit, village stretch | from the posted sign on the chosen road, else 40 km/h | | Posted sign, else assumption |
 | Violation tolerance | limit + 10% | 5 to 15% | Assumption |
-| Unit spacing (Flow 2) | 250 m | 150 to 500 m | Assumption |
+| Radar margin for a violation | 2 km/h on top of the tolerance | 0 to 6 km/h | Design choice: twice the radar speed noise |
+| Unit spacing (Flow 2) | 250 m | 150 to 330 m | Assumption; more than 330 m puts the fourth unit past the end of the 1250 m stretch |
 | LoRa settings | SF7, 125 kHz | | Assumption; airtime from the Semtech formula |
 | LoRa packet loss | 5% | 0 to 20% | Assumption |
 | Tag ID kept for non-violators | 10 minutes | | Design choice |
@@ -28,6 +29,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Sign extra hold (curve) | 2 s after the vehicle should have left the blind zone | | Design choice |
 | Matching window | max(1.5 s, 20% of expected travel time) | | Design choice |
 | Ambiguity margin | 1.0 s | | Design choice |
+| Slowest trip between units that still counts as a tag match | 10 km/h on average (90 s for 250 m) | | Assumption: slower is a stop or another trip |
 | Wrong-way vehicles injected (synthetic radar tracks) | 0 per hour by default | 0 to 20 per hour | Assumption: SUMO can't drive against a one-way carriageway (TRD 5) |
 | Wrong-way minimum speed | 5 km/h | | Assumption |
 | Driver slow-down time | 4 s, to limit x U(0.9, 1.0) | | Assumption (only used to test our measurement) |

@@ -262,7 +262,36 @@ def test_unmatched_tag_hash_is_forgotten_after_keep_s(config):
 
 
 def test_repeat_speeder_who_eases_off_but_stays_over_the_threshold_gets_a_violation(config):
-    """70 then 46 and 46 km/h is over 44 at all three units, though slower than the first speed predicts."""
+    """70 then 48 and 48 km/h is over the threshold at all three units, though slower than the first speed predicts."""
     bus = Bus(stretch(config))
-    drive_ticking(bus, "tagR", ("U1", 70.0, 0.0), ("U2", 46.0, 18.0), ("U3", 46.0, 37.6))
+    drive_ticking(bus, "tagR", ("U1", 70.0, 0.0), ("U2", 48.0, 18.0), ("U3", 48.0, 37.6))
     assert len(bus.authority) == 1
+
+
+def test_a_second_trip_is_not_matched_to_the_first(config):
+    """U2 misses the tag on trip 1 and U1 misses it on trip 2. Trip 1's warning must not count as obeyed."""
+    bus = Bus(stretch(config))
+    drive_ticking(bus, "tagX", ("U1", 60.0, 0.0))
+    for k in range(4, 317):
+        bus.tick(float(k))
+    drive_ticking(bus, "tagX", ("U2", 38.0, 318.0))
+    assert passes(bus.units["U2"])[0]["match"] == "none"
+
+
+@pytest.mark.parametrize("speed", [1.0, 20.0])
+def test_no_tag_hash_outlives_keep_s_however_slow_the_vehicle(config, speed):
+    config["fastag"]["keep_s"] = 30.0
+    bus = Bus(stretch(config))
+    drive_ticking(bus, "tagS", ("U1", speed, 0.0))
+    for k in range(4, 36):
+        bus.tick(float(k))
+    assert all("tagS" not in repr(u._state) and "tagS" not in u.tag_store for u in bus.units.values())
+
+
+def test_fine_needs_the_radar_margin_above_the_threshold(config):
+    """44 km/h is the threshold. A reading just above it can be radar error, so it is not enough."""
+    margin = config["rules"]["radar_margin_kmh"]
+    for speed, fines in ((44.0 + margin - 0.1, 0), (44.0 + margin + 0.1, 1)):
+        bus = Bus(stretch(config))
+        bus.drive([speed] * 4, "tagM", gap_s=tm(speed))
+        assert len(bus.authority) == fines

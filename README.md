@@ -19,7 +19,7 @@ Every roadside unit runs the same Python logic (`velink/`, pure Python, no simul
 1. Each unit measures a vehicle once, as it crosses the unit's measurement line, and attaches any FASTag read taken at that moment.
 2. If the vehicle is over the limit, the sign shows the driver their own speed.
 3. The unit sends a short pass report to the next unit down the road. The next unit recognises the same vehicle by its hashed FASTag ID, or, with no tag, by when it should arrive given its speed and the gap between units (`velink/match.py`). Ambiguous matches are counted as ambiguous and never guessed.
-4. A vehicle over the limit plus a tolerance at three units in a row gets a violation record, with a flag to take a plate photo (`velink/rules.py`).
+4. A vehicle over the limit plus a tolerance and a small allowance for radar error at three units in a row gets a violation record, with a flag to take a plate photo (`velink/rules.py`).
 5. Because the next unit sees whether a warned driver stayed slow, every sign measures its own effect: the share of warned drivers who slowed by the next unit.
 
 **Flow 1, blind curve (secondary).** One unit stands at each end of the curve's blind zone. When a unit's radar sees a vehicle approaching the curve, it tells the unit on the other side by LoRa, and that unit's sign shows "Vehicle coming" with the speed to the driver coming the other way. Vehicles with V2V can also warn each other directly; the simulation compares units alone, V2V alone and both.

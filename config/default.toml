@@ -27,14 +27,16 @@ slow_target_high = 1.0    # assumption
 [rules]
 limit_kmh = 40.0          # placeholder until the chosen road's posted limit is known
 tolerance = 0.10          # assumption: violation above limit * 1.10
+radar_margin_kmh = 2.0    # design: twice the radar speed noise; a fine needs more than limit * (1 + tolerance) + this
 wrong_way_min_speed_kmh = 5.0   # assumption
 
 [stretch]
 units = 4                 # design
-gap_m = 250.0             # assumption, swept 150 to 500
+gap_m = 250.0             # assumption, 150 to 330 fits four units on the chosen road
 measure_offset_m = 40.0   # design: measurement line 40 m before each unit, inside radar range
 tag_window_s = 1.0        # design: tag read attached if within 1 s of the measurement
 sign_hold_s = 4.0         # design
+tag_min_speed_kmh = 10.0  # assumption: slower than this between two units is a stop or another trip
 
 [match]
 window_min_s = 1.5        # design

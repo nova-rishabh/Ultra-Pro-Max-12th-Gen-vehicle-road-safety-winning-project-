@@ -24,7 +24,8 @@ def _travel_time_s(gap_m: float, speed_kmh: float) -> float | None:
 def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_s: float,
           window_frac: float, ambiguity_s: float) -> MatchResult:
     """The caller removes a matched report from `upstream` (consumed, never matched twice)."""
-    same_dir = [u for u in upstream if u.direction == new.direction]
+    same_dir = [u for u in upstream if u.direction == new.direction
+                and (u.tag_hash is None or new.tag_hash is None or u.tag_hash == new.tag_hash)]  # else another vehicle
     if new.tag_hash is not None:
         for u in same_dir:
             if u.tag_hash == new.tag_hash:

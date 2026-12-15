@@ -46,3 +46,12 @@ def test_retries_add_backoff_delay():
     delays = [d for d in (link.send(env(), 0.0) for _ in range(2000)) if d is not None]
     assert max(delays) > 2.0 * 3
     assert min(delays) < 1.0
+
+
+def test_link_uses_the_coding_rate_and_preamble():
+    import numpy as np
+    from velink.messages import Envelope, WrongWay
+    env = Envelope("m", "U1", "U2", 0, WrongWay("r", "U1", 0.0, 40.0, None))
+    plain = Link(0.0, 0, 2.0, np.random.default_rng(0)).send(env, 0.0)
+    assert Link(0.0, 0, 2.0, np.random.default_rng(0), cr=4).send(env, 0.0) > plain
+    assert Link(0.0, 0, 2.0, np.random.default_rng(0), preamble=16).send(env, 0.0) > plain
