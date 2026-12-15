@@ -2,7 +2,7 @@
 # PLACEHOLDER until the road video is processed (task T19). run.py warns while source = "placeholder".
 # The values below are NOT measurements: they only let the simulation run end to end before the
 # video exists. No result made with placeholder traffic goes in the README, deck or video.
-# Replace every value from road-video/out/vehicles.csv and the 15-minute hand count, then set
+# Replace every value from road-video/out/<stem>_vehicles.csv and the 15-minute hand count, then set
 # source = "road video, <place>, <date>".
 
 source = "placeholder"

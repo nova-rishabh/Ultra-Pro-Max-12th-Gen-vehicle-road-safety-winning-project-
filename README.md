@@ -31,7 +31,7 @@ Every roadside unit runs the same Python logic (`velink/`, pure Python, no simul
 **Checking ourselves.** The simulation records what really happened: true speeds, which vehicles really met at the curve, which drivers really slowed. `sim/experiments.py` scores the units against it, including false fines, missed and wrongly matched vehicles, and lost radio messages. `road-video/` measures real vehicle speeds from our own road video and tests the matching code on real traffic filmed by two phones.
 
 ## 4. Setup and run
-Tested on Python 3.11 (Windows and Linux). SUMO comes from pip; no separate install needed. Run every command from the repository root.
+Tested on Linux with Python 3.11. SUMO comes from pip, which has packages for Windows x64, Linux, and macOS 15 or later on Apple Silicon (Windows and macOS not yet tested with the full code). The install needs about 1.4 GB. Run every command from the repository root.
 ```
 python -m venv .venv
 .venv\Scripts\activate          # Windows (macOS/Linux: source .venv/bin/activate)
@@ -41,20 +41,20 @@ pytest
 
 Simulation:
 ```
-python sim/network/build.py                                   # build the two road networks (placeholders, see section 5)
+python sim/network/build.py                                   # rebuild the two road networks (already in the repository)
 python sim/run.py --scenario village --seed 1 --minutes 5     # Flow 2; writes sim/out/village-1-<hash>/
 python sim/run.py --scenario curve --seed 1 --minutes 5       # Flow 1; writes sim/out/curve-1-<hash>/
-python sim/experiments.py all                                 # every experiment: results/<name>.csv and .png
-python sim/experiments.py fines --seeds 2 --minutes 20        # one experiment, quicker
+python sim/experiments.py all --seeds 2 --minutes 20          # quick check of every experiment, under a minute on 12 cores
+python sim/experiments.py all                                 # full: results/<name>.csv and .png; about 8 minutes on 12 cores, 0.8 GB in sim/out/sweeps/
 ```
 Change any parameter for one run with `--set section.key=value`, for example `python sim/run.py --scenario village --seed 1 --set rules.tolerance=0.05`.
 
-Dashboard (replays finished runs from `sim/out/` and shows `results/`; run the simulation first):
+Dashboard (replays finished runs from `sim/out/` and shows `results/`; run the simulation first). If Streamlit asks for an email on its first start, press Enter. The street map needs the internet; everything else works offline:
 ```
 streamlit run dashboard/app.py
 ```
 
-Road video (raw video stays in `road-video/raw/` and is never committed; describe each video in `road-video/calibration.json`):
+Road video (optional; needs your own video, none is in the repository. Raw video stays in `road-video/raw/` and is never committed; describe each video in `road-video/calibration.json`):
 ```
 python road-video/speed_from_video.py <video>   # writes road-video/out/<stem>_vehicles.csv
 python road-video/check.py                      # against ground_truth.csv; writes results/video.csv
@@ -62,8 +62,8 @@ python road-video/match_real.py                 # cameras A and B; writes result
 ```
 
 ## 5. Data and components
-- **Road networks: placeholders.** The two real road stretches are not chosen yet (task T03). Until they are, `sim/network/curve.net.xml` and `village.net.xml` are built by `sim/network/build.py` with the shape the design asks for, but they are not real roads. Details: [sim/network/README.md](sim/network/README.md). Road data will come from OpenStreetMap (ODbL).
-- **Traffic: placeholder.** Volume, vehicle mix and speeds in `sim/scenarios/traffic.toml` are placeholder values until our road video is processed (task T19). `sim/run.py` prints a warning, and every row in `results/` has `placeholder = True` while either is a placeholder. The dashboard shows those rows under a red banner. No placeholder number is quoted in this README.
+- **Road networks: two real roads in Himachal Pradesh,** with their shapes from OpenStreetMap (ODbL). Village stretch: 1.25 km of NH-503, a divided highway with buildings on both sides, south-east of Una. Blind curve: 700 m of NH-5 between Kufri and Theog, where the road turns about 100° around a hillside. Side roads and gradients are left out. How they were chosen and what is still unchecked: [sim/network/README.md](sim/network/README.md).
+- **Traffic: placeholder.** Volume, vehicle mix and speeds in `sim/scenarios/traffic.toml` are placeholder values until our road video is processed (task T19). `sim/run.py` prints a warning, and every row in `results/` has `placeholder = True` while the traffic is a placeholder. The dashboard shows those rows under a red banner. No placeholder number is quoted in this README.
 - **Our road video:** [TBD: place, date, time, weather, posted limit, how the distance between the reference lines was measured]. Speeds are measured by `road-video/speed_from_video.py` (OpenCV background subtraction, two reference lines) and checked against [TBD] hand-timed vehicles (`road-video/check.py`).
 - **Simulation assumptions:** every model parameter, with its source or marked as our assumption: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
 - **Unit parts list and cost:** [TBD: from the cost table: radar, microcontroller, LoRa radio, FASTag reader, camera, LED sign, solar panel and battery, pole].

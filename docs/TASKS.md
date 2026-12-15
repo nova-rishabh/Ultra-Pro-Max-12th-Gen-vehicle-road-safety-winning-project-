@@ -7,7 +7,7 @@ Owners: **S** Shaurya (code), **A** Aaryav (creative and everything else), **R**
 ## Tue 15 Dec
 - [x] T01 S: Clone, `pip install -r requirements.txt`, `pytest` passes on the skeleton. Note OS and Python version in LOG.md.
 - [x] T02 S: Check SUMO works: `python -c "import libsumo"` and `sumo --version`. If `libsumo` fails, switch to `traci` and log it.
-- [ ] T03 S: Pick scenario A (curve) and scenario B (village) roads per TRD section 5. Write name, lat/lon and why in DECISIONS.md. Ask Aaryav where he'll film; prefer B = the filmed road.
+- [x] T03 S: Pick scenario A (curve) and scenario B (village) roads per TRD section 5. Write name, lat/lon and why in DECISIONS.md. Ask Aaryav where he'll film; prefer B = the filmed road.
 - [x] T04 S: `velink/privacy.py`, `velink/rules.py` with their tests passing.
 - [x] T05 S: `velink/match.py` and `velink/lora.py` with their tests passing.
 - [ ] T06 A: Find two filming spots about 250 m apart on the same fast road (roof or shop, owner's OK): A at a speed-limit or village-entry sign, B after it. Find a second person to hold phone B. Measure the landmarks in each view and the A-to-B distance. Tell Shaurya the road.
@@ -17,7 +17,7 @@ Owners: **S** Shaurya (code), **A** Aaryav (creative and everything else), **R**
 
 ## Wed 16 Dec
 - [x] T10 S: `velink/unit.py` (curve, stretch, gateway) with `tests/test_unit.py` passing.
-- [ ] T11 S: Build both SUMO networks from OSM; commit the OSM file, `.net.xml` and the commands in `sim/network/README.md`.
+- [x] T11 S: Build both SUMO networks from OSM; commit the OSM file, `.net.xml` and the commands in `sim/network/README.md`.
 - [x] T12 S: `sim/sensors.py`, `sim/truth.py`, `sim/run.py` for the village scenario: smoke test passes (TEST_PLAN 2).
 - [ ] T13 A: Film 1 hour daytime on both phones at once, synced by a phone-call countdown, plus 15 min dusk on phone A (PLAN.md section 8). Note 5 easy-to-spot vehicles passing both. Hand count by vehicle class for 15 minutes. **By 6 pm.**
 - [ ] T14 A: Hand-time 30 vehicles: crossing frame at each landmark, into `road-video/ground_truth.csv`. Hand-match 30 other vehicles between video A and video B (frame in each), into `road-video/ground_truth_match.csv`.
@@ -35,7 +35,7 @@ Owners: **S** Shaurya (code), **A** Aaryav (creative and everything else), **R**
 
 ## Fri 18 Dec
 - [x] T23 S: `sim/experiments.py`: `mix`, `measure`, `fines` (never cut), then `offline`, `rain`, `wrongway`.
-- [ ] T24 S: `dashboard/app.py` replaying one run of each scenario.
+- [x] T24 S: `dashboard/app.py` replaying one run of each scenario.
 - [ ] T25 S: README sections 3 to 6 (how it works, setup and run, data and components, results with failures).
 - [ ] T26 A: Screen recordings of the dashboard and the simulation; edit the video.
 - [ ] T27 A: Finish the deck with real results; finish IDEA.md parts 6 to 8 with results and the cost table.

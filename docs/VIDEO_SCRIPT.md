@@ -16,7 +16,7 @@ python sim/run.py --scenario curve --seed 1 --minutes 10
 python sim/experiments.py all
 streamlit run dashboard/app.py
 ```
-Record only after the real roads (T03) and the real traffic (T19) are in, so no red placeholder banner is on screen. If they aren't in by recording day, say so on screen ("simulated traffic, placeholder road") and show no numbers from those runs.
+The real roads are in (T03). Record only after the real traffic (T19) is in too, so no red placeholder banner is on screen. If it isn't in by recording day, say so on screen ("real road, placeholder traffic") and show no numbers from those runs.
 
 ## 0:00 to 0:20, the problem (20 s)
 
@@ -24,15 +24,15 @@ Record only after the real roads (T03) and the real traffic (T19) are in, so no 
 |---|---|---|---|
 | 0:00 to 0:08 | Title card, then a still map of a highway running through a village (OpenStreetMap, credited) | "In 2023, over-speeding was linked to 68.1% of India's road deaths, and most deaths happen on rural roads." | "68.1% of road deaths linked to over-speeding, 2023 [MoRTH via PTI]" · "Rural areas: 70.8% [event page]" |
 | 0:08 to 0:15 | Text card | "Where a fast highway runs through a village, a speed sign can warn a driver. But drivers brake at the sign and speed up again after it, and nothing checks." | "Drivers brake at the sign, then speed up after it [French Senate report r16-644, 2016]" |
-| 0:15 to 0:20 | Text card | "And V2V radios will be required only in new vehicles from October 2028." | "V2V only in new vehicles from 1 Oct 2028 (draft rule) [MoRTH draft, 3 Aug 2026]" |
+| 0:15 to 0:20 | Text card | "And a draft rule would require V2V radios only in new vehicles, from October 2028." | "V2V only in new vehicles from 1 Oct 2028 (draft rule) [MoRTH draft, 3 Aug 2026]" |
 
-Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as needing the primary document and the year. Confirm both, or drop them.
+Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as needing the primary document and the year. Confirm both, or drop them. Also check the US DOT wording behind the 4% figure: PRIOR_ART.md says "both vehicles in a crash", SOURCES.md says "benefit".
 
 ## 0:20 to 1:30, the working solution (70 s)
 
 | Time | Shot | Voice-over |
 |---|---|---|
-| 0:20 to 0:30 | Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10`, output scrolling | "VE Link is a chain of solar roadside units. Here, four of them run our real unit software inside a traffic simulation of a village stretch on [TBD: road name]." |
+| 0:20 to 0:30 | Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10` (finishes in seconds) | "VE Link is a chain of solar roadside units. Here, four of them run our real unit software inside a traffic simulation of a built-up stretch of National Highway 503 near Una, Himachal Pradesh." |
 | 0:30 to 0:40 | Dashboard, **Map** page | "Each unit sees every vehicle with radar, with or without V2V, and talks to the next unit over LoRa radio, with no mobile network." |
 | 0:40 to 0:58 | Dashboard, **Village** page: per-sign table, then the "Every pass" chart | "A speeding driver sees their own speed. The next unit recognises the same vehicle, by its hashed FASTag or by when it should arrive, and checks whether it stayed slow. So every sign measures its own effect: here, the share of warned drivers who slowed by the next unit was [TBD from a non-placeholder run]." |
 | 0:58 to 1:10 | Dashboard, **Records** page: authority inbox with hashed IDs | "Only a driver still over the limit at three units in a row gets a violation record, passed unit to unit to the nearest police post. Tag IDs are hashed, and everyone else's are deleted." |
@@ -43,7 +43,7 @@ Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as 
 
 | Time | Shot | Voice-over | On-screen text |
 |---|---|---|---|
-| 1:30 to 1:42 | Dashboard, **Results** page: `mix` chart | "With V2V alone, both vehicles need it: at 20% equipped, only 4% of encounters are covered. Our units warned [TBD] of hidden-vehicle encounters in time, with no V2V at all." | "V2V at 20% equipped covers 4% of encounters [US DOT, 2020]" · units alone: [TBD from results/mix.csv] |
+| 1:30 to 1:42 | Dashboard, **Results** page: `mix` chart | "With V2V alone, both vehicles need it: with 20% of vehicles equipped, only 4% of crashes have it on both sides. Our units warned [TBD] of hidden-vehicle encounters in time, with no V2V at all." | "20% of vehicles equipped: both have V2V in 4% of crashes [US DOT, 2020]" · units alone: [TBD from results/mix.csv] |
 | 1:42 to 1:52 | Dashboard, **Results** page: `fines` and `measure` charts | "We count our failures too: false fines [TBD from results/fines.csv], and how close each sign's measured effect is to the truth [TBD from results/measure.csv]." | [TBD] |
 | 1:52 to 2:00 | Closing card | "Solar, offline, and built from parts that exist today. VE Link, Team T1." | "Cost per unit: [TBD from the cost table]" · repository link |
 

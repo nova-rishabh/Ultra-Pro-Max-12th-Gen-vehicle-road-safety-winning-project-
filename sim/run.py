@@ -120,6 +120,8 @@ class Simulation:
         self.traffic = load_traffic(scenario)
         self.state = RunState()
         self.edge_length: dict[str, float] = {}
+        self.unit_latlon: dict[str, tuple[float, float]] = {}
+        self.road_shape: list[tuple[float, float]] = []  # (lat, lon) along the reference direction
 
     def _radar(self, s: UnitSpec) -> Radar:
         radar = self.config["radar"]
@@ -145,7 +147,19 @@ class Simulation:
         for route in self.scen["routes"]:
             for edge in route["edges"]:
                 self.edge_length[edge] = sumo.lane.getLength(f"{edge}_0")
+        if not self.scen.get("placeholder_network"):
+            self._georeference(sumo)
         return sumo
+
+    def _georeference(self, sumo: Any) -> None:
+        """Where the road and its units are on the map, for the dashboard. Scoring doesn't use it."""
+        edge = self.scen["routes"][0]["edges"][0]  # unit positions are metres along this edge
+
+        def latlon(x: float, y: float) -> tuple[float, float]:
+            lon, lat = sumo.simulation.convertGeo(x, y)
+            return round(lat, 6), round(lon, 6)
+        self.road_shape = [latlon(x, y) for x, y in sumo.lane.getShape(f"{edge}_0")]
+        self.unit_latlon = {s.unit_id: latlon(*sumo.simulation.convert2D(edge, s.position_m)) for s in self.specs}
 
     def _road_pos(self, edge: str, lane_pos: float) -> float:
         """Metres along the road's reference direction (the curve's west edge runs backwards)."""
@@ -351,14 +365,21 @@ class Simulation:
         rows = ct.encounters(self.truth.labels, CURVE_SIGN_FOR_DIRECTION, self.config["drivers"]["reaction_s"])
         write_encounters(out_dir / "encounters.csv", rows)
 
+    def _unit_place(self, unit_id: str) -> dict[str, float]:
+        if unit_id not in self.unit_latlon:
+            return {}
+        lat, lon = self.unit_latlon[unit_id]
+        return {"lat": lat, "lon": lon}
+
     def _run_meta(self, wall_s: float) -> dict[str, Any]:
         return {"run_id": run_id_for(self.scenario, self.seed, self.minutes, self.overrides),
                 "scenario": self.scenario, "seed": self.seed, "minutes": self.minutes,
                 "settings": self.overrides, "sumo_version": import_libsumo().getVersion()[1],
                 "placeholder_traffic": self.traffic["source"] == "placeholder",
                 "placeholder_network": bool(self.scen.get("placeholder_network")),
+                "road": self.scen.get("road"), "road_shape": self.road_shape,
                 "units": [{"unit_id": s.unit_id, "role": s.role, "position_m": s.position_m,
-                           "is_gateway": s.is_gateway} for s in self.specs],
+                           "is_gateway": s.is_gateway, **self._unit_place(s.unit_id)} for s in self.specs],
                 "blind_zone": ([self.scen["blind_start_m"], self.scen["blind_end_m"]]
                                if self.scenario == "curve" else None),
                 "limit_kmh": self.config["rules"]["limit_kmh"],

@@ -39,8 +39,10 @@ Every number we quote, with where it came from. Press reports are marked; check 
 
 ## Tools and credits
 - SUMO, Eclipse Foundation, EPL-2.0: sumo.dlr.de.
-- OpenStreetMap data, ODbL, © OpenStreetMap contributors.
-- OpenCV, Apache 2.0. Streamlit, Apache 2.0.
+- OpenStreetMap data, ODbL, © OpenStreetMap contributors: both road shapes (exported 15 Dec 2026) and the road search, using Geofabrik's northern India extract (download.geofabrik.de).
+- Terrain Tiles on AWS (Mapzen/Tilezen, registry.opendata.aws/terrain-tiles): ground heights used to choose the curve. Not used in the simulation.
+- pydeck 0.9.4, Apache 2.0: the dashboard map. Background map © CARTO, © OpenStreetMap contributors.
+- OpenCV (opencv-python 5.1.0.95), Apache 2.0. Streamlit, Apache 2.0.
 - Versions below are the ones we tested on Python 3.11 (licences from each package's metadata).
 - SUMO 1.29.0 via `eclipse-sumo`, `libsumo` and `traci` (pip), EPL-2.0 or GPL-2.0-or-later: simulation and its Python control interface (eclipse.dev/sumo).
 - Streamlit 1.68.0, Apache 2.0: the dashboard (streamlit.io).

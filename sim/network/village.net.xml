@@ -1,38 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-12-14T21:04:34.043850+05:30 by Eclipse SUMO netconvert 1.29.0
-<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+<net version="1.20" junctionCornerDetail="5" lefthand="true" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
 
-    <input>
-        <node-files value="/tmp/tmpuuxi6s98/n.nod.xml"/>
-        <edge-files value="/tmp/tmpuuxi6s98/e.edg.xml"/>
-    </input>
+    <location netOffset="-622979.51,-3481309.73" convBoundary="0.00,-0.00,1150.00,438.10" origBoundary="76.294449,31.459889,76.306508,31.463915" projParameter="+proj=utm +zone=43 +ellps=WGS84 +datum=WGS84 +units=m +no_defs"/>
 
-    <output>
-        <output-file value="/home/shaurya/Desktop/Road_Project/repo/sim/network/village.net.xml"/>
-    </output>
-
-    <junctions>
-        <no-turnarounds value="true"/>
-    </junctions>
-
-</netconvertConfiguration>
--->
-
-<net version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
-
-    <location netOffset="0.00,0.00" convBoundary="0.00,0.00,1250.00,0.00" origBoundary="0.00,0.00,1250.00,0.00" projParameter="!"/>
-
-    <edge id="main" from="A" to="B" priority="-1">
-        <lane id="main_0" index="0" speed="27.78" length="1250.00" shape="0.00,-4.80 1250.00,-4.80"/>
-        <lane id="main_1" index="1" speed="27.78" length="1250.00" shape="0.00,-1.60 1250.00,-1.60"/>
+    <edge id="main" from="N0" to="N1" priority="-1" spreadType="center" shape="0.00,341.75 21.56,346.43 87.52,360.73 96.97,362.79 159.53,376.36 221.26,389.75 349.18,417.50 396.23,427.72 425.73,434.40 459.14,438.10 489.86,434.61 515.65,427.21 553.18,410.32 594.51,381.72 661.97,335.05 709.55,302.14 801.55,240.10 808.57,235.36 973.96,125.57 1033.51,86.04 1054.97,70.62 1086.69,50.55 1119.92,29.53">
+        <lane id="main_0" index="0" speed="27.78" length="1251.06" shape="-0.34,343.31 21.22,347.99 87.18,362.29 96.63,364.35 159.19,377.92 220.92,391.31 348.84,419.06 395.88,429.28 425.46,435.98 459.14,439.71 490.17,436.18 516.20,428.72 553.97,411.72 595.42,383.04 662.88,336.37 710.45,303.46 802.44,241.43 809.46,236.69 974.84,126.90 1034.42,87.36 1055.87,71.95 1087.55,51.90 1120.78,30.88"/>
+        <lane id="main_1" index="1" speed="27.78" length="1251.06" shape="0.34,340.19 21.90,344.87 87.86,359.17 97.31,361.23 159.87,374.80 221.60,388.19 349.52,415.94 396.58,426.16 426.00,432.82 459.14,436.49 489.55,433.04 515.10,425.70 552.39,408.92 593.60,380.40 661.06,333.73 708.65,300.82 800.66,238.77 807.68,234.03 973.08,124.24 1032.60,84.72 1054.07,69.29 1085.83,49.20 1119.06,28.18"/>
     </edge>
-    <edge id="opp" from="B" to="A" priority="-1">
-        <lane id="opp_0" index="0" speed="27.78" length="1250.00" shape="1250.00,4.80 0.00,4.80"/>
-        <lane id="opp_1" index="1" speed="27.78" length="1250.00" shape="1250.00,1.60 0.00,1.60"/>
+    <edge id="opp" from="N2" to="N3" priority="-1" spreadType="center" shape="1150.00,0.00 1131.55,11.99 1058.90,58.37 911.08,154.55 875.47,177.72 859.36,188.87 795.93,232.78 676.02,315.80 559.50,396.48 511.68,419.57 506.36,420.85 484.88,426.02 481.18,426.90 444.68,428.40 411.01,423.60 374.01,415.35 334.53,406.56 225.65,382.28 197.33,375.97 89.42,351.79 35.62,339.72">
+        <lane id="opp_0" index="0" speed="27.78" length="1251.00" shape="1149.13,-1.34 1130.68,10.64 1058.03,57.03 910.21,153.21 874.58,176.39 858.45,187.55 795.02,231.46 675.11,314.48 558.69,395.09 511.14,418.05 505.99,419.29 484.51,424.46 480.96,425.31 444.76,426.80 411.30,422.02 374.36,413.79 334.88,405.00 226.00,380.72 197.68,374.41 89.77,350.23 35.97,338.16"/>
+        <lane id="opp_1" index="1" speed="27.78" length="1251.00" shape="1150.87,1.34 1132.42,13.34 1059.77,59.71 911.95,155.89 876.36,179.05 860.27,190.19 796.84,234.10 676.93,317.12 560.31,397.87 512.22,421.09 506.73,422.41 485.25,427.58 481.40,428.49 444.60,430.00 410.72,425.18 373.66,416.91 334.18,408.12 225.30,383.84 196.98,377.53 89.07,353.35 35.27,341.28"/>
     </edge>
 
-    <junction id="A" type="dead_end" x="0.00" y="0.00" incLanes="opp_0 opp_1" intLanes="" shape="0.00,0.00 0.00,6.40 0.00,0.00"/>
-    <junction id="B" type="dead_end" x="1250.00" y="0.00" incLanes="main_0 main_1" intLanes="" shape="1250.00,0.00 1250.00,-6.40 1250.00,0.00"/>
+    <junction id="N0" type="dead_end" x="0.00" y="341.75" incLanes="" intLanes="" shape="0.68,338.62 -0.68,344.88"/>
+    <junction id="N1" type="dead_end" x="1119.92" y="29.53" incLanes="main_0 main_1" intLanes="" shape="1121.63,32.23 1118.21,26.83"/>
+    <junction id="N2" type="dead_end" x="1150.00" y="-0.00" incLanes="" intLanes="" shape="1151.74,2.68 1148.26,-2.68"/>
+    <junction id="N3" type="dead_end" x="35.62" y="339.72" incLanes="opp_0 opp_1" intLanes="" shape="36.32,336.60 34.92,342.84"/>
 
 </net>
