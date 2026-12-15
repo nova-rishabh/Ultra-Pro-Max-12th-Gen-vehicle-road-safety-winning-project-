@@ -1,3 +1,240 @@
-"""Sweeps: python sim/experiments.py mix|measure|fines|wrongway|offline|rain|all. Writes results/<name>.csv and .png (TRD section 6). T23."""
+"""Sweeps: python sim/experiments.py mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
+Writes results/<name>.csv and .png (TRD section 6). T23.
 
-# Shaurya: implement per docs/TRD.md and docs/TASKS.md
+Every row carries `placeholder`: True while the road network or the traffic is a placeholder.
+Rows with placeholder = True must never be quoted in the README, deck or video.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import itertools
+import math
+import multiprocessing as mp
+import sys
+from pathlib import Path
+from typing import Any, Callable
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from sim import scoring  # noqa: E402
+from sim.run import load_scenario, run, warn_placeholders  # noqa: E402
+from sim.traffic import load_traffic  # noqa: E402
+from velink.config import load_config  # noqa: E402
+
+RESULTS = ROOT / "results"
+
+# Sweep levels (TRD section 6 and docs/ASSUMPTIONS.md ranges).
+MIX_SHARES = [0.0, 0.1, 0.25, 0.5, 1.0]
+COMPLIANCE_LEVELS = [0.0, 0.25, 0.5, 0.75, 1.0]
+FINES_RADAR_SD = [0.5, 1.0, 2.0, 3.0]
+FINES_TAG_READ = [0.7, 0.9, 1.0]
+FINES_VOLUME = [1.0, 2.0]
+WRONGWAY_RATES = [2.0, 5.0, 10.0, 20.0]
+OFFLINE_LOSS = [0.0, 0.05, 0.1, 0.2]
+RAIN_P_DETECT = [0.6, 0.8, 0.95]
+
+RowFn = Callable[[dict[str, Any], int, dict[str, Any]], list[dict[str, Any]]]
+
+
+def _job(args: tuple[str, int, float, dict[str, Any]]) -> Path:
+    scenario, seed, minutes, overrides = args
+    return run(scenario, seed, minutes, overrides, quiet=True)
+
+
+def run_grid(scenario: str, grid: list[dict[str, Any]], seeds: list[int], minutes: float,
+             jobs: int) -> list[tuple[dict[str, Any], int, Path]]:
+    """Run every (settings, seed) pair, in parallel processes (libsumo is one sim per process)."""
+    tasks = [(scenario, seed, minutes, settings) for settings in grid for seed in seeds]
+    if jobs > 1:
+        with mp.get_context("spawn").Pool(jobs) as pool:
+            outs = pool.map(_job, tasks, chunksize=1)
+    else:
+        outs = [_job(t) for t in tasks]
+    return [(t[3], t[1], out) for t, out in zip(tasks, outs)]
+
+
+def is_placeholder(scenario: str) -> bool:
+    return load_traffic(scenario)["source"] == "placeholder" or bool(
+        load_scenario(scenario).get("placeholder_network"))
+
+
+def collect(scenario: str, grid: list[dict[str, Any]], opts: argparse.Namespace, row_for: RowFn) -> list[dict]:
+    flag = is_placeholder(scenario)
+    rows = []
+    for settings, seed, out in run_grid(scenario, grid, opts.seeds, opts.minutes, opts.jobs):
+        rows += [{**row, "placeholder": flag} for row in row_for(settings, seed, scoring.load_run(out))]
+    return rows
+
+
+# ---------------------------------------------------------------------- experiments
+
+def mix_rows(opts: argparse.Namespace, extra: dict[str, Any] | None = None) -> list[dict]:
+    v2v_range = load_config()["v2v"]["range_m"]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"v2v_share": share, "seed": seed, **scoring.score_mix(r, share, v2v_range)}
+                for share in MIX_SHARES]
+    return collect("curve", [dict(extra or {})], opts, rows)
+
+
+def exp_mix(opts: argparse.Namespace) -> list[dict]:
+    out = mix_rows(opts)
+    write_csv(RESULTS / "mix.csv", out)
+    chart("mix", out, "v2v_share", ["share_units", "share_v2v", "share_both"],
+          "Share of V2V-equipped vehicles", "Share of drivers in encounters warned in time")
+    return out
+
+
+def exp_measure(opts: argparse.Namespace) -> list[dict]:
+    grid = [{"drivers.true_compliance": c} for c in COMPLIANCE_LEVELS]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"true_compliance": settings["drivers.true_compliance"], "seed": seed, **scoring.score_measure(r)}]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "measure.csv", out)
+    chart("measure", out, "true_compliance", ["measured_share", "true_share"],
+          "Share of warned drivers who comply (input)", "Share who slowed at the next unit")
+    return out
+
+
+def fines_rows(opts: argparse.Namespace, grid: list[dict[str, Any]]) -> list[dict]:
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"radar_speed_sd_kmh": settings["radar.speed_sd_kmh"], "tag_read_p": settings["fastag.read_p"],
+                 "volume_factor": settings["sim.volume_factor"], "seed": seed, **scoring.score_fines(r)}]
+    return collect("village", grid, opts, rows)
+
+
+def exp_fines(opts: argparse.Namespace) -> list[dict]:
+    grid = [{"radar.speed_sd_kmh": sd, "fastag.read_p": p, "sim.volume_factor": vol}
+            for sd, p, vol in itertools.product(FINES_RADAR_SD, FINES_TAG_READ, FINES_VOLUME)]
+    out = fines_rows(opts, grid)
+    write_csv(RESULTS / "fines.csv", out)
+    chart("fines", out, "radar_speed_sd_kmh", ["false_fines", "violations"],
+          "Radar speed noise, standard deviation (km/h)", "Records per run (all read rates and volumes)")
+    return out
+
+
+def exp_wrongway(opts: argparse.Namespace) -> list[dict]:
+    grid = [{"sim.wrong_way_per_hour": rate} for rate in WRONGWAY_RATES]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"rate": settings["sim.wrong_way_per_hour"], "seed": seed, **scoring.score_wrongway(r)}]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "wrongway.csv", out)
+    chart("wrongway", out, "rate", ["injected", "detected", "false_alarms"],
+          "Wrong-way vehicles injected per hour", "Vehicles per run")
+    return out
+
+
+def exp_offline(opts: argparse.Namespace) -> list[dict]:
+    grid = [{"lora.loss": loss} for loss in OFFLINE_LOSS]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"loss": settings["lora.loss"], "seed": seed, **scoring.score_offline(r)}]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "offline.csv", out)
+    chart("offline", out, "loss", ["median_delay_s", "max_delay_s"],
+          "LoRa packet loss per attempt", "Record delay to the gateway (s)")
+    return out
+
+
+def exp_rain(opts: argparse.Namespace) -> list[dict]:
+    """Experiments 1 and 3 with lower radar detection; fines at the default noise, read rate and volume."""
+    cfg = load_config()
+    base = {"radar.speed_sd_kmh": cfg["radar"]["speed_sd_kmh"], "fastag.read_p": cfg["fastag"]["read_p"],
+            "sim.volume_factor": 1.0}
+    out: list[dict] = []
+    for p in RAIN_P_DETECT:
+        out += [{"p_detect": p, "experiment": "mix", **r} for r in mix_rows(opts, {"radar.p_detect": p})]
+        out += [{"p_detect": p, "experiment": "fines", **r}
+                for r in fines_rows(opts, [{**base, "radar.p_detect": p}])]
+    write_csv(RESULTS / "rain.csv", out)
+    chart("rain", [r for r in out if r["experiment"] == "mix" and r["v2v_share"] == 0.0], "p_detect",
+          ["share_units"], "Radar detection rate", "Drivers in encounters warned in time (no V2V)")
+    return out
+
+
+EXPERIMENTS: dict[str, Callable[[argparse.Namespace], list[dict]]] = {
+    "fines": exp_fines, "measure": exp_measure, "mix": exp_mix,
+    "offline": exp_offline, "rain": exp_rain, "wrongway": exp_wrongway,
+}
+
+
+# ---------------------------------------------------------------------- output
+
+def write_csv(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    columns: list[str] = []
+    for r in rows:
+        columns += [k for k in r if k not in columns]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=columns)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: _fmt(v) for k, v in r.items()})
+
+
+def _fmt(v: Any) -> Any:
+    if isinstance(v, float):
+        return "" if math.isnan(v) else round(v, 4)
+    return v
+
+
+def _series(rows: list[dict], x: str, y: str) -> tuple[list[float], list[float], list[float], list[float]]:
+    groups: dict[float, list[float]] = {}
+    for r in rows:
+        val = r.get(y)
+        if isinstance(val, (int, float)) and not (isinstance(val, float) and math.isnan(val)):
+            groups.setdefault(r[x], []).append(float(val))
+    xs = sorted(groups)
+    mean = [sum(groups[k]) / len(groups[k]) for k in xs]
+    low = [m - min(groups[k]) for m, k in zip(mean, xs)]
+    high = [max(groups[k]) - m for m, k in zip(mean, xs)]
+    return xs, mean, low, high
+
+
+def chart(name: str, rows: list[dict], x: str, ys: list[str], xlabel: str, ylabel: str) -> None:
+    """Mean over seeds, with the min-to-max range as error bars (TRD section 5)."""
+    import matplotlib  # noqa: PLC0415
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: PLC0415
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    for y in ys:
+        xs, mean, low, high = _series(rows, x, y)
+        if xs:
+            ax.errorbar(xs, mean, yerr=[low, high], marker="o", capsize=3, label=y)
+    if rows and rows[0].get("placeholder"):
+        ax.set_title("PLACEHOLDER road or traffic: not for the README", color="#b00020")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(RESULTS / f"{name}.png", dpi=150)
+    plt.close(fig)
+
+
+def main(argv: list[str] | None = None) -> int:
+    cfg = load_config()
+    p = argparse.ArgumentParser(description="VE Link experiments (TRD section 6).")
+    p.add_argument("name", choices=[*EXPERIMENTS, "all"])
+    p.add_argument("--seeds", type=int, default=len(cfg["sim"]["seeds"]), help="how many seeds, from 1")
+    p.add_argument("--minutes", type=float, default=cfg["sim"]["minutes"])
+    p.add_argument("--jobs", type=int, default=max(1, (mp.cpu_count() or 2) - 1))
+    opts = p.parse_args(argv)
+    opts.seeds = list(range(1, opts.seeds + 1))
+    for scenario in ("village", "curve"):
+        warn_placeholders(load_traffic(scenario), load_scenario(scenario))
+    for name in (list(EXPERIMENTS) if opts.name == "all" else [opts.name]):
+        rows = EXPERIMENTS[name](opts)
+        print(f"results/{name}.csv: {len(rows)} rows")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

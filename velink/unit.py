@@ -1,10 +1,62 @@
-"""The roadside unit. Behaviour by role: docs/TRD.md section 4 (velink/unit.py)."""
+"""The roadside unit. Behaviour by role: docs/TRD.md section 4 (velink/unit.py).
+
+Roles:
+- "curve": one unit at each end of a blind zone. `allowed_direction` is the direction of traffic
+  approaching the curve on the side this unit watches. A vehicle seen approaching is announced
+  to `partner`, whose sign then warns the oncoming driver.
+- "stretch": a chain of units along a village stretch. Measures each vehicle once at its
+  measurement line, shows speeders their speed, matches the vehicle with the upstream unit's
+  report, and builds a violation record when the same tagged vehicle is over the limit plus
+  tolerance at three units in a row. `allowed_direction` (if set) enables wrong-way detection.
+
+Records (violations, wrong-way) travel one hop at a time toward the gateway, which turns them
+into AuthorityRecords. `log` keeps the unit's own decisions so the simulation can score them;
+it holds no tag hashes.
+"""
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import Any
 
-from velink.messages import Envelope, Out, RadarReading, SignState, TagRead
+from velink.match import KMH_PER_MS, match
+from velink.messages import (AuthorityRecord, Detection, Envelope, Out, PassReport, Payload,
+                             RadarReading, SignState, TagRead, Violation, WrongWay)
+from velink.privacy import TagStore
+from velink.rules import is_over_limit, is_violation, is_violation_speed, is_wrong_way
+
+WRONG_WAY_READINGS = 2  # TRD: two consecutive readings against the allowed direction
+
+
+@dataclass
+class _Pending:
+    """A vehicle measured at the line, waiting `tag_window_s` for a FASTag read."""
+    track_id: int
+    t: float
+    speed_kmh: float
+    direction: int
+    over_limit: bool
+
+
+@dataclass
+class _Track:
+    measured: bool = False
+    announced: bool = False
+    wrong_way_count: int = 0
+    wrong_way_sent: bool = False
+
+
+@dataclass
+class _State:
+    tracks: dict[int, _Track] = field(default_factory=dict)
+    pending: list[_Pending] = field(default_factory=list)
+    tags: list[TagRead] = field(default_factory=list)
+    upstream_pool: list[PassReport] = field(default_factory=list)
+    history: dict[str, PassReport] = field(default_factory=dict)
+    recent: list[float] = field(default_factory=list)  # measurement times of recently finalised passes
+    sign: SignState | None = None
+    msg_count: int = 0
+    record_count: int = 0
 
 
 class RoadsideUnit:
@@ -12,20 +64,236 @@ class RoadsideUnit:
                  upstream: str | None, downstream: str | None, partner: str | None,
                  is_gateway: bool, allowed_direction: int | None) -> None:
         """role: "curve" or "stretch"."""
-        raise NotImplementedError("T10: Shaurya")
+        if role not in ("curve", "stretch"):
+            raise ValueError(f"Unknown role: {role}")
+        if role == "curve" and (partner is None or allowed_direction is None):
+            raise ValueError("A curve unit needs a partner and the approach direction")
+        self.unit_id = unit_id
+        self.role = role
+        self.position_m = position_m
+        self.upstream = upstream
+        self.downstream = downstream
+        self.partner = partner
+        self.is_gateway = is_gateway
+        self.allowed_direction = allowed_direction
+        self.limit_kmh: float = config["rules"]["limit_kmh"]
+        self.tolerance: float = config["rules"]["tolerance"]
+        self.wrong_way_min_kmh: float = config["rules"]["wrong_way_min_speed_kmh"]
+        self.stretch_cfg: dict[str, Any] = config["stretch"]
+        self.match_cfg: dict[str, Any] = config["match"]
+        self.curve_cfg: dict[str, Any] = config["curve"]
+        self.keep_s: float = config["fastag"]["keep_s"]
+        self.tag_store = TagStore(self.keep_s)
+        self.log: list[dict[str, Any]] = []
+        self._state = _State()
+
+    # ------------------------------------------------------------------ inputs
 
     def on_radar(self, r: RadarReading) -> list[Out]:
-        raise NotImplementedError("T10: Shaurya")
+        track = self._state.tracks.setdefault(r.track_id, _Track())
+        if self.role == "curve":
+            return self._curve_radar(r, track)
+        return self._stretch_radar(r, track) + self._wrong_way_radar(r, track)
 
     def on_tag(self, r: TagRead) -> list[Out]:
-        raise NotImplementedError("T10: Shaurya")
+        self._state.tags.append(r)
+        return []
 
     def on_message(self, env: Envelope, t: float) -> list[Out]:
-        raise NotImplementedError("T10: Shaurya")
+        payload = env.payload
+        if isinstance(payload, Detection):
+            return [self._light_curve_sign(payload)]
+        if isinstance(payload, PassReport):
+            self._receive_pass_report(env, payload)
+            return []
+        if isinstance(payload, (Violation, WrongWay)):
+            return self._route_record(payload, t, env.hops + 1)
+        return []
 
     def tick(self, t: float) -> list[Out]:
-        """Called every sim step: expire signs, purge tag hashes."""
-        raise NotImplementedError("T10: Shaurya")
+        """Called every sim step: finalise measured passes, expire signs, purge tag hashes."""
+        out: list[Out] = []
+        tag_window = self.stretch_cfg["tag_window_s"]
+        ready = [p for p in self._state.pending if t - p.t >= tag_window]
+        for p in ready:
+            self._state.pending.remove(p)
+            out += self._finalise_pass(p, t)
+            self._state.recent.append(p.t)
+        self._drop_stale(t)
+        if self._state.sign is not None and self._state.sign.until_t <= t:
+            self._state.sign = None
+        self.tag_store.purge(t)
+        return out
 
     def sign(self, t: float) -> SignState | None:
-        raise NotImplementedError("T10: Shaurya")
+        s = self._state.sign
+        return s if s is not None and s.until_t > t else None
+
+    # ------------------------------------------------------------------ curve
+
+    def _curve_radar(self, r: RadarReading, track: _Track) -> list[Out]:
+        if track.announced or r.direction != self.allowed_direction or r.speed_kmh <= 0:
+            return []
+        track.announced = True
+        eta_s = r.distance_m / (r.speed_kmh / KMH_PER_MS)
+        det = Detection(self.unit_id, r.t, r.speed_kmh, eta_s, r.direction)
+        self.log.append({"t": r.t, "kind": "detection", "track_id": r.track_id,
+                         "speed_kmh": r.speed_kmh, "eta_s": eta_s, "dst": self.partner})
+        return [self._envelope(self.partner, det, 0)]
+
+    def _light_curve_sign(self, det: Detection) -> SignState:
+        speed_ms = det.speed_kmh / KMH_PER_MS
+        until = det.t + det.eta_s + self.curve_cfg["blind_zone_m"] / speed_ms + self.curve_cfg["extra_hold_s"]
+        current = self._state.sign
+        if current is not None and current.until_t > until:
+            until = current.until_t
+        text = f"Vehicle coming, {det.speed_kmh:.0f} km/h"
+        self._state.sign = SignState(self.unit_id, det.t, text, until, f"detection:{det.src}")
+        return self._state.sign
+
+    # ------------------------------------------------------------------ stretch
+
+    def _stretch_radar(self, r: RadarReading, track: _Track) -> list[Out]:
+        if track.measured or r.distance_m > self.stretch_cfg["measure_offset_m"]:
+            return []
+        if self.allowed_direction is not None and r.direction != self.allowed_direction:
+            return []
+        track.measured = True
+        over = is_over_limit(r.speed_kmh, self.limit_kmh)
+        self._state.pending.append(_Pending(r.track_id, r.t, r.speed_kmh, r.direction, over))
+        if not over:
+            return []
+        text = f"Your speed {r.speed_kmh:.0f} km/h. Slow down"
+        until = r.t + self.stretch_cfg["sign_hold_s"]
+        self._state.sign = SignState(self.unit_id, r.t, text, until, f"speed:{r.track_id}")
+        return [self._state.sign]
+
+    def _wrong_way_radar(self, r: RadarReading, track: _Track) -> list[Out]:
+        if self.allowed_direction is None or track.wrong_way_sent:
+            return []
+        if not is_wrong_way(r.direction, self.allowed_direction, r.speed_kmh, self.wrong_way_min_kmh):
+            track.wrong_way_count = 0
+            return []
+        track.wrong_way_count += 1
+        if track.wrong_way_count < WRONG_WAY_READINGS:
+            return []
+        track.wrong_way_sent = True
+        record = WrongWay(self._record_id(), self.unit_id, r.t, r.speed_kmh, None)
+        self.log.append({"t": r.t, "kind": "wrong_way", "track_id": r.track_id,
+                         "record_id": record.record_id, "speed_kmh": r.speed_kmh})
+        return self._route_record(record, r.t, 0)
+
+    def _attach_tag(self, p: _Pending) -> str | None:
+        """The nearest tag read within the window that no other measured vehicle is closer to.
+
+        Without the second condition an untagged two-wheeler would take the next car's read.
+        """
+        window = self.stretch_cfg["tag_window_s"]
+        others = [q.t for q in self._state.pending] + [t for t in self._state.recent if t != p.t]
+        near = [tr for tr in self._state.tags if abs(tr.t - p.t) <= window
+                and all(abs(tr.t - q) >= abs(tr.t - p.t) for q in others)]
+        if not near:
+            return None
+        best = min(near, key=lambda tr: abs(tr.t - p.t))
+        self._state.tags.remove(best)
+        return best.tag_hash
+
+    def _match_upstream(self, own: PassReport) -> tuple[str, PassReport | None]:
+        if self.upstream is None:
+            return "first", None
+        result = match(own, self._state.upstream_pool, self.stretch_cfg["gap_m"],
+                       self.match_cfg["window_min_s"], self.match_cfg["window_frac"],
+                       self.match_cfg["ambiguity_s"])
+        if result.report is not None:
+            self._state.upstream_pool.remove(result.report)
+        return result.method, result.report
+
+    def _finalise_pass(self, p: _Pending, t: float) -> list[Out]:
+        tag = self._attach_tag(p)
+        if tag is not None:
+            self.tag_store.seen(tag, p.t)
+        own = PassReport(self.unit_id, p.t, p.speed_kmh, p.direction, tag, p.over_limit, p.over_limit)
+        method, matched = self._match_upstream(own)
+        self.log.append({"t": p.t, "kind": "pass", "track_id": p.track_id, "speed_kmh": p.speed_kmh,
+                         "direction": p.direction, "tagged": tag is not None, "over_limit": p.over_limit,
+                         "warned": p.over_limit, "match": method,
+                         "matched_src": matched.src if matched else None,
+                         "matched_t": matched.t if matched else None,
+                         "matched_speed_kmh": matched.speed_kmh if matched else None})
+        out = self._check_chain(own, matched, t)
+        if self.downstream is not None:
+            out.append(self._envelope(self.downstream, own, 0))
+        return out
+
+    def _check_chain(self, own: PassReport, matched: PassReport | None, t: float) -> list[Out]:
+        """Violation if three in a row; otherwise pass the upstream report on as history when the
+        same tagged vehicle has been over the tolerance at two units in a row."""
+        if matched is None or own.tag_hash is None or matched.tag_hash != own.tag_hash:
+            return []
+        prior = self._state.history.pop(own.tag_hash, None)
+        chain = [prior, matched, own] if prior is not None else [matched, own]
+        order = [r.src for r in chain]
+        if is_violation(chain, self.limit_kmh, self.tolerance, order):
+            return self._emit_violation(chain, t)
+        both_fast = all(is_violation_speed(r.speed_kmh, self.limit_kmh, self.tolerance)
+                        for r in (matched, own))
+        if both_fast and self.downstream is not None:
+            return [self._envelope(self.downstream, matched, 0)]
+        return []
+
+    def _emit_violation(self, chain: list[PassReport], t: float) -> list[Out]:
+        tag = chain[-1].tag_hash
+        if tag is None:
+            return []
+        self.tag_store.flag(tag)
+        a, b, c = chain[-3:]
+        record = Violation(self._record_id(), tag, (a.src, b.src, c.src), (a.t, b.t, c.t),
+                           (a.speed_kmh, b.speed_kmh, c.speed_kmh), True)
+        self.log.append({"t": t, "kind": "violation", "record_id": record.record_id,
+                         "units": list(record.units), "times": list(record.times),
+                         "speeds": list(record.speeds)})
+        return self._route_record(record, t, 0)
+
+    def _receive_pass_report(self, env: Envelope, report: PassReport) -> None:
+        if env.src != self.upstream:
+            return
+        if report.src == env.src:
+            self._state.upstream_pool.append(report)
+        elif report.tag_hash is not None:
+            self._state.history[report.tag_hash] = report  # the upstream unit's own upstream report
+
+    def _still_expected(self, report: PassReport, t: float, hops: int) -> bool:
+        """Could the vehicle in `report`, sent from `hops` units upstream, still reach this unit?"""
+        if report.speed_kmh <= 0:
+            return False
+        travel = hops * self.stretch_cfg["gap_m"] / (report.speed_kmh / KMH_PER_MS)
+        window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
+        return t - (report.t + travel) <= window + self.stretch_cfg["tag_window_s"]
+
+    def _drop_stale(self, t: float) -> None:
+        tag_window = self.stretch_cfg["tag_window_s"]
+        self._state.upstream_pool = [u for u in self._state.upstream_pool if self._still_expected(u, t, 1)]
+        # History comes from two units upstream; a stale entry must never join a later chain.
+        self._state.history = {h: r for h, r in self._state.history.items() if self._still_expected(r, t, 2)}
+        self._state.tags = [tr for tr in self._state.tags if t - tr.t <= 2 * tag_window]
+        self._state.recent = [r for r in self._state.recent if t - r <= 2 * tag_window]
+
+    # ------------------------------------------------------------------ records and radio
+
+    def _route_record(self, record: Violation | WrongWay, t: float, hops: int) -> list[Out]:
+        if self.is_gateway:
+            kind = "violation" if isinstance(record, Violation) else "wrong_way"
+            return [AuthorityRecord(kind, record, t)]
+        if self.downstream is None:
+            return []
+        return [self._envelope(self.downstream, record, hops)]
+
+    def _envelope(self, dst: str | None, payload: Payload, hops: int) -> Envelope:
+        if dst is None:
+            raise ValueError(f"{self.unit_id}: no destination for {type(payload).__name__}")
+        self._state.msg_count += 1
+        return Envelope(f"{self.unit_id}:{self._state.msg_count}", self.unit_id, dst, hops, payload)
+
+    def _record_id(self) -> str:
+        self._state.record_count += 1
+        return f"{self.unit_id}-R{self._state.record_count}"

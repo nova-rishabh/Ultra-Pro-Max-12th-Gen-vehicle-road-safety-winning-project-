@@ -21,6 +21,8 @@ range_m = 300.0           # assumption
 reaction_s = 2.5          # commonly used reaction time; IRC source to be added
 true_compliance = 0.5     # swept 0 to 1; an input, never a result
 slow_down_s = 4.0         # assumption
+slow_target_low = 0.9     # assumption: a complier slows to limit x U(low, high)
+slow_target_high = 1.0    # assumption
 
 [rules]
 limit_kmh = 40.0          # placeholder until the chosen road's posted limit is known
@@ -41,6 +43,7 @@ ambiguity_s = 1.0         # design
 
 [curve]
 extra_hold_s = 2.0        # design: sign stays lit 2 s after the vehicle should have left the blind zone
+blind_zone_m = 120.0      # our estimate from the satellite view; set per scenario by sim/run.py from the road chosen in T03
 
 [lora]
 sf = 7                    # assumption
@@ -53,5 +56,17 @@ backoff_s = 2.0           # design
 
 [sim]
 step_s = 0.1
+volume_factor = 1.0        # design: multiplies every class's hourly volume (fines experiment runs x1 and x2)
+wrong_way_per_hour = 0.0   # assumption: synthetic wrong-way tracks injected per hour (swept by the wrongway experiment)
 minutes = 60
 seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+[video]
+mog2_history = 500         # assumption: OpenCV MOG2 default, frames of background memory
+mog2_var_threshold = 16.0  # assumption: OpenCV MOG2 default, pixel-to-background distance for foreground
+detect_shadows = true      # design: MOG2 marks shadows separately; they are dropped from the vehicle mask
+kernel_px = 5              # assumption: morphological open/close kernel size in pixels
+min_area_px = 400.0        # assumption: smallest contour counted as a vehicle; tune per video
+max_match_px = 60.0        # assumption: largest centroid jump between frames for the same vehicle
+max_missed_frames = 5      # assumption: frames a vehicle may go undetected before its track ends
+frame_tolerance = 15       # assumption: max frames between a hand-timed and a software crossing to pair them (0.5 s at 30 fps)

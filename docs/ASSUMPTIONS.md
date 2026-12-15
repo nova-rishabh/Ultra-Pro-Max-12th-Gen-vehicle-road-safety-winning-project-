@@ -24,12 +24,22 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Measurement line | 40 m before each unit | | Design choice, inside radar range |
 | FASTag read attached to a vehicle if within | 1 s of its measurement | | Design choice |
 | Sign hold (village) | 4 s | | Design choice |
+| Blind zone length (curve) | 120 m until the curve road is chosen, then measured | | Our estimate from the satellite view of the chosen curve (TRD 5) |
 | Sign extra hold (curve) | 2 s after the vehicle should have left the blind zone | | Design choice |
 | Matching window | max(1.5 s, 20% of expected travel time) | | Design choice |
 | Ambiguity margin | 1.0 s | | Design choice |
+| Wrong-way vehicles injected (synthetic radar tracks) | 0 per hour by default | 0 to 20 per hour | Assumption: SUMO can't drive against a one-way carriageway (TRD 5) |
 | Wrong-way minimum speed | 5 km/h | | Assumption |
 | Driver slow-down time | 4 s, to limit x U(0.9, 1.0) | | Assumption (only used to test our measurement) |
 | LoRa retries and backoff | 3 retries, 2 s apart | | Design choice |
 | LoRa duty-cycle limit | not modelled | | India's limit not found; listed as a limitation |
-| Traffic volume and mix | from our road video | | Our own count |
+| Traffic volume and mix | from our road video | volume x1 and x2 | Our own count |
 | Traffic speeds | from our road video | | Our own measurement |
+| Video: MOG2 background history | 500 frames | | Assumption; OpenCV default |
+| Video: MOG2 variance threshold | 16 | | Assumption; OpenCV default |
+| Video: shadows dropped from the vehicle mask | yes | | Design choice |
+| Video: morphological kernel | 5 px | | Assumption |
+| Video: minimum vehicle contour area | 400 px | | Assumption; tune per video |
+| Video: largest centroid jump for the same vehicle | 60 px per frame | | Assumption |
+| Video: frames a vehicle may be lost before its track ends | 5 | | Assumption |
+| Video: hand-timed vs software crossing pairing tolerance | 15 frames | | Assumption (0.5 s at 30 fps) |
