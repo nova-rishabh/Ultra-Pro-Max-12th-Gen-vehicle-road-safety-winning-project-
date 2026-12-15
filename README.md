@@ -44,8 +44,8 @@ Simulation:
 python sim/network/build.py                                   # rebuild the two road networks (already in the repository)
 python sim/run.py --scenario village --seed 1 --minutes 5     # Flow 2; writes sim/out/village-1-<hash>/
 python sim/run.py --scenario curve --seed 1 --minutes 5       # Flow 1; writes sim/out/curve-1-<hash>/
-python sim/experiments.py all --seeds 2 --minutes 20          # quick check of every experiment, under a minute on 12 cores
-python sim/experiments.py all                                 # full: results/<name>.csv and .png; about 8 minutes on 12 cores, 0.8 GB in sim/out/sweeps/
+python sim/experiments.py all --seeds 2 --minutes 20          # quick check of every experiment, under a minute on 12 threads
+python sim/experiments.py all                                 # full: results/<name>.csv and .png; about 4 minutes on 12 threads, 0.8 GB in sim/out/sweeps/
 ```
 Change any parameter for one run with `--set section.key=value`, for example `python sim/run.py --scenario village --seed 1 --set rules.tolerance=0.05`.
 
