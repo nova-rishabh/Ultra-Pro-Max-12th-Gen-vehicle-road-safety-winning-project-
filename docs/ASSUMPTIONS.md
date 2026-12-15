@@ -50,3 +50,4 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Cooldown | 240 s between qualifying incidents from one vehicle | | User proposal, measured from warning three |
 | Local copies | Direct, lossless, within configured V2V range | | Simulated along-road distance, nearest peers first |
 | Toll line | Position of the last village unit | | Simulated extraction point, shared authority ledger |
+| Relay secret | A fixed word in the config | | Simulation only; a real authority would keep it secret |

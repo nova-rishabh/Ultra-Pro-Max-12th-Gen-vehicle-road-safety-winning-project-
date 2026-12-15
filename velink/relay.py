@@ -2,17 +2,37 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 from dataclasses import dataclass
 from math import isfinite
-from uuid import NAMESPACE_URL, uuid5
+from uuid import UUID
 
-from velink.privacy import hash_tag
+from velink.privacy import HASH_HEX_CHARS
 from velink.rules import CHAIN_LENGTH, is_over_limit, is_violation_speed
+
+
+def vehicle_key(vehicle: str, secret: str) -> bytes:
+    """Each vehicle holds only its own key. The authority holds the secret, so it can work out any key."""
+    return hmac.new(secret.encode("utf-8"), vehicle.encode("utf-8"), hashlib.sha256).digest()
+
+
+def _ref(key: bytes, event_id: str) -> str:
+    return hmac.new(key, event_id.encode("utf-8"), hashlib.sha256).hexdigest()[:HASH_HEX_CHARS]
+
+
+def authority_ref(vehicle: str, event_id: str, secret: str) -> str:
+    """What subject_ref would be if this vehicle were the subject. Only the authority can compute it."""
+    return _ref(vehicle_key(vehicle, secret), event_id)
 
 
 @dataclass(frozen=True)
 class Incident:
-    """All copies have the original ID and evidence. No carrier ID or FASTag on the wire."""
+    """All copies have the original ID and evidence. No carrier ID or FASTag on the wire.
+
+    event_id and subject_ref both depend on the subject's secret key, so a carrier can't find the
+    vehicle by trying candidates. It can still read the times and speeds: they are not encrypted.
+    """
     event_id: str
     subject_ref: str
     times: tuple[float, ...]
@@ -28,7 +48,8 @@ class Onboard:
 
     def __init__(self, run_id: str, vehicle: str, config: dict):
         self.vehicle = vehicle
-        self._namespace = uuid5(NAMESPACE_URL, f"velink/{run_id}/{vehicle}")
+        self._run_id = run_id
+        self._key = vehicle_key(vehicle, config["relay"]["secret"])
         self._limit = config["rules"]["limit_kmh"]
         self._tolerance = config["rules"]["tolerance"]
         self._range = config["v2v"]["range_m"]
@@ -74,8 +95,9 @@ class Onboard:
         if count < CHAIN_LENGTH or t < self._eligible_at:
             return count, None
         times, speeds = zip(*self._warnings)
-        event_id = str(uuid5(self._namespace, f"speed/{float(t).hex()}"))
-        incident = Incident(event_id, hash_tag(self.vehicle, event_id), times, speeds)
+        seed = hmac.new(self._key, f"{self._run_id}/speed/{float(t).hex()}".encode("utf-8"), hashlib.sha256)
+        event_id = str(UUID(bytes=seed.digest()[:16]))
+        incident = Incident(event_id, _ref(self._key, event_id), times, speeds)
         self.own[event_id] = incident
         self._sent[event_id] = set()
         self._eligible_at = t + self._cooldown

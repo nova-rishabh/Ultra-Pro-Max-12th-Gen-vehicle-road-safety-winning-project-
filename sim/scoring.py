@@ -90,6 +90,8 @@ def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float,
 
 def score_fines(run: dict[str, Any]) -> dict[str, Any]:
     meta, events = run["meta"], run["events"]
+    if "relay" in meta:
+        raise ValueError("a relay run has no roadside violations to score")
     threshold = meta["limit_kmh"] * (1 + meta["tolerance"])
     speeds = _true_speeds(run["truth"])
     # Two vehicles side by side can cross a line in the same step, so the speed is part of the key.

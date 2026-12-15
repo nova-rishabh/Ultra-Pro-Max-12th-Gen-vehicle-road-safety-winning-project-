@@ -49,10 +49,20 @@ def pick_run(scenario: str) -> data.Run | None:
     return run
 
 
+def latest_run(scenario: str) -> data.Run | None:
+    """The newest run with roadside units, or the newest of any kind if there is none."""
+    first = None
+    for run_id in data.list_runs(scenario=scenario):
+        run = data.load_run(data.RUNS_DIR / run_id)
+        if "relay" not in run.meta:
+            return run
+        first = first or run
+    return first
+
+
 def page_map() -> None:
     st.header("Units on both roads")
-    runs = [data.load_run(data.RUNS_DIR / ids[0])
-            for ids in (data.list_runs(scenario=s) for s in ("village", "curve")) if ids]
+    runs = [run for run in (latest_run(s) for s in ("village", "curve")) if run is not None]
     units = data.units_table(runs)
     if units.empty:
         hint("runs in sim/out/", data.RUN_HINT)
@@ -93,9 +103,10 @@ def page_village() -> None:
 def page_relay(run: data.Run) -> None:
     st.header("Offline vehicle relay")
     stats = run.meta["relay"]
-    for col, (label, key) in zip(st.columns(4), [
-        ("Toll arrivals", "relay_delivery"), ("Duplicate copies", "duplicate_copies"),
-        ("Unique reviews", "unique_reviews"), ("Undelivered incidents", "undelivered"),
+    for col, (label, key) in zip(st.columns(5), [
+        ("Copies delivered", "relay_delivery"), ("Duplicate copies", "duplicate_copies"),
+        ("Unique reviews", "unique_reviews"), ("Still on the road", "in_transit"),
+        ("Never delivered", "undelivered"),
     ]):
         col.metric(label, stats[key])
     st.caption(f'{stats["relay_copy"]} local copies. {stats["relay_cooldown"]} repeat sequences '

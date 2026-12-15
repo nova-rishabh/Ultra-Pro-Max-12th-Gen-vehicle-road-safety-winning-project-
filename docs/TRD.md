@@ -269,14 +269,16 @@ still apply. This experiment does not estimate real enforcement outcomes.
    apart above the existing tolerance threshold create one incident. A dip to
    or below the threshold breaks an incomplete sequence. After a complete
    sequence, return to the speed limit before another episode can begin.
-2. A UUID derived from the simulation run, origin and incident time identifies
-   that event. The origin stores the original and copies the same immutable
-   record to up to four distinct nearby vehicles. Carriers do not forward it
+2. A UUID identifies that event. It and `subject_ref` are keyed hashes (HMAC)
+   that use a key only the origin and the authority know, so a carrier cannot
+   find the vehicle by trying candidates. The origin stores the original and copies the same immutable
+   record to up to four distinct nearby vehicles going the same way. Carriers do not forward it
    again. A later contact can fill a free slot.
 3. A carrier or the origin crossing the toll can deliver it. The shared SQLite
    ledger inserts the first copy by event ID. Other copies have no effect,
    even after the cooldown. A new simulation starts a fresh ledger. Readers
-   sharing a ledger file also deduplicate after reopening it.
+   sharing a ledger file also deduplicate after reopening it. If a later copy
+   says something different, the record is listed as a conflict for a person.
 4. The cooldown is per origin. With a first incident at 20 s, a later third
    warning at 259.9 s is suppressed. One at 260 s is eligible after a reset
    and a fresh sequence. Suppressed episodes never become delayed charges.
@@ -286,11 +288,16 @@ still apply. This experiment does not estimate real enforcement outcomes.
 The event log separates `relay_warning`, `relay_incident`, `relay_copy`,
 `relay_delivery` and `relay_cooldown`. Compare deliveries and unique reviews
 in `run.json` with `authority_inbox.jsonl`. No toll contact means no review.
-Four copies improve opportunities for delivery but do not guarantee it.
+`in_transit` counts records still on the road when the run ends and
+`undelivered` those that can no longer arrive. On this road every origin that
+keeps driving reaches the toll itself, so the run shows earlier arrival only.
+It does not show that carriers raise the delivery rate.
 
 Only synthetic references are used. The trace has simulation vehicle IDs for
 debugging. The incident contains an event-specific subject reference, times
-and speeds. There is no live FASTag access, encryption, authentication,
+and speeds, which a carrier can read: they are not encrypted. Speeds here are
+exact and include motorcycles, so do not compare counts with the roadside run.
+There is no live FASTag access, encryption, authentication,
 toll integration or monetary deduction. Independent disconnected ledgers
 would need reconciliation before acting. Local vehicle state lasts one run.
 

@@ -217,7 +217,7 @@ class Simulation:
         vehicles = self._vehicle_states(sumo)
         if self.relay is not None:
             equipped = [v for v in vehicles if self.truth.labels[v.vid].v2v]
-            for vid in self.relay.step(t, equipped):
+            for vid in self.relay.step(t, equipped, left=sumo.simulation.getArrivedIDList()):
                 self._respond(sumo, vid, t)
             for v in vehicles:
                 if self.truth.crossed(v, self.relay.toll_m):

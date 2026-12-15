@@ -23,6 +23,7 @@ demo_share = 1.0          # --relay default, override with --set v2v.share=...
 warning_interval_s = 10.0 # simulated local warning cadence
 max_carriers = 4          # distinct other vehicles per incident
 cooldown_s = 240.0        # incident time to incident time, per origin
+secret = "velink-simulation-only"   # simulation only; a real authority keeps this secret and gives each vehicle its own key
 
 [drivers]
 reaction_s = 2.5          # commonly used reaction time; IRC source to be added
