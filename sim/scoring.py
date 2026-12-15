@@ -104,6 +104,8 @@ def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float,
 
 def score_fines(run: dict[str, Any]) -> dict[str, Any]:
     meta, events = run["meta"], run["events"]
+    if "relay" in meta:
+        raise ValueError("a relay run has no roadside violations to score")
     threshold = meta["limit_kmh"] * (1 + meta["tolerance"])
     speeds = _true_speeds(run["truth"])
     # Two vehicles side by side can cross a line in the same step, so the speed is part of the key.
@@ -151,7 +153,7 @@ def score_wrongway(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def score_offline(run: dict[str, Any]) -> dict[str, Any]:
-    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way")]
+    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way", "relay_incident")]
     delays = [r["t_received"] - r["t_created"] for r in run["inbox"] if r.get("t_created") is not None]
     return {"records": len(records), "delivered": len(run["inbox"]),
             "median_delay_s": float(np.median(delays)) if delays else math.nan,

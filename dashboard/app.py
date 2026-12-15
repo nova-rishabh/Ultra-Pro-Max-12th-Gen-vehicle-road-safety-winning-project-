@@ -74,10 +74,20 @@ def road_map(road: pd.Series, units: pd.DataFrame) -> None:
                              tooltip={"text": "{unit_id}: {position_m} m along the road"}))
 
 
+def latest_run(scenario: str) -> data.Run | None:
+    """The newest run with roadside units, or the newest of any kind if there is none."""
+    first = None
+    for run_id in data.list_runs(scenario=scenario):
+        run = data.load_run(data.RUNS_DIR / run_id)
+        if "relay" not in run.meta:
+            return run
+        first = first or run
+    return first
+
+
 def page_map() -> None:
     st.header("Units on both roads")
-    runs = [data.load_run(data.RUNS_DIR / ids[0])
-            for ids in (data.list_runs(scenario=s) for s in ("village", "curve")) if ids]
+    runs = [run for run in (latest_run(s) for s in ("village", "curve")) if run is not None]
     units = data.units_table(runs)
     if units.empty:
         hint("runs in sim/out/", data.RUN_HINT)
@@ -99,10 +109,13 @@ def page_map() -> None:
 
 
 def page_village() -> None:
-    st.header("Village stretch (Flow 2): who slowed after each sign")
     run = pick_run("village")
     if run is None:
         return
+    if "relay" in run.meta:
+        page_relay(run)
+        return
+    st.header("Village stretch (Flow 2): who slowed after each sign")
     per_sign = data.village_per_sign(run)
     if per_sign.empty:
         st.warning("This run has no passes.")
@@ -117,6 +130,38 @@ def page_village() -> None:
     st.scatter_chart(passes, x="t", y="speed_kmh", color="unit")
     st.subheader("How each pass was matched to the unit before")
     st.bar_chart(passes.groupby(["unit", "match"]).size().unstack(fill_value=0))
+
+
+def page_relay(run: data.Run) -> None:
+    st.header("Offline vehicle relay")
+    stats = run.meta["relay"]
+    for col, (label, key) in zip(st.columns(5), [
+        ("Copies delivered", "relay_delivery"), ("Duplicate copies", "duplicate_copies"),
+        ("Unique reviews", "unique_reviews"), ("Still on the road", "in_transit"),
+        ("Never delivered", "undelivered"),
+    ]):
+        col.metric(label, stats[key])
+    st.caption(f'{stats["relay_copy"]} local copies. {stats["relay_cooldown"]} repeat sequences '
+               'suppressed during cooldown. All IDs are synthetic. No penalties are issued.')
+    incidents = run.of_kind("relay_incident")
+    if incidents.empty:
+        st.info("No vehicle completed a qualifying warning sequence in this run.")
+        return
+    key = st.selectbox("Trace one incident", incidents["record_id"].tolist())
+    trace = run.events[run.events["record_id"] == key]
+    rows = []
+    for e in trace.to_dict("records"):
+        if e["kind"] == "relay_incident":
+            action, actor = "Incident stored", e["vid"]
+        elif e["kind"] == "relay_copy":
+            action, actor = "Local copy", f'{e["src"]} to {e["dst"]}'
+        else:
+            action, actor = ("Duplicate ignored" if e["duplicate"] else "Review opened"), e["vid"]
+        rows.append({"Time (s)": e["t"], "Vehicle": actor, "Action": action})
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    st.subheader("Warnings and cooldowns")
+    st.dataframe(run.events[run.events["kind"].isin(["relay_warning", "relay_cooldown"])]
+                 .dropna(axis=1, how="all"), hide_index=True)
 
 
 def page_curve() -> None:
@@ -152,6 +197,9 @@ def page_records() -> None:
         st.info("No violation or wrong-way records reached the gateway in this run.")
     else:
         st.dataframe(run.inbox, hide_index=True)
+    if "relay" in run.meta:
+        st.caption("One mock review per incident. Open Village to trace each copy.")
+        return
     radio = run.of_kind("radio")
     if not radio.empty:
         lost = int(radio["delivered_t"].isna().sum()) if "delivered_t" in radio else 0
