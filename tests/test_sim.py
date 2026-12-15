@@ -106,6 +106,18 @@ def test_score_mix_counts_both_sides():
     assert (s1["warned_v2v"], s1["warned_both"]) == (1, 1)
 
 
+def test_score_mix_tells_late_from_missed():
+    """Idea presentation p.10: count late and missed warnings for roadside units, V2V and both."""
+    run = {"meta": {"seed": 1}, "encounters": [
+        {"vid_a": "a", "vid_b": "b", "warned_units_a": "False", "warned_units_b": "False",
+         "late_units_a": "True", "late_units_b": "False",
+         "dist_a_m": "400", "dist_b_m": "400", "dist_enter_a_m": "250", "dist_enter_b_m": "350"}]}
+    s0 = score_mix(run, 0.0, 300.0)
+    assert (s0["late_units"], s0["late_v2v"], s0["late_both"], s0["missed_both"]) == (1, 0, 1, 1)
+    s1 = score_mix(run, 1.0, 300.0)
+    assert (s1["late_units"], s1["late_v2v"], s1["late_both"], s1["missed_both"]) == (1, 1, 1, 1)
+
+
 # ---------------------------------------------------------------------- short real runs
 
 @pytest.fixture(scope="module")

@@ -163,21 +163,34 @@ def score_offline(run: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------- mix (curve)
 
 def score_mix(run: dict[str, Any], v2v_share: float, v2v_range_m: float) -> dict[str, Any]:
-    """Relabel V2V after the run (TRD section 6 speed-up): traffic doesn't depend on V2V."""
+    """Relabel V2V after the run (TRD section 6 speed-up): traffic doesn't depend on V2V.
+
+    Each driver in an encounter is warned in time (a reaction time before the blind zone), late
+    (after that but before entering) or missed, by the roadside units, by V2V, and by both
+    together (idea presentation pages 3 and 10).
+    """
     encounters = run["encounters"]
     vids = sorted({r["vid_a"] for r in encounters} | {r["vid_b"] for r in encounters})
     rng = np.random.default_rng([run["meta"]["seed"], round(v2v_share * 1000)])
     equipped = dict(zip(vids, rng.random(len(vids)) < v2v_share))
-    sides = units = v2v = both = 0
+    n = {k: 0 for k in ("sides", "units", "v2v", "both", "late_units", "late_v2v", "late_both")}
     for r in encounters:
         pair_v2v = bool(equipped[r["vid_a"]] and equipped[r["vid_b"]])
         for side in ("a", "b"):
-            sides += 1
             u = r[f"warned_units_{side}"] == "True"
             v = pair_v2v and float(r[f"dist_{side}_m"]) <= v2v_range_m
-            units += u
-            v2v += v
-            both += u or v
-    share = (lambda n: n / sides) if sides else (lambda n: math.nan)
-    return {"encounters": len(encounters), "warned_units": units, "warned_v2v": v2v, "warned_both": both,
-            "share_units": share(units), "share_v2v": share(v2v), "share_both": share(both)}
+            lu = r.get(f"late_units_{side}") == "True"
+            lv = pair_v2v and not v and float(r.get(f"dist_enter_{side}_m", "inf")) <= v2v_range_m
+            n["sides"] += 1
+            n["units"] += u
+            n["v2v"] += v
+            n["both"] += u or v
+            n["late_units"] += lu
+            n["late_v2v"] += lv
+            n["late_both"] += not (u or v) and (lu or lv)
+    sides = n["sides"]
+    share = (lambda k: k / sides) if sides else (lambda k: math.nan)
+    return {"encounters": len(encounters), "warned_units": n["units"], "warned_v2v": n["v2v"], "warned_both": n["both"],
+            "late_units": n["late_units"], "late_v2v": n["late_v2v"], "late_both": n["late_both"],
+            "missed_both": sides - n["both"] - n["late_both"],
+            "share_units": share(n["units"]), "share_v2v": share(n["v2v"]), "share_both": share(n["both"])}

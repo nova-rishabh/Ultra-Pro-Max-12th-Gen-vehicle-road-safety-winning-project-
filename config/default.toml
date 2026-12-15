@@ -29,6 +29,10 @@ forwarding = true         # design (deck p.6): carriers may pass copies on; fals
 reader_online = true      # the toll reader is working; false tests the offline case (deck p.6)
 secret = "velink-simulation-only"   # simulation only; a real authority keeps this secret and gives each vehicle its own key
 
+[fog]
+max_age_s = 1.0          # assumption: a vehicle message older than this is stale (no info, never "clear")
+warn_within_s = 10.0     # assumption: warn when the gap to a slower vehicle ahead would close within this time
+
 [drivers]
 reaction_s = 2.5          # commonly used reaction time; IRC source to be added
 true_compliance = 0.5     # swept 0 to 1; an input, never a result

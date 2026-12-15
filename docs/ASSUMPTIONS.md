@@ -60,3 +60,5 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Local copies | Lossless, within configured V2V range, same direction only | | Simulated along-road distance, nearest peers first |
 | Toll line | Position of the last village unit | | Simulated extraction point, shared authority ledger |
 | Relay secret | A fixed word in the config | | Simulation only; a real authority would keep it secret |
+| Fog: oldest usable vehicle message | 1 s | | Assumption. A stale or missing message gives no information, never an all-clear (idea presentation p.3) |
+| Fog: warn when the gap would close within | 10 s | | Assumption. The presentation's example (36 km/h behind 18 km/h, 40 m) closes in 8 s (p.2) |

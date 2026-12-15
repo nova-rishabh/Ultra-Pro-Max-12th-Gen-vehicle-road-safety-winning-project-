@@ -200,7 +200,7 @@ For each `PassReport` at unit k with `warned = True` that was matched at unit k+
 
 | Name | Scenario | Swept | Columns written |
 |---|---|---|---|
-| `mix` | curve | `v2v_share` 0, 0.1, 0.25, 0.5, 1.0 | v2v_share, seed, encounters, warned_units, warned_v2v, warned_both, share_units, share_v2v, share_both |
+| `mix` | curve | `v2v_share` 0, 0.1, 0.25, 0.5, 1.0 | v2v_share, seed, encounters, warned_units, warned_v2v, warned_both, late_units, late_v2v, late_both, missed_both, share_units, share_v2v, share_both (late: after the reaction point but before the blind zone; idea presentation p.10) |
 | `measure` | village | `true_compliance` 0, 0.25, 0.5, 0.75, 1.0 | true_compliance, seed, warned, matched, unmatched, measured_share, true_share, error, and how many tag and time matches joined two different vehicles |
 | `fines` | village | `radar_speed_sd_kmh` 0.5, 1, 2, 3; `tag_read_p` 0.7, 0.9, 1.0; volume x1, x2 | settings, seed, violations, false_fines, true_repeat_speeders_tagged, recall |
 | `wrongway` | village | injection rate | rate, seed, injected, detected, false_alarms |

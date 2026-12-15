@@ -16,7 +16,8 @@ from sim.sensors import VehicleState
 TRUTH_COLUMNS = ["vehicle_id", "vclass", "has_tag", "v2v", "complier", "unit_id",
                  "t_cross", "true_speed_kmh", "direction", "t_exit"]
 ENCOUNTER_COLUMNS = ["vid_a", "vid_b", "t_overlap_start", "t_overlap_end",
-                     "warned_units_a", "warned_units_b", "dist_a_m", "dist_b_m"]
+                     "warned_units_a", "warned_units_b", "late_units_a", "late_units_b",
+                     "dist_a_m", "dist_b_m", "dist_enter_a_m", "dist_enter_b_m"]
 
 
 @dataclass(frozen=True)
@@ -114,8 +115,17 @@ class CurveTruth:
                 "t_overlap_end": round(end, 2),
                 "warned_units_a": self._warned(a, b, sign_for_direction[1], reaction_s),
                 "warned_units_b": self._warned(b, a, sign_for_direction[-1], reaction_s),
+                "late_units_a": self._late(a, b, sign_for_direction[1], reaction_s),
+                "late_units_b": self._late(b, a, sign_for_direction[-1], reaction_s),
                 "dist_a_m": self._distance_at_check(a, b, reaction_s),
-                "dist_b_m": self._distance_at_check(b, a, reaction_s)}
+                "dist_b_m": self._distance_at_check(b, a, reaction_s),
+                "dist_enter_a_m": self._distance_at(a, b, self._enter_step(a)),
+                "dist_enter_b_m": self._distance_at(b, a, self._enter_step(b))}
+
+    def _enter_step(self, vid: str) -> int:
+        enter = self.inside[vid][0]
+        assert enter is not None
+        return round(enter / self.step_s)
 
     def _check_step(self, vid: str, reaction_s: float) -> int:
         enter = self.inside[vid][0]
@@ -128,8 +138,20 @@ class CurveTruth:
         det = self.detected_at.get(other)
         return det is not None and det <= step * self.step_s + 1e-9 and self.was_lit(sign_unit, step)
 
+    def _late(self, vid: str, other: str, sign_unit: str, reaction_s: float) -> bool:
+        """Not in time, but its sign lit for the opposing vehicle before it entered the blind zone."""
+        det = self.detected_at.get(other)
+        if det is None or self._warned(vid, other, sign_unit, reaction_s):
+            return False
+        first = max(self._check_step(vid, reaction_s) + 1, math.ceil(det / self.step_s - 1e-9))
+        steps = self.lit_steps.get(sign_unit, [])
+        i = bisect.bisect_left(steps, first)
+        return i < len(steps) and steps[i] <= self._enter_step(vid)
+
     def _distance_at_check(self, vid: str, other: str, reaction_s: float) -> float:
-        step = self._check_step(vid, reaction_s)
+        return self._distance_at(vid, other, self._check_step(vid, reaction_s))
+
+    def _distance_at(self, vid: str, other: str, step: int) -> float:
         a = self.positions.get(vid, {}).get(step)
         b = self.positions.get(other, {}).get(step)
         if a is None or b is None:
