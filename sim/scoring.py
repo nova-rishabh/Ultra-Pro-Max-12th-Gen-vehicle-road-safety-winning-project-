@@ -68,6 +68,20 @@ def score_measure(run: dict[str, Any]) -> dict[str, Any]:
             "true_share_matched": true_matched, "error_matched": measured - true_matched}
 
 
+def score_matching(run: dict[str, Any]) -> dict[str, int]:
+    """How often a match joined two different vehicles, by how it was made. The units can't know this."""
+    passes = [e for e in run["events"] if e["kind"] == "pass"]
+    at = {(e["unit"], e["t"], e["speed_kmh"]): e["vid"] for e in passes}
+    out = dict.fromkeys(("tag_matches", "tag_wrong", "time_matches", "time_wrong", "ambiguous", "no_match"), 0)
+    for e in passes:
+        if e["match"] in ("ambiguous", "none"):
+            out["ambiguous" if e["match"] == "ambiguous" else "no_match"] += 1
+        elif e["match"] in ("tag", "time"):
+            out[f"{e['match']}_matches"] += 1
+            out[f"{e['match']}_wrong"] += at[(e["matched_src"], e["matched_t"], e["matched_speed_kmh"])] != e["vid"]
+    return out
+
+
 def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float,
                  only: set[tuple[str, str]] | None = None) -> tuple[int, int]:
     """True count of warned vehicles slower than the limit at the next unit (optionally a subset)."""

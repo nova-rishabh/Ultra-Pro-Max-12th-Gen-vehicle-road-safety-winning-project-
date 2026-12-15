@@ -15,6 +15,7 @@ import json
 import sys
 import time
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,7 @@ NETWORKS = ROOT / "sim" / "network"
 OUT_ROOT = ROOT / "sim" / "out"
 KMH_PER_MS = 3.6
 NO_TAG_CLASSES = {"motorcycle"}  # FASTag is mandatory for four-wheelers and above only
-ZONE_MARGIN_M = 5.0  # more than a vehicle moves in two steps, so it is seen before it reaches a zone
+TOP_SPEED_MS = 27.78  # the speed limit of every edge (sim/network/build.py): nothing drives faster
 SKIP_SAFETY = 0.99   # look again slightly before a vehicle at its top speed could reach the next zone
 CURVE_SIGN_FOR_DIRECTION = {1: "CA", -1: "CB"}  # the sign each direction's drivers see
 
@@ -79,7 +80,9 @@ class ZoneWatch:
     """
 
     def __init__(self, specs: list[UnitSpec], reach_m: float, step_s: float):
-        self.zones = sorted((s.position_m - reach_m - ZONE_MARGIN_M, s.position_m + ZONE_MARGIN_M) for s in specs)
+        """`reach_m` is how far from a unit a vehicle matters, with room for two steps of driving."""
+        self.zones = sorted((s.position_m - reach_m, s.position_m + reach_m) for s in specs)
+        self._left: set[str] = set()
         self.step_s = step_s
         self._due: dict[int, list[str]] = {}
 
@@ -88,7 +91,11 @@ class ZoneWatch:
 
     def due(self, step: int) -> list[str]:
         """Vehicles to look at now, in SUMO's own order (by id), so random draws stay the same."""
-        return sorted(self._due.pop(step, []))
+        return sorted(vid for vid in self._due.pop(step, []) if vid not in self._left)
+
+    def left(self, vids: Iterable[str]) -> None:
+        """These vehicles have left the road, so SUMO no longer knows them."""
+        self._left.update(vids)
 
     def place(self, vid: str, pos_m: float, top_speed_ms: float, step: int) -> bool:
         """True if the vehicle is in a zone. Also plans when to look at it next, if ever."""
@@ -154,10 +161,13 @@ class Simulation:
         self.state = RunState()
         if any(len(r["edges"]) != 1 for r in self.scen["routes"]):
             raise ValueError("Each route must be one edge: positions are metres along it (sim/network/README.md)")
+        if scenario == "village" and self.specs[-1].position_m > self.scen["road_length_m"]:
+            raise ValueError(f"Unit {self.specs[-1].unit_id} would stand at {self.specs[-1].position_m:.0f} m, past the end "
+                             f"of the road ({self.scen['road_length_m']:.0f} m). Use fewer units or a smaller gap_m.")
         self.edge_for_direction = {r["direction"]: r["edges"][0] for r in self.scen["routes"]}
         reach = max(self.config["radar"]["range_m"], self.config["stretch"]["measure_offset_m"])
-        self.sense_reach_m = reach + ZONE_MARGIN_M
-        self.watch = ZoneWatch(self.specs, reach, self.step_s) if scenario == "village" else None
+        self.sense_reach_m = reach + 2 * TOP_SPEED_MS * self.step_s
+        self.watch = ZoneWatch(self.specs, self.sense_reach_m, self.step_s) if scenario == "village" else None
         self.top_speed_ms: dict[str, float] = {}
         self.edge_length: dict[str, float] = {}
         self.unit_latlon: dict[str, tuple[float, float]] = {}
@@ -173,7 +183,7 @@ class Simulation:
         if (src, dst) not in self.links:
             lora = self.config["lora"]
             self.links[(src, dst)] = Link(lora["loss"], lora["retries"], lora["backoff_s"], self.rng_radio,
-                                          lora["sf"], lora["bw_hz"])
+                                          lora["sf"], lora["bw_hz"], lora["cr"], lora["preamble"])
         return self.links[(src, dst)]
 
     # ------------------------------------------------------------------ SUMO
@@ -221,6 +231,7 @@ class Simulation:
         """Village only: the vehicles near a unit. Nothing in a village run depends on the others."""
         watch = self.watch
         assert watch is not None
+        watch.left(sumo.simulation.getArrivedIDList())
         for vid in sumo.simulation.getDepartedIDList():
             watch.add(vid, step)
         states = []
@@ -462,7 +473,7 @@ def run(scenario: str, seed: int, minutes: float | None = None, overrides: dict[
         out_root: Path = OUT_ROOT, quiet: bool = False) -> Path:
     """Run one simulation and return its output directory."""
     overrides = dict(overrides or {})
-    minutes = minutes if minutes is not None else load_config()["sim"]["minutes"]
+    minutes = float(minutes if minutes is not None else load_config()["sim"]["minutes"])
     sim = Simulation(scenario, seed, minutes, overrides)
     if not quiet:
         warn_placeholders(sim.traffic, sim.scen)

@@ -37,7 +37,7 @@ FINES_TAG_READ = [0.7, 0.9, 1.0]
 FINES_VOLUME = [1.0, 2.0]
 WRONGWAY_RATES = [2.0, 5.0, 10.0, 20.0]
 OFFLINE_LOSS = [0.0, 0.05, 0.1, 0.2]
-RAIN_P_DETECT = [0.6, 0.8, 0.95]
+RAIN_P_DETECT_WORST = 0.6  # the low end of the range in docs/ASSUMPTIONS.md
 
 RowFn = Callable[[dict[str, Any], int, dict[str, Any]], list[dict[str, Any]]]
 
@@ -112,7 +112,8 @@ def exp_measure(opts: argparse.Namespace) -> list[dict]:
     grid = [{"drivers.true_compliance": c} for c in COMPLIANCE_LEVELS]
 
     def rows(settings: dict, seed: int, r: dict) -> list[dict]:
-        return [{"true_compliance": settings["drivers.true_compliance"], "seed": seed, **scoring.score_measure(r)}]
+        return [{"true_compliance": settings["drivers.true_compliance"], "seed": seed, **scoring.score_measure(r),
+                 **scoring.score_matching(r)}]
     out = collect("village", grid, opts, rows)
     write_csv(RESULTS / "measure.csv", out)
     chart("measure", out, "true_compliance", ["measured_share", "true_share"],
@@ -167,7 +168,7 @@ def exp_rain(opts: argparse.Namespace) -> list[dict]:
     base = {"radar.speed_sd_kmh": cfg["radar"]["speed_sd_kmh"], "fastag.read_p": cfg["fastag"]["read_p"],
             "sim.volume_factor": 1.0}
     out: list[dict] = []
-    for p in RAIN_P_DETECT:
+    for p in (RAIN_P_DETECT_WORST, cfg["radar"]["p_detect_rain"], cfg["radar"]["p_detect"]):
         out += [{"p_detect": p, "experiment": "mix", **r} for r in mix_rows(opts, {"radar.p_detect": p})]
         out += [{"p_detect": p, "experiment": "fines", **r}
                 for r in fines_rows(opts, [{**base, "radar.p_detect": p}])]
