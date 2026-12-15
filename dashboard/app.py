@@ -55,16 +55,20 @@ def pick_run(scenario: str) -> data.Run | None:
 def road_map(road: pd.Series, units: pd.DataFrame) -> None:
     """One road on a street map: its shape from OpenStreetMap and the units along it."""
     st.subheader(f"{road['scenario'].capitalize()}: {road['road']}")
-    here = units[units["scenario"] == road["scenario"]]
+    here = data.placed_units(units, road["scenario"])
+    middle_lon, middle_lat = road["path"][len(road["path"]) // 2]
     layers = [
         pdk.Layer("PathLayer", [{"path": road["path"]}], get_path="path", get_color=ROAD_COLOUR,
                   width_min_pixels=5),
-        pdk.Layer("ScatterplotLayer", here, get_position="[lon, lat]", get_fill_color=UNIT_COLOUR,
-                  get_radius=9, radius_min_pixels=7, pickable=True),
-        pdk.Layer("TextLayer", here, get_position="[lon, lat]", get_text="unit_id", get_size=16,
-                  get_pixel_offset=[0, -20]),
     ]
-    view = pdk.ViewState(latitude=here["lat"].mean(), longitude=here["lon"].mean(), zoom=MAP_ZOOM[road["scenario"]])
+    if not here.empty:
+        layers += [
+            pdk.Layer("ScatterplotLayer", here, get_position="[lon, lat]", get_fill_color=UNIT_COLOUR,
+                      get_radius=9, radius_min_pixels=7, pickable=True),
+            pdk.Layer("TextLayer", here, get_position="[lon, lat]", get_text="unit_id", get_size=16,
+                      get_pixel_offset=[0, -20]),
+        ]
+    view = pdk.ViewState(latitude=middle_lat, longitude=middle_lon, zoom=MAP_ZOOM[road["scenario"]])
     st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, map_style="light",
                              tooltip={"text": "{unit_id}: {position_m} m along the road"}))
 

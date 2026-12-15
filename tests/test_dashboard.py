@@ -158,6 +158,13 @@ def test_map_page_draws_georeferenced_roads(dirs: tuple[Path, Path]) -> None:
     assert any("NH-1" in s.value for s in at.subheader)
 
 
+def test_map_page_copes_with_units_that_have_no_position(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    _write_run(runs, "village-1-geo", {**VILLAGE_META, "road": "NH-1",
+                                       "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
+    assert not _page("Map").exception
+
+
 def test_dashboard_ignores_sweep_runs(filled: tuple[Path, Path]) -> None:
     runs, _ = filled
     _write_run(runs / "sweeps", "village-9-sweep", VILLAGE_META, VILLAGE_EVENTS)

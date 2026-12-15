@@ -8,9 +8,9 @@ Map data © OpenStreetMap contributors, available under the Open Database Licenc
 | | |
 |---|---|
 | Road | NH-5 at Kharaban, between Kufri and Theog, Shimla district, Himachal Pradesh |
-| Bend | 31.0936 N, 77.2846 E; OSM way 42095347 |
+| Bend | 31.0936 N, 77.2849 E; OSM way 42095347 |
 | Stretch | 700 m, from 31.09418 N, 77.28110 E to 31.09083 N, 77.28576 E |
-| Why it qualifies (TRD section 5) | One undivided two-lane carriageway (OSM: `lanes=2`, no `oneway`). The road turns about 100° in about 50 m. The ground 40 m towards the inside of the bend is about 17 to 24 m higher than the road, and the outside falls away, so the hill hides oncoming vehicles. Posted limit in OSM: 50 km/h |
+| Why it qualifies (TRD section 5) | One undivided two-lane carriageway (OSM: `lanes=2`, no `oneway`). The road turns about 100° in about 50 m. The ground 40 m towards the inside of the bend is about 17 to 24 m higher than the road, and the outside falls away, so the hill hides oncoming vehicles. Posted limit in OSM: 50 km/h. The curve flow only warns, so it uses no limit; the 40 km/h shown with a curve run is the village setting |
 | Positions used | Along `east`: bend from about 345 to 395 m; blind zone 315 to 425 m (our estimate, 30 m either side of the bend); units CA at 315 m, CB at 425 m |
 
 ## Scenario B: village

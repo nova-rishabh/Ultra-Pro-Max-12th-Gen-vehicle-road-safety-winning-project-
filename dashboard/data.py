@@ -96,6 +96,13 @@ def units_table(runs: list[Run]) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+def placed_units(units: pd.DataFrame, scenario: str) -> pd.DataFrame:
+    """The scenario's units that have a map position."""
+    if not {"lat", "lon"} <= set(units.columns):
+        return pd.DataFrame()
+    return units[units["scenario"] == scenario].dropna(subset=["lat", "lon"])
+
+
 def road_paths(runs: list[Run]) -> pd.DataFrame:
     """One row per road with a real map position: its name and its shape as [lon, lat] points."""
     rows = [{"scenario": r.scenario, "road": r.meta.get("road"),

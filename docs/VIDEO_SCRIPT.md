@@ -32,7 +32,7 @@ Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as 
 
 | Time | Shot | Voice-over |
 |---|---|---|
-| 0:20 to 0:30 | Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10` (finishes in seconds) | "VE Link is a chain of solar roadside units. Here, four of them run our real unit software inside a traffic simulation of a village stretch on National Highway 503 near Una, Himachal Pradesh." |
+| 0:20 to 0:30 | Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10` (finishes in seconds) | "VE Link is a chain of solar roadside units. Here, four of them run our real unit software inside a traffic simulation of a built-up stretch of National Highway 503 near Una, Himachal Pradesh." |
 | 0:30 to 0:40 | Dashboard, **Map** page | "Each unit sees every vehicle with radar, with or without V2V, and talks to the next unit over LoRa radio, with no mobile network." |
 | 0:40 to 0:58 | Dashboard, **Village** page: per-sign table, then the "Every pass" chart | "A speeding driver sees their own speed. The next unit recognises the same vehicle, by its hashed FASTag or by when it should arrive, and checks whether it stayed slow. So every sign measures its own effect: here, the share of warned drivers who slowed by the next unit was [TBD from a non-placeholder run]." |
 | 0:58 to 1:10 | Dashboard, **Records** page: authority inbox with hashed IDs | "Only a driver still over the limit at three units in a row gets a violation record, passed unit to unit to the nearest police post. Tag IDs are hashed, and everyone else's are deleted." |

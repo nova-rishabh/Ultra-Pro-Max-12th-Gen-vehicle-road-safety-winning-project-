@@ -28,6 +28,7 @@ ROADS = HERE / "roads.toml"
 NETCONVERT = Path(sumo.SUMO_HOME) / "bin" / "netconvert"
 FAST_EDGE_SPEED_MS = 27.78  # edge limit set high so each vehicle's own max speed decides
 EARTH_RADIUS_M = 6371008.8
+MAX_START_OFFSET_M = 20.0  # a start point further from the road than this is a mistake in roads.toml
 LatLon = tuple[float, float]
 
 
@@ -68,6 +69,8 @@ def _nearest_on_line(points: list[LatLon], target: LatLon) -> tuple[int, LatLon]
 def cut(points: list[LatLon], start: LatLon, length_m: float) -> list[LatLon]:
     """The part of the line that begins nearest `start` and runs `length_m` along it."""
     i, first = _nearest_on_line(points, start)
+    if distance_m(first, start) > MAX_START_OFFSET_M:
+        raise ValueError(f"the start point is {distance_m(first, start):.0f} m away from the road")
     out, left = [first], length_m
     for b in points[i + 1:]:
         a, d = out[-1], distance_m(out[-1], b)
@@ -94,9 +97,11 @@ def plain_xml(road: dict[str, Any], shapes: dict[str, list[LatLon]]) -> tuple[st
         for p in (pts[0], pts[-1]):
             ids.setdefault(p, f"N{len(ids)}")
     nodes = "".join(f'  <node id="{i}" x="{lon:.7f}" y="{lat:.7f}"/>\n' for (lat, lon), i in ids.items())
+    # An OSM line is the middle of its own carriageway, or of the whole road where both ways share it.
+    spread = "right" if any("reverse_of" in e for e in road["edges"].values()) else "center"
     edges = "".join(
         f'  <edge id="{name}" from="{ids[pts[0]]}" to="{ids[pts[-1]]}" '
-        f'numLanes="{road["edges"][name]["lanes"]}" speed="{FAST_EDGE_SPEED_MS}" spreadType="right" '
+        f'numLanes="{road["edges"][name]["lanes"]}" speed="{FAST_EDGE_SPEED_MS}" spreadType="{spread}" '
         f'shape="{" ".join(f"{lon:.7f},{lat:.7f}" for lat, lon in pts)}"/>\n'
         for name, pts in shapes.items())
     return f"<nodes>\n{nodes}</nodes>\n", f"<edges>\n{edges}</edges>\n"

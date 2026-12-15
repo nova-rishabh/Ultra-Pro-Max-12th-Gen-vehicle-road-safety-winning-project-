@@ -26,7 +26,7 @@ length_m = 700.0
 
 [curve.edges.east]          # one undivided road: "west" is the same line driven the other way
 way = 42095347
-start = [31.09476, 77.28149]
+start = [31.094176, 77.281102]
 lanes = 1
 
 [curve.edges.west]

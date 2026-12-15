@@ -10,10 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from sim.network.build import HERE, ROADS, cut, distance_m, edge_shapes, plain_xml, trim
+from sim.network.build import HERE, ROADS, build, cut, distance_m, edge_shapes, plain_xml, trim
 from sim.run import load_scenario, run
 
 LINE = [(31.0, 77.0), (31.0, 77.01), (31.01, 77.01)]  # about 953 m east, then 1112 m north
+
+SHARP_TURN_DEG = 12.0  # change of direction at one point of the line that counts as part of the bend
+APPROACH_M = 25.0      # the blind zone reaches at least this far beyond the bend on both sides
 
 
 @pytest.fixture(scope="module")
@@ -55,6 +58,43 @@ def test_cut_refuses_a_way_that_is_too_short():
         cut(LINE, (31.0, 77.005), 5000.0)
 
 
+def test_cut_refuses_a_start_point_away_from_the_road():
+    with pytest.raises(ValueError, match="away from the road"):
+        cut(LINE, (77.005, 31.0), 1000.0)  # lat and lon swapped
+
+
+def net_lanes(net: Path) -> dict[str, tuple[float, list[tuple[float, float]]]]:
+    """Lane id -> (length, points in metres) from a SUMO network file."""
+    return {lane.get("id"): (float(lane.get("length")),
+                             [tuple(map(float, p.split(","))) for p in lane.get("shape").split()])
+            for lane in ET.parse(net).getroot().iter("lane")}
+
+
+@pytest.mark.parametrize("name", ["village", "curve"])
+def test_committed_network_matches_roads_toml(roads, tmp_path, name):
+    """Fails when roads.toml or build.py changed and the network wasn't rebuilt."""
+    fresh, committed = (net_lanes(p) for p in (build(name, roads[name], tmp_path), HERE / f"{name}.net.xml"))
+    assert fresh.keys() == committed.keys()
+    for lane, (size, points) in fresh.items():
+        assert committed[lane][0] == pytest.approx(size, abs=0.1)
+        assert committed[lane][1] == [pytest.approx(p, abs=0.1) for p in points]
+
+
+def side(line: list, point: tuple) -> float:
+    """Positive when `point` (x, y) is to the right of the line's overall direction."""
+    (ax, ay), (bx, by) = line[0], line[-1]
+    return (by - ay) * (point[0] - ax) - (bx - ax) * (point[1] - ay)
+
+
+def test_traffic_keeps_left():
+    village, curve = (net_lanes(HERE / f"{n}.net.xml") for n in ("village", "curve"))
+    main, opp = village["main_0"][1], village["opp_0"][1]
+    assert side(main, opp[len(opp) // 2]) > side(main, main[len(main) // 2])  # opposite carriageway on the right
+    assert main[-1][0] > main[0][0] and main[-1][1] < main[0][1]  # the watched side runs south-east
+    east, west = curve["east_0"][1], curve["west_0"][1]
+    assert side(east[:2], west[-1]) > 0
+
+
 def test_edges_of_one_undivided_road_share_their_end_nodes(roads):
     shapes = edge_shapes(roads["curve"])
     assert shapes["west"] == shapes["east"][::-1]
@@ -65,8 +105,13 @@ def test_edges_of_one_undivided_road_share_their_end_nodes(roads):
 def test_curve_turns_60_degrees_within_150_m_inside_the_blind_zone(roads):
     east, scen = edge_shapes(roads["curve"])["east"], load_scenario("curve")
     assert largest_turn_deg(east, 150.0) >= 60
-    zone = cut(east, cut(east, east[0], scen["blind_start_m"])[-1], scen["blind_end_m"] - scen["blind_start_m"])
-    assert largest_turn_deg(zone, 150.0) >= 60
+    at = [0.0]
+    for a, b in zip(east, east[1:]):
+        at.append(at[-1] + distance_m(a, b))
+    heads = [math.degrees(heading(a, b)) for a, b in zip(east, east[1:])]
+    sharp = [at[i + 1] for i in range(len(heads) - 1)
+             if abs((heads[i + 1] - heads[i] + 180) % 360 - 180) > SHARP_TURN_DEG]
+    assert scen["blind_start_m"] + APPROACH_M <= min(sharp) and max(sharp) <= scen["blind_end_m"] - APPROACH_M
 
 
 def test_village_is_a_divided_road_of_1_to_1_5_km(roads):
