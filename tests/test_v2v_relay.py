@@ -53,7 +53,7 @@ def test_three_of_four_reach_toll_then_origin_replays():
         row = relay.inbox[0]
         assert (row["record_id"], row["subject_ref"]) == (original.event_id, original.subject_ref)
         assert (row["t_created"], row["t_received"]) == (20, 70)
-        relay.step(400, [vehicle("A", 1001)])
+        relay.step(150, [vehicle("A", 1001)])
         assert len(relay.inbox) == 1 and relay.summary()["duplicate_copies"] == 3
 
 
@@ -82,28 +82,55 @@ def test_cooldown_one_tick_early_and_other_vehicle_independent():
     assert first.event_id == sequence(Onboard("demo", "A", load_config()), 0).event_id
 
 
-def test_no_warning_spam_or_nonconsecutive_violation():
+def test_device_checks_every_10_s_and_a_reading_at_the_limit_clears_the_count():
     car = Onboard("demo", "A", load_config())
-    assert car.sample(0, 55) == (1, None)
-    assert car.sample(0, 55) == car.sample(0.1, 55) == (0, None)
-    assert car.sample(10, 44) == (0, None)  # threshold is strict
-    assert car.sample(20, 55) == (1, None)
-    assert car.sample(30, 40) == (0, None)
-    assert car.sample(40, 55) == (1, None)
+    assert car.sample(0, 58) == (1, None)
+    assert car.sample(0, 58) == car.sample(9.9, 58) == (0, None)  # readings between checks are ignored
+    assert car.sample(10, 56) == (2, None)  # deck page 5: 16 km/h over the limit, second warning
+    assert car.sample(20, 39) == (0, None)  # deck page 8: at 39 km/h the count clears
+    assert car.sample(30, 41) == (1, None)  # any speed above the limit is a warning
+    assert car.sample(40, 40) == (0, None)  # at the limit is within it
+    assert car.sample(50, 55) == (1, None)
     with pytest.raises(ValueError):
-        car.sample(35, 55)
+        car.sample(45, 55)
 
 
-def test_no_self_copy_no_multi_hop_and_late_contact():
+def test_no_self_copy_short_contact_or_repeat_copy():
     cfg = load_config(overrides={"v2v.range_m": 10.0, "relay.max_carriers": 1})
     a, b, c = (Onboard("demo", name, cfg) for name in "ABC")
     event = sequence(a, 0)
-    assert not a.share(a, 0) and not a.share(b, 10.1)
-    assert a.share(b, 10) == [event]
-    assert not a.share(b, 1) and not a.share(c, 1) and not b.share(c, 1)
+    assert not a.share(a, 0, 20) and not a.share(b, 10.1, 20)
+    assert not a.share(b, 10, 20, contact_s=0.5)  # deck page 6: 0.5 s falls short of 0.8 s
+    assert a.share(b, 10, 20, contact_s=0.8) == [event]
+    assert not a.share(b, 1, 21) and not a.share(c, 1, 21) and not b.share(c, 1, 21)
     a.sample(30, 40)
     later = sequence(a, 240)
-    assert a.share(c, 1) == [later]
+    assert a.share(c, 1, 260) == [later]
+
+
+def test_forwarding_gives_a_copy_a_second_hop_and_switching_it_off_stops_it():
+    for forwarding in (True, False):
+        a, b, c = (Onboard("demo", name, load_config(overrides={"relay.forwarding": forwarding})) for name in "ABC")
+        event = sequence(a, 0)
+        assert a.share(b, 50, 23) == [event]
+        assert b.share(c, 50, 37) == ([event] if forwarding else [])
+
+
+def test_copies_reach_at_most_four_vehicles_over_any_number_of_hops():
+    cars = [Onboard("demo", name, load_config()) for name in "ABCDEFGH"]
+    event = sequence(cars[0], 0)
+    for t in range(21, 30):  # every car meets every other car, again and again
+        for src in cars:
+            for dst in cars:
+                src.share(dst, 1, t)
+    assert sum(event.event_id in car.carried for car in cars[1:]) == 4
+
+
+def test_an_expired_copy_is_not_passed_on():
+    a, b = (Onboard("demo", name, load_config()) for name in "AB")
+    event = sequence(a, 0)
+    assert not a.share(b, 1, 20 + 180.1)  # deck page 6: a copy expires after three minutes
+    assert a.share(b, 1, 20 + 180) == [event]
 
 
 def test_reordered_deliveries_shared_readers_and_restart(tmp_path):
@@ -211,6 +238,7 @@ def test_copies_are_shared_only_with_vehicles_going_the_same_way():
             relay.step(t, [vehicle("A", t * 15, 54)])
         oncoming = [VehicleState(f"O{i}", 310 + i, 35, -1) for i in range(4)]
         relay.step(21, [vehicle("A", 315, 54), vehicle("B", 350), *oncoming])
+        relay.step(22, [vehicle("A", 330, 54), vehicle("B", 360), *oncoming])
         assert [e["dst"] for e in relay.events if e["kind"] == "relay_copy"] == ["B"]
 
 

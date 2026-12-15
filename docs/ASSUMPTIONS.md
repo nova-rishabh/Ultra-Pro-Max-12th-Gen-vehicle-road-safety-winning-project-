@@ -49,9 +49,14 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Video: hand-timed vs software crossing pairing tolerance | 15 frames | | Assumption (0.5 s at 30 fps) |
 | Offline vehicle relay | Off unless selected | | Separate village experiment requested by user |
 | Equipped share for --relay | 100% | Override v2v.share | Demo assumption, no measured adoption |
-| Local warning interval | 10 s | | Example replay cadence, three qualifying warnings per episode |
-| Carrier cap | 4 distinct vehicles in addition to the source | | User proposal |
-| Cooldown | 240 s between qualifying incidents from one vehicle | | User proposal, measured from warning three |
-| Local copies | Direct, lossless, within configured V2V range | | Simulated along-road distance, nearest peers first |
+| Speed check interval | 10 s | | Idea presentation p.5: a check every 10 s; any check above the limit (no tolerance) is a warning, one at or below it clears the count |
+| Carrier cap | 4 distinct vehicles in addition to the source, over all hops | | Idea presentation p.1 and p.6; split between hops by binary spray (each giver passes half its remaining copies) |
+| Cooldown | 240 s between qualifying incidents from one vehicle | | Idea presentation p.8, measured from warning three; follows the vehicle across zones |
+| Contact needed to pass a copy | 0.8 s of unbroken radio contact | | Idea presentation p.6 |
+| Copy expiry | 180 s after the incident | | Idea presentation p.6; an expired copy is neither passed on nor delivered |
+| Forwarding | On: carriers may pass copies on | Off in one replay | Idea presentation p.6 (switching it off leaves the reader with no report) |
+| Toll reader | Online | Offline in one replay | Idea presentation p.6 |
+| Roadside zones in the replays | R1 from -100 to 450 m, R2 from 450 to 1000 m | | Design for sim/deck.py; inside a zone the unit warns, records and sends a private receipt (p.7) |
+| Local copies | Lossless, within configured V2V range, same direction only | | Simulated along-road distance, nearest peers first |
 | Toll line | Position of the last village unit | | Simulated extraction point, shared authority ledger |
 | Relay secret | A fixed word in the config | | Simulation only; a real authority would keep it secret |

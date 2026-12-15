@@ -249,57 +249,52 @@ One file, one section per area, names exactly as used in code. Every value has a
 | `libsumo` prints a pyarrow version warning (pyarrow comes with Streamlit) | Harmless in our check: a libsumo run of 50 steps worked on 15 Dec. If libsumo misbehaves, run the sim in a venv without Streamlit, or use `traci` |
 | Runs too slow for 10 seeds | Drop to 5 seeds and say so |
 
-## 12. Optional offline vehicle relay
+## 12. Offline vehicle relay and roadside coverage (idea presentation pages 5 to 8)
 
-Run from the project root with the same dependencies as the village simulation.
+The idea presentation (`docs/VE_Link_Official_Idea_Presentation.pdf`) is the spec for this
+section (DECISIONS.md, 15 Dec). Two ways to run it:
 
 ```sh
-python sim/run.py --scenario village --seed 1 --minutes 5 --relay
+python sim/deck.py all                                          # the presentation's runs, pages 5 to 8, on a straight road
+python sim/run.py --scenario village --seed 1 --minutes 5 --relay   # the same rules in SUMO traffic on the village road
 streamlit run dashboard/app.py
 ```
 
-Select the new run in **Village** to trace one incident. **Records** shows accepted
-mock reviews. Omit `--relay` for the original roadside experiment. Relay mode
-uses local speed samples and the existing driver response model. It bypasses
-roadside enforcement to avoid two paths creating a record for the same offence.
-Use `--set v2v.share=0.5` for partial participation. The placeholder warnings
-still apply. This experiment does not estimate real enforcement outcomes.
+`sim/deck.py` steps a few scripted cars through `sim.relay.RelayRun` at 0.1 s and writes
+`sim/out/deck/<name>.json`. `tests/test_deck.py` checks every time the presentation gives
+(A-001 at 00:20, B's copy at 00:23, the reader at 00:50, the two-hop copy at 00:37 and
+delivery at 00:45, 3 min 20 s of cooldown left at 01:00, A-002 at 04:20). In SUMO, relay mode
+uses the driver response model; the placeholder warnings still apply, and it does not
+estimate real enforcement outcomes. Use `--set v2v.share=0.5` for partial participation.
 
-1. Each equipped vehicle checks its own speed. Three warnings at least 10 s
-   apart above the existing tolerance threshold create one incident. A dip to
-   or below the threshold breaks an incomplete sequence. After a complete
-   sequence, return to the speed limit before another episode can begin.
-2. A UUID identifies that event. It and `subject_ref` are keyed hashes (HMAC)
-   that use a key only the origin and the authority know, so a carrier cannot
-   find the vehicle by trying candidates. The origin stores the original and copies the same immutable
-   record to up to four distinct nearby vehicles going the same way. Carriers do not forward it
-   again. A later contact can fill a free slot.
-3. A carrier or the origin crossing the toll can deliver it. The shared SQLite
-   ledger inserts the first copy by event ID. Other copies have no effect,
-   even after the cooldown. A new simulation starts a fresh ledger. Readers
-   sharing a ledger file also deduplicate after reopening it. If a later copy
-   says something different, the record is listed as a conflict for a person.
-4. The cooldown is per origin. With a first incident at 20 s, a later third
-   warning at 259.9 s is suppressed. One at 260 s is eligible after a reset
-   and a fresh sequence. Suppressed episodes never become delayed charges.
-   Earlier warnings may occur during the cooldown. Toll arrival times have
-   no bearing on this check.
+1. **Speed checks (`velink.relay.Onboard`).** The vehicle's device checks its speed against the
+   stored limit every 10 s. A check above the limit is a warning; one at or below it clears the
+   count. The third warning in a row records an incident (`A-001`, a label shown only on that
+   car). Then the run of warnings is finished: a new incident needs a return to the limit and
+   three fresh warnings. The cooldown, 240 s from one incident to the next, belongs to the
+   vehicle, so it follows it across zones. A third warning inside the cooldown is dropped,
+   never delayed or charged later; the event records the time left.
+2. **Roadside coverage (`velink.roadside.RoadsideZone`).** Inside a unit's zone the unit sends
+   the warnings by radio and the car confirms each one. At the third, the unit records the case
+   (time, speeds, limit), keeps it, and sends a receipt to that car only. No relay copy is
+   made. Neighbouring units exchange the zone limit. A car without a radio only sees the sign.
+   Every radio message is in `RelayRun.messages`, so tests check who received what.
+3. **Copies.** A UUID identifies the incident. It and `subject_ref` are keyed hashes (HMAC) with
+   a key only the origin and the authority know, so a carrier cannot find the vehicle by trying
+   candidates. A copy passes only to a vehicle going the same way after 0.8 s of unbroken radio
+   contact. Each incident starts with four copies to hand out; with forwarding on, a giver
+   passes half of what it has left to the receiver (binary spray), so copies can take more than
+   one hop and never reach more than four vehicles. A copy older than 180 s is not passed on.
+4. **Toll reader.** A carrier or the origin crossing the toll delivers its copies. The SQLite
+   ledger keeps the first copy of each event ID; later copies are duplicates. A copy that
+   disagrees is listed as a conflict for a person. An expired copy or an offline reader
+   delivers nothing; local warnings still work.
 
-The event log separates `relay_warning`, `relay_incident`, `relay_copy`,
-`relay_delivery` and `relay_cooldown`. Compare deliveries and unique reviews
-in `run.json` with `authority_inbox.jsonl`. No toll contact means no review.
-`in_transit` counts records still on the road when the run ends and
-`undelivered` those that can no longer arrive. On this road every origin that
-keeps driving reaches the toll itself, so the run shows earlier arrival only.
-It does not show that carriers raise the delivery rate.
+The event log separates `relay_warning`, `relay_incident`, `relay_copy`, `relay_delivery`,
+`relay_cooldown`, `relay_expired`, `relay_reader_offline`, `relay_left`, `roadside_record` and
+`roadside_sign`. `in_transit` counts records still on the road when the run ends and
+`undelivered` those that can no longer arrive.
 
-Only synthetic references are used. The trace has simulation vehicle IDs for
-debugging. The incident contains an event-specific subject reference, times
-and speeds, which a carrier can read: they are not encrypted. Speeds here are
-exact and include motorcycles, so do not compare counts with the roadside run.
-There is no live FASTag access, encryption, authentication,
-toll integration or monetary deduction. Independent disconnected ledgers
-would need reconciliation before acting. Local vehicle state lasts one run.
-
-Run `python -m pytest -q tests/test_v2v_relay.py` to reproduce the four-carrier
-case, cooldown boundary, delayed copies, shared readers and dashboard checks.
+Only synthetic references are used. The incident's times and speeds are readable by a carrier:
+they are not encrypted. There is no live FASTag access, encryption, authentication, toll
+integration or monetary deduction. Local vehicle state lasts one run.

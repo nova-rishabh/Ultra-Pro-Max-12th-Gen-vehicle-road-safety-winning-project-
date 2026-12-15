@@ -1,15 +1,15 @@
-"""Vehicle-local warning and copy rules. Synthetic IDs only. See docs/TRD.md."""
+"""Vehicle-local warning and copy rules (idea presentation pages 5 to 8). Synthetic IDs only. See docs/TRD.md."""
 
 from __future__ import annotations
 
 import hashlib
 import hmac
 from dataclasses import dataclass
-from math import isfinite
+from math import inf, isfinite
 from uuid import UUID
 
 from velink.privacy import HASH_HEX_CHARS
-from velink.rules import CHAIN_LENGTH, is_over_limit, is_violation_speed
+from velink.rules import CHAIN_LENGTH, is_over_limit
 
 
 def vehicle_key(vehicle: str, secret: str) -> bytes:
@@ -44,75 +44,112 @@ class Incident:
 
 
 class Onboard:
-    """One instance per equipped vehicle for the duration of a simulation run."""
+    """One instance per equipped vehicle for the duration of a simulation run.
+
+    The device checks the car's speed against the stored limit once every check interval. A check
+    above the limit is a warning; a check at or below it clears the count. The third warning in a
+    row records an incident, unless the cooldown since the last incident is still running. Either
+    way the run of warnings is finished: a new incident needs a return to the limit and three
+    fresh warnings. The cooldown is the vehicle's own, so it follows the car across zones.
+    """
 
     def __init__(self, run_id: str, vehicle: str, config: dict):
         self.vehicle = vehicle
         self._run_id = run_id
         self._key = vehicle_key(vehicle, config["relay"]["secret"])
         self._limit = config["rules"]["limit_kmh"]
-        self._tolerance = config["rules"]["tolerance"]
         self._range = config["v2v"]["range_m"]
         relay = config["relay"]
         self._interval = relay["warning_interval_s"]
         self._cooldown = relay["cooldown_s"]
         self._cap = relay["max_carriers"]
-        if not all(isfinite(x) and x > 0 for x in (self._interval, self._cooldown, self._range)):
-            raise ValueError("Expected positive finite warning interval, cooldown and range")
+        self._contact = relay["contact_s"]
+        self._expiry = relay["expiry_s"]
+        self._forwarding = relay["forwarding"]
+        positive = (self._interval, self._cooldown, self._range, self._expiry)
+        if not all(isfinite(x) and x > 0 for x in positive) or not (isfinite(self._contact) and self._contact >= 0):
+            raise ValueError("Expected positive finite check interval, cooldown, range and expiry, and a contact time of 0 or more")
         if type(self._cap) is not int or self._cap < 1:
             raise ValueError("Expected a positive integer carrier limit")
         self._last_sample = -1.0
+        self._next_check: float | None = None
         self._eligible_at = 0.0
+        self._finished = False  # a full run of warnings waits for a return to the limit
         self._warnings: list[tuple[float, float]] = []
-        self._sent: dict[str, set[str]] = {}
+        self._tokens: dict[str, int] = {}  # copies this vehicle may still hand out, per incident
         self.own: dict[str, Incident] = {}
         self.carried: dict[str, Incident] = {}
+        self.labels: dict[str, str] = {}  # "A-001" for each own incident; shown on this car only, never sent
+        self.receipts: dict[str, str] = {}  # own incidents a roadside unit handled: event_id -> unit
 
     def sample(self, t: float, speed: float) -> tuple[int, Incident | None]:
         """Return the warning number (zero for no new warning) and any new incident.
 
-        A complete sequence latches until speed returns to the limit. A sequence
-        finishing inside cooldown is discarded, never delayed or charged later.
+        Readings between checks are ignored. A sequence finishing inside the cooldown is
+        discarded, never delayed or charged later.
         """
         if not isfinite(t) or not isfinite(speed) or t < 0 or speed < 0 or t < self._last_sample:
             raise ValueError("Expected non-negative finite speed and monotone time")
-        if t == self._last_sample:
+        if t == self._last_sample or (self._next_check is not None and t < self._next_check - 1e-9):
             return 0, None
         self._last_sample = t
+        self._next_check = t + self._interval
         if not is_over_limit(speed, self._limit):
             self._warnings.clear()
+            self._finished = False
             return 0, None
-        if len(self._warnings) == CHAIN_LENGTH:
-            return 0, None
-        if not is_violation_speed(speed, self._limit, self._tolerance):
-            self._warnings.clear()
-            return 0, None
-        if self._warnings and t < self._warnings[-1][0] + self._interval:
+        if self._finished:
             return 0, None
 
         self._warnings.append((t, speed))
         count = len(self._warnings)
-        if count < CHAIN_LENGTH or t < self._eligible_at:
+        if count < CHAIN_LENGTH:
+            return count, None
+        self._finished = True
+        if t < self._eligible_at:
             return count, None
         times, speeds = zip(*self._warnings)
         seed = hmac.new(self._key, f"{self._run_id}/speed/{float(t).hex()}".encode("utf-8"), hashlib.sha256)
         event_id = str(UUID(bytes=seed.digest()[:16]))
         incident = Incident(event_id, _ref(self._key, event_id), times, speeds)
         self.own[event_id] = incident
-        self._sent[event_id] = set()
+        self.labels[event_id] = f"{self.vehicle}-{len(self.labels) + 1:03d}"
+        self._tokens[event_id] = self._cap
         self._eligible_at = t + self._cooldown
         return count, incident
 
-    def share(self, peer: Onboard, distance_m: float) -> list[Incident]:
-        """One hop, one copy per distinct peer. A carrier cannot re-broadcast a copy."""
-        if self.vehicle == peer.vehicle or not 0 <= distance_m <= self._range:
+    def receipt(self, event_id: str, unit: str) -> None:
+        """A roadside unit handled this incident and sent its private receipt: no relay copies."""
+        if event_id not in self.own:
+            raise ValueError("A receipt is only for the vehicle's own incident")
+        self.receipts[event_id] = unit
+        self._tokens[event_id] = 0
+
+    def share(self, peer: Onboard, distance_m: float, t: float, contact_s: float = inf) -> list[Incident]:
+        """Hand copies to `peer` after an unbroken contact of at least `contact_s` seconds.
+
+        Each incident starts with `max_carriers` copies to hand out. A copy given away takes one;
+        with forwarding on, the receiver also gets half of what the giver has left (binary spray),
+        so copies can travel more than one hop and never exceed `max_carriers` vehicles in all.
+        Expired copies are not passed on.
+        """
+        if self.vehicle == peer.vehicle or not 0 <= distance_m <= self._range or contact_s < self._contact - 1e-9:
             return []
         sent = []
-        for key, incident in self.own.items():
-            recipients = self._sent[key]
-            if len(recipients) >= self._cap or peer.vehicle in recipients:
+        for key, incident in (*self.own.items(), *self.carried.items()):
+            tokens = self._tokens.get(key, 0)
+            if tokens <= 0 or key in peer.own or key in peer.carried or self.expired(incident, t):
                 continue
+            give = tokens // 2 if self._forwarding else 0
             peer.carried[key] = incident
-            recipients.add(peer.vehicle)
+            peer._tokens[key] = give
+            self._tokens[key] = tokens - 1 - give
             sent.append(incident)
         return sent
+
+    def cooldown_left(self, t: float) -> float:
+        """Seconds until this vehicle may have another incident."""
+        return max(0.0, self._eligible_at - t)
+
+    def expired(self, incident: Incident, t: float) -> bool:
+        return t - incident.created > self._expiry

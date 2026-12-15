@@ -20,9 +20,13 @@ range_m = 300.0           # assumption
 [relay]
 enabled = false           # opt in with --relay for a village run
 demo_share = 1.0          # --relay default, override with --set v2v.share=...
-warning_interval_s = 10.0 # simulated local warning cadence
-max_carriers = 4          # distinct other vehicles per incident
-cooldown_s = 240.0        # incident time to incident time, per origin
+warning_interval_s = 10.0 # design (deck p.5): the device checks speed every 10 s
+max_carriers = 4          # design (deck p.1, p.6): at most four other vehicles carry copies of one incident
+cooldown_s = 240.0        # design (deck p.8): four minutes from one incident to the next, per vehicle
+contact_s = 0.8           # design (deck p.6): unbroken radio contact needed to pass a copy
+expiry_s = 180.0          # design (deck p.6): a copy older than three minutes is not delivered
+forwarding = true         # design (deck p.6): carriers may pass copies on; false = origin only
+reader_online = true      # the toll reader is working; false tests the offline case (deck p.6)
 secret = "velink-simulation-only"   # simulation only; a real authority keeps this secret and gives each vehicle its own key
 
 [drivers]
