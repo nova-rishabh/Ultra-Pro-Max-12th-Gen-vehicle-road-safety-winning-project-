@@ -1,83 +1,131 @@
-# VE Link (working name)
+# VE Link
 
-Roadside units for rural roads through villages: they show speeding drivers their speed, check further down the road whether the same vehicle stayed slow, and record only drivers who ignored the warning. The same units warn about oncoming vehicles at blind curves. Road Safety Hackathon 2027, CoERS IIT Madras with PanIIT. Team T1.
+**An offline vehicle mesh for safer rural roads.** Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT). Theme 1: Safer speeds on rural roads and highways.
 
-> Work in progress. Plan: [docs/PLAN.md](docs/PLAN.md). Product: [docs/PRD.md](docs/PRD.md). Design: [docs/TRD.md](docs/TRD.md). Tests: [docs/TEST_PLAN.md](docs/TEST_PLAN.md). Tasks: [docs/TASKS.md](docs/TASKS.md). AI agents: read [AGENTS.md](AGENTS.md) first.
+The idea presentation is the spec for this repository: [docs/VE_Link_Official_Idea_Presentation.pdf](docs/VE_Link_Official_Idea_Presentation.pdf).
 
-## 1. Theme and problem
-Theme 1: Safer speeds on rural roads and highways. [TBD: final text from docs/IDEA.md, parts 2 and 3]
+> **Software prototype.** Everything here runs in simulation. No hardware has been built. Traffic in the SUMO runs is still a placeholder until our road video is processed, so this README quotes no result numbers. Plan: [docs/PLAN.md](docs/PLAN.md). Design: [docs/TRD.md](docs/TRD.md). AI agents: read [AGENTS.md](AGENTS.md) first.
 
-## 2. Solution overview
-[TBD: from docs/IDEA.md, part 4, plus one diagram]
+## 1. The problem
 
-## 3. How it works
-Every roadside unit runs the same Python logic (`velink/`, pure Python, no simulator inside). In this repository the units run inside a SUMO simulation (`sim/`), which feeds them modelled radar and FASTag readings and passes their radio messages along with modelled delay and loss. Parameters live in `config/default.toml`; where each one comes from is in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
+70.8% of India's road deaths in 2024 happened in rural areas (MoRTH, *Road Accidents in India 2024*, Table 7.1), and higher speeds raise both crash risk and injury severity (WHO). Fog and blind curves hide approaching traffic. At a village crossing, a fast car leaves pedestrians and two-wheeler riders less time to react. Sources: [docs/SOURCES.md](docs/SOURCES.md).
 
-**The unit.** A radar sees every vehicle on its approach, whether or not the vehicle has V2V. A FASTag reader reads the tag of four-wheelers and larger vehicles; two-wheelers have no FASTag. An LED sign shows the warning. A LoRa radio links the unit to its neighbours, with no mobile network.
+## 2. The idea
 
-**Flow 2, village stretch (the main flow).** A chain of units stands along a highway through a village (`[stretch]` in the config sets how many and how far apart).
-1. Each unit measures a vehicle once, as it crosses the unit's measurement line, and attaches any FASTag read taken at that moment.
-2. If the vehicle is over the limit, the sign shows the driver their own speed.
-3. The unit sends a short pass report to the next unit down the road. The next unit recognises the same vehicle by its hashed FASTag ID, or, with no tag, by when it should arrive given its speed and the gap between units (`velink/match.py`). Ambiguous matches are counted as ambiguous and never guessed.
-4. A vehicle over the limit plus a tolerance and a small allowance for radar error at three units in a row gets a violation record, with a flag to take a plate photo (`velink/rules.py`).
-5. Because the next unit sees whether a warned driver stayed slow, every sign measures its own effect: the share of warned drivers who slowed by the next unit.
+Each equipped vehicle carries a small radio unit. It warns the driver about danger they cannot see yet, and it works without mobile data.
 
-**Flow 1, blind curve (secondary).** One unit stands at each end of the curve's blind zone. When a unit's radar sees a vehicle approaching the curve, it tells the unit on the other side by LoRa, and that unit's sign shows "Vehicle coming" with the speed to the driver coming the other way. Vehicles with V2V can also warn each other directly; the simulation compares units alone, V2V alone and both.
+- **Early warning.** Vehicles exchange short radio messages. At a blind curve, a driver is warned about an oncoming vehicle directly by V2V radio, or by a roadside sign when the direct link fails. In fog, a driver could be warned about slower traffic ahead (a proposed extension).
+- **Offline mesh.** The device checks the car's speed every 10 seconds. After three speed warnings in a row, it records an incident. Up to four other cars carry copies of the report to a toll reader, which counts it once. Where a roadside unit covers the road, the unit handles the case and sends a private receipt to that car only.
+- **Road safety data.** Speeds, warning times and incident IDs could show a road authority the crossings where drivers rarely slow down, without collecting driver identities.
 
-**Records reach the authority over LoRa.** Violation and wrong-way records hop from unit to unit to a gateway unit near a point with a network, such as a police post or toll plaza. The gateway hands them on as e-challan requests (a mock endpoint here, `authority_inbox.jsonl`). Airtime uses the Semtech LoRa formula, and lost packets are retried (`velink/lora.py`).
+## 3. What the code does, page by page
 
-**Privacy.** FASTag IDs are hashed on the unit, and hashes of vehicles that did not break the rule are deleted after a set time (`[fastag] keep_s`). Nothing that identifies a vehicle is broadcast to drivers (`velink/privacy.py`).
+| Deck page | What the presentation says | In this repository | Status |
+|---|---|---|---|
+| 2. Fog | Each car broadcasts position, speed, direction and time. The receiver checks the message is recent and the other car is ahead on the same road, compares gap and closing speed, and sounds "Slower vehicle ahead." at once | `velink/fog.py`, `tests/test_fog.py` (the 36 km/h behind 18 km/h, 40 m, 8 s example) | Rule built; not yet in the traffic simulation |
+| 3. Blind curve | Direct V2V alert when both cars have radios and are in range; otherwise a roadside unit sees the vehicle by radar, sends a LoRa message to the unit on the other side, and its sign lights. A missing message never means the bend is clear | Curve scenario in `sim/run.py`, units in `velink/unit.py`; `sim/scoring.py` counts each driver as warned in time, late or missed, by roadside units, V2V and both | Built |
+| 4. Hardware | ESP32 with ESP-NOW, u-blox MAX-M10S GNSS, OLED and buzzer in the car; radar, SX1262 LoRa radio and LED sign at the roadside; a test reader on a laptop | Radar and LoRa models in `sim/sensors.py` and `velink/lora.py`; parameters in `config/default.toml` | Proposed, not built |
+| 5. Speed demo | The device checks speed against a stored limit every 10 s. A reading at or below the limit clears the count; the third reading above it records an incident | `velink/relay.py` (`Onboard`) | Built |
+| 6. Offline mesh | Copies pass after 0.8 s of contact to at most four cars, can be forwarded, expire after 3 minutes; the reader counts each incident ID once | `velink/relay.py`, `sim/relay.py` (`RelayRun`, `TollLedger`) | Built |
+| 7. Roadside coverage | The roadside unit sends the warnings, the car confirms, and at the third the unit records the case and sends a receipt to that car only. Units exchange the zone limit; nobody else gets the case | `velink/roadside.py`, `sim/relay.py` | Built |
+| 8. Driver response | Slowing to 39 km/h resets the counter. A 4-minute cooldown follows the vehicle across zones; a new record needs a return to the limit and three fresh warnings | `velink/relay.py` | Built |
+| 9. Data | Totals by place and hour, each incident ID counted once, coverage checked against an independent count | Dashboard pages per sign and per run in `dashboard/` | Partly built: no per-hour totals yet |
+| 10. Field validation | Closed-course tests, then a warning-only trial at one village crossing; count late, missed and false alerts | Late and missed counts in the curve experiment | False alerts not counted yet |
 
-**Checking ourselves.** The simulation records what really happened: true speeds, which vehicles really met at the curve, which drivers really slowed. `sim/experiments.py` scores the units against it, including false fines, missed and wrongly matched vehicles, and lost radio messages. `road-video/` measures real vehicle speeds from our own road video and tests the matching code on real traffic filmed by two phones.
+`sim/deck.py` replays the presentation's own runs (pages 5 to 8) on a straight road through the same code, and `tests/test_deck.py` checks every time the presentation gives: A-001 at 00:20, Car B's copy at 00:23, the reader's review at 00:50 with two duplicates ignored, the two-hop copy at 00:37 and delivery at 00:45, 3 minutes 20 seconds of cooldown left at 01:00, and A-002 at 04:20.
 
-## 4. Setup and run
-Tested on Linux with Python 3.11. SUMO comes from pip, which has packages for Windows x64, Linux, and macOS 15 or later on Apple Silicon (Windows and macOS not yet tested with the full code). The install needs about 1.4 GB. Run every command from the repository root.
+**Baseline for vehicles without a radio.** Most vehicles on the road today have no VE Link radio. The village scenario keeps an earlier design as a comparison: a chain of four roadside units measures every vehicle by radar, recognises it at the next unit by a hashed FASTag read or by its expected arrival time (`velink/match.py`), and makes a record only after three units in a row. There is no live FASTag link and no fine anywhere in the code.
+
+## 4. How the code is laid out
+
 ```
+velink/       What would run on a device or a roadside unit: speed checks and relay copies (relay.py),
+              roadside zones (roadside.py), fog check (fog.py), the roadside unit (unit.py), matching,
+              LoRa airtime, privacy. Pure Python; no SUMO, pandas, Streamlit or OpenCV (a test enforces it).
+sim/          SUMO simulation on two real roads (run.py), the presentation's runs (deck.py), the toll
+              reader and relay run (relay.py), scoring against what really happened, and experiments.
+  network/    The two roads from OpenStreetMap: NH-503 near Una (village) and NH-5 at Kharaban (curve).
+  scenarios/  Village, curve and placeholder traffic settings.
+road-video/   Measures vehicle speeds from our own road video; tests matching on two-camera footage.
+dashboard/    Streamlit app that replays finished runs and shows results/.
+config/       Every model parameter (default.toml); sources in docs/ASSUMPTIONS.md.
+tests/        pytest suite.
+docs/         The idea presentation, product and design specs, assumptions, sources, decisions, plan.
+```
+
+## 5. Setup
+
+Tested on Linux with Python 3.11. SUMO installs from pip (Windows x64, Linux, macOS 15 or later on Apple Silicon). The install needs about 1.4 GB. Run every command from the repository root.
+
+```bash
 python -m venv .venv
-.venv\Scripts\activate          # Windows (macOS/Linux: source .venv/bin/activate)
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pytest
 ```
 
-Simulation:
-```
-python sim/network/build.py                                   # rebuild the two road networks (already in the repository)
-python sim/run.py --scenario village --seed 1 --minutes 5     # Flow 2; writes sim/out/village-1-<hash>/
-python sim/run.py --scenario curve --seed 1 --minutes 5       # Flow 1; writes sim/out/curve-1-<hash>/
-python sim/experiments.py all --seeds 2 --minutes 20          # quick check of every experiment, under a minute on 12 threads
-python sim/experiments.py all                                 # full: results/<name>.csv and .png; about 4 minutes on 12 threads, 0.8 GB in sim/out/sweeps/
-```
-Change any parameter for one run with `--set section.key=value`, for example `python sim/run.py --scenario village --seed 1 --set rules.tolerance=0.05`.
+## 6. Running it
 
-Dashboard (replays finished runs from `sim/out/` and shows `results/`; run the simulation first). If Streamlit asks for an email on its first start, press Enter. The street map needs the internet; everything else works offline:
+The presentation's runs (no SUMO needed; writes `sim/out/deck/<name>.json`):
+
+```bash
+python sim/deck.py all
 ```
+
+Traffic simulation on the real roads:
+
+```bash
+python sim/run.py --scenario village --seed 1 --minutes 5 --relay   # offline mesh and toll reader, village road
+python sim/run.py --scenario curve --seed 1 --minutes 5             # blind curve: roadside units and V2V
+python sim/run.py --scenario village --seed 1 --minutes 5           # baseline roadside chain for vehicles without a radio
+python sim/experiments.py all --seeds 2 --minutes 20                # quick check of every experiment
+python sim/experiments.py all                                       # full sweep: results/<name>.csv and .png, about 4 minutes on 12 threads
+```
+
+Change any parameter for one run with `--set section.key=value`, for example `--set relay.forwarding=false` or `--set v2v.share=0.5`.
+
+Dashboard (run the simulation first; the street map needs the internet):
+
+```bash
 streamlit run dashboard/app.py
 ```
 
-Road video (optional; needs your own video, none is in the repository. Raw video stays in `road-video/raw/` and is never committed; describe each video in `road-video/calibration.json`):
+Road video (optional; your own footage in `road-video/raw/`, described in `road-video/calibration.json`; raw video is never committed):
+
+```bash
+python road-video/speed_from_video.py <video>
+python road-video/check.py
+python road-video/match_real.py
 ```
-python road-video/speed_from_video.py <video>   # writes road-video/out/<stem>_vehicles.csv
-python road-video/check.py                      # against ground_truth.csv; writes results/video.csv
-python road-video/match_real.py                 # cameras A and B; writes results/realmatch.csv
-```
 
-## 5. Data and components
-- **Road networks: two real roads in Himachal Pradesh,** with their shapes from OpenStreetMap (ODbL). Village stretch: 1.25 km of NH-503, a divided highway with buildings on both sides, south-east of Una. Blind curve: 700 m of NH-5 between Kufri and Theog, where the road turns about 100° around a hillside. Side roads and gradients are left out. How they were chosen and what is still unchecked: [sim/network/README.md](sim/network/README.md).
-- **Traffic: placeholder.** Volume, vehicle mix and speeds in `sim/scenarios/traffic.toml` are placeholder values until our road video is processed (task T19). `sim/run.py` prints a warning, and every row in `results/` has `placeholder = True` while the traffic is a placeholder. The dashboard shows those rows under a red banner. No placeholder number is quoted in this README.
-- **Our road video:** [TBD: place, date, time, weather, posted limit, how the distance between the reference lines was measured]. Speeds are measured by `road-video/speed_from_video.py` (OpenCV background subtraction, two reference lines) and checked against [TBD] hand-timed vehicles (`road-video/check.py`).
-- **Simulation assumptions:** every model parameter, with its source or marked as our assumption: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
-- **Unit parts list and cost:** [TBD: from the cost table: radar, microcontroller, LoRa radio, FASTag reader, camera, LED sign, solar panel and battery, pole].
-- **Credits:** libraries, data and sources in [docs/SOURCES.md](docs/SOURCES.md).
+## 7. Experiments
 
-## 6. Results
-[TBD: from results/. Every experiment with its conditions and numbers, and where it fails: rain, dusk, two-wheelers without FASTag, close traffic, false fines]
+`sim/experiments.py` sweeps each setting over several seeds and counts failures as well as successes:
 
-## 7. Demo and pitch
-[TBD: video link, deck link]
+- `mix` (curve): share of vehicles with V2V from 0 to 100%; each driver in an encounter warned in time, late or missed, by roadside units, V2V and both
+- `measure` (village baseline): how closely the measured share of warned drivers who slowed matches the true share
+- `fines` (village baseline): false and missed records as radar noise, FASTag read rate and traffic volume change
+- `wrongway` (village): wrong-way vehicles detected and false alarms
+- `offline` (village): records delivered over LoRa, and their delay, as packet loss rises to 20%
+- `rain` (both roads): `mix` and `fines` again with lower radar detection
 
-## 8. Team
-- Shaurya: built the software and the simulation.
-- Aaryav: idea, road data collection, deck and video.
-- Rishabh Kataria: review and coordination.
+Results will be added here once real traffic from our road video replaces the placeholder values.
+
+## 8. Bench prototype (from the presentation)
+
+About ₹20,000: ₹16,000 for eight test nodes and ₹4,000 for cables and power. Five nodes stand in for cars, two for roadside units and one for the reader. This covers radio tests with simulated sensor inputs; a road trial needs separate quotes for GNSS, radar, outdoor signs, installation and upkeep.
+
+## 9. Documents
+
+- [Idea presentation (PDF)](docs/VE_Link_Official_Idea_Presentation.pdf)
+- [Product requirements](docs/PRD.md), [technical design](docs/TRD.md), [test plan](docs/TEST_PLAN.md)
+- [Assumptions](docs/ASSUMPTIONS.md), [sources](docs/SOURCES.md), [prior art](docs/PRIOR_ART.md)
+- [Plan](docs/PLAN.md), [tasks](docs/TASKS.md), [decisions](docs/DECISIONS.md), [work log](docs/LOG.md)
+
+## 10. Team
+
+- Aaryav: concept and pitch
+- Shaurya: simulation and tests
+- Rishabh: review
 
 Credits and sources: [docs/SOURCES.md](docs/SOURCES.md). No licence: all rights reserved by the team.

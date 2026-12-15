@@ -5,6 +5,8 @@ Every number we quote, with where it came from. Press reports are marked; check 
 ## Road deaths
 - Over-speeding linked to 68.1% of road deaths in 2023: MoRTH, reported by PTI. [Add the exact PTI link and the MoRTH report.]
 - Two-wheeler riders 46.2% of road deaths; rural areas 70.8%: event page, coers.iitm.ac.in/road-safety-hackathon-2027 (check the year it states).
+- 70.8% of road deaths in 2024 in rural areas: MoRTH, Road Accidents in India 2024, Table 7.1 (cited in the idea presentation, p.1).
+- Road traffic deaths in India, 2021: 153,972 reported; WHO estimate 216,618 (95% CI 193,271 to 239,965): WHO India country profile, 2023 (cited in the idea presentation, p.9).
 
 ## V2V in India
 - Draft amendment to the Central Motor Vehicles Rules issued by MoRTH on 3 Aug 2026, 30 days for comments. Two stages: from 1 Oct 2027 for vehicles fitted with V2V (standard AIS-230); from 1 Oct 2028 for all new L, M and N category vehicles. Band 5.875 to 5.925 GHz. Press: businesstoday.in (3 Aug 2026); business-standard.com (3 Aug 2026). Industry response: 5gaa.org (26 Aug 2026). No final notification found as of 14 Dec 2026.
