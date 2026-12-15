@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -203,3 +204,55 @@ def test_match_real_empty_truth(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert match_real.main(["--truth", str(truth), "--out", str(out)]) == 0
     assert "no hand-matched vehicles yet" in capsys.readouterr().out.lower()
     assert not out.exists()
+
+
+# Regressions and speed-ups (15 Dec)
+
+def test_vehicle_hidden_for_a_few_frames_keeps_its_track() -> None:
+    """20 px a frame, hidden for 4 frames: it reappears 100 px on, which is still 20 px a frame."""
+    lines = (((100.0, 0.0), (100.0, 99.0)), ((300.0, 0.0), (300.0, 99.0)))
+    state = sfv.TrackerState()
+    for frame in range(20):
+        hidden = 8 <= frame < 12
+        blobs = [] if hidden else [sfv.Blob((20.0 * frame, 50.0), 900.0)]
+        state = sfv.step(state, blobs, frame, lines, PARAMS)
+    tracks = state.finished + state.live
+    assert len(tracks) == 1
+    assert (tracks[0].frame_a, tracks[0].frame_b) == (pytest.approx(5.0), pytest.approx(15.0))
+
+
+@pytest.mark.parametrize("rightward", [True, False])
+def test_crop_and_scale_do_not_change_the_measurement(tmp_path: Path, rightward: bool) -> None:
+    path = make_clip(tmp_path, rightward)
+    full = sfv.measure(path, entry_for(path), PARAMS)[0]
+    fast = sfv.measure(path, entry_for(path), replace(PARAMS, scale=0.5, roi_along_m=6.0, roi_across_m=3.0))[0]
+    assert fast["direction"] == full["direction"]
+    assert fast["speed_kmh"] == pytest.approx(full["speed_kmh"], rel=0.02)
+    assert fast["bbox_area_px"] == pytest.approx(full["bbox_area_px"], rel=0.25)
+
+
+def test_region_covers_both_lines_with_room_for_a_long_vehicle() -> None:
+    entry = {"line_a": [[600, 500], [600, 850]], "line_b": [[1300, 500], [1300, 850]], "distance_m": 20.0}
+    x0, y0, x1, y1 = sfv.region(entry, (1080, 1920), replace(PARAMS, roi_along_m=12.0, roi_across_m=4.0))
+    assert (x0, x1) == (180, 1720) and (y0, y1) == (360, 990)  # 35 px per metre
+
+
+def test_sync_offset_handles_vehicles_going_from_b_to_a() -> None:
+    entry_b = {"fps": 30.0}
+    away = {"vehicle_id": 1, "t_b": 40.0, "speed_kmh": 50.0, "direction": -1, "frame_a": 1200.0, "frame_b": 1200.0}
+    truth = [{"vehicle_note": "sync bus", "frame_A": "1200", "frame_B": "600"}]  # at B first, 18 s before A
+    offset = match_real.suggested_sync_offset(truth, [away], entry_b, 250.0, 15.0)
+    assert offset == pytest.approx(40.0 - 18.0 - 20.0)
+
+
+def test_check_pairs_only_vehicles_going_the_same_way() -> None:
+    entry = {"fps": 30.0, "distance_m": 20.0}
+    vehicles = [{"frame_a": 101.0, "frame_b": 61.0, "direction": -1, "speed_kmh": 54.0},
+                {"frame_a": 104.0, "frame_b": 154.0, "direction": 1, "speed_kmh": 43.2}]
+    rows = check.compare([{"vehicle_note": "car", "frame_a": "100", "frame_b": "150"}], vehicles, entry, 15.0)
+    assert rows[0]["sw_speed_kmh"] == 43.2
+
+
+def test_missing_video_is_reported(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="Cannot open video"):
+        sfv.measure(tmp_path / "none.mp4", entry_for(tmp_path / "none.mp4"), PARAMS)

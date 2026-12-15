@@ -135,7 +135,8 @@ def summarize(pairs: list[dict[str, Any]], changes: list[float]) -> dict[str, An
 
 def suggested_sync_offset(truth: list[dict[str, str]], a_rows: list[dict[str, Any]], entry_b: dict[str, Any],
                           gap_m: float, tolerance: float) -> float | None:
-    """TRD 7 refinement from the sync vehicles: B offset so that t_B = t_A + gap / v_A, median over them."""
+    """TRD 7 refinement from the sync vehicles: B offset so that t_B = t_A + gap / v_A for a vehicle going from A to B, or
+    t_A - gap / v_A for one going from B to A. Median over them."""
     a_by_id = {r["vehicle_id"]: r for r in a_rows}
     offsets = []
     for t in truth:
@@ -146,7 +147,7 @@ def suggested_sync_offset(truth: list[dict[str, str]], a_rows: list[dict[str, An
             continue
         a = a_by_id[sw_a]
         t_b_raw = float(t["frame_B"]) / float(entry_b["fps"])
-        offsets.append(a["t_b"] + gap_m / (a["speed_kmh"] / calib.KMH_PER_MS) - t_b_raw)
+        offsets.append(a["t_b"] + a["direction"] * gap_m / (a["speed_kmh"] / calib.KMH_PER_MS) - t_b_raw)
     return statistics.median(offsets) if offsets else None
 
 

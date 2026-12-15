@@ -67,6 +67,9 @@ mog2_var_threshold = 16.0  # assumption: OpenCV MOG2 default, pixel-to-backgroun
 detect_shadows = true      # design: MOG2 marks shadows separately; they are dropped from the vehicle mask
 kernel_px = 5              # assumption: morphological open/close kernel size in pixels
 min_area_px = 400.0        # assumption: smallest contour counted as a vehicle; tune per video
-max_match_px = 60.0        # assumption: largest centroid jump between frames for the same vehicle
+max_match_px = 60.0        # assumption: largest centroid jump per frame for the same vehicle
+scale = 0.5                # design: work at half resolution (speed); 1.0 = full. Pixel sizes here are full-resolution
+roi_along_m = 12.0         # design: process only this far beyond the two lines, along the road (longest bus is about 12 m)
+roi_across_m = 4.0         # design: and this far across it
 max_missed_frames = 5      # assumption: frames a vehicle may go undetected before its track ends
 frame_tolerance = 15       # assumption: max frames between a hand-timed and a software crossing to pair them (0.5 s at 30 fps)

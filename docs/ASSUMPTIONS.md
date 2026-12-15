@@ -41,5 +41,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Video: morphological kernel | 5 px | | Assumption |
 | Video: minimum vehicle contour area | 400 px | | Assumption; tune per video |
 | Video: largest centroid jump for the same vehicle | 60 px per frame | | Assumption |
+| Video: working resolution | half | | Design choice, for speed; 1.0 = full. Check it with check.py on the real video |
+| Video: picture processed beyond the two lines | 12 m along the road, 4 m across | | Design choice, for speed; the longest bus is about 12 m |
 | Video: frames a vehicle may be lost before its track ends | 5 | | Assumption |
 | Video: hand-timed vs software crossing pairing tolerance | 15 frames | | Assumption (0.5 s at 30 fps) |
