@@ -12,21 +12,18 @@ let stopCurrent = () => {};
 
 const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-function say(text, sub = "", tone = "") {
-  const box = $("message");
-  box.className = `message ${tone}`;
-  box.textContent = text;
-  if (sub) {
-    const span = document.createElement("span");
-    span.className = "sub";
-    span.textContent = sub;
-    box.append(span);
-  }
+// state: calm, warn, incident, cleared, fog, fog-warn or no-info. The display's colour follows it.
+function show(state, title, sub = "") {
+  $("display").dataset.state = state;
+  $("state-title").textContent = title;
+  $("state-sub").textContent = sub;
 }
 
 function log(t, text) {
   const item = document.createElement("li");
-  item.textContent = `${clock(t)}  ${text}`;
+  const time = document.createElement("time");
+  time.textContent = clock(t);
+  item.append(time, text);
   $("log").append(item);
   $("log").scrollTop = $("log").scrollHeight;
 }
@@ -53,66 +50,69 @@ function resetScreen(source) {
   $("source").textContent = source;
   $("meta-left").textContent = "";
   $("meta-right").textContent = "";
+  [1, 2, 3].forEach((k) => $(`d${k}`).classList.remove("on"));
+  $("dots-label").textContent = `0 of ${WARNINGS_FOR_INCIDENT} warnings`;
 }
 
-// ---------- speed check (scripted drive and live GPS) ----------
+// ---------- speed check (replayed drive and live GPS) ----------
 
 function speedScreen(vehicle, settings) {
   const car = new SpeedCheck(vehicle, settings);
   $("limit").textContent = String(settings.limitKmh);
-  const show = (t, kmh) => {
+  const draw = (t, kmh) => {
     $("clock").textContent = clock(t);
-    $("speed").firstChild.textContent = String(Math.round(kmh));
-    $("speed").classList.toggle("over", kmh > settings.limitKmh);
+    $("speed").textContent = String(Math.round(kmh));
     const n = car.warnings.length;
     [1, 2, 3].forEach((k) => $(`d${k}`).classList.toggle("on", k <= n));
     $("dots-label").textContent = `${n} of ${WARNINGS_FOR_INCIDENT} warnings`;
-    $("meta-left").textContent = car.nextCheck === null ? "" : `next check in ${Math.max(0, Math.ceil(car.nextCheck - t))} s`;
+    $("meta-left").textContent = car.nextCheck === null ? "" : `Next check in ${Math.max(0, Math.ceil(car.nextCheck - t))} s`;
     const left = car.cooldownLeft(t);
-    $("meta-right").textContent = left > 0 ? `cooldown ${clock(left)}` : "no cooldown";
+    $("meta-right").textContent = left > 0 ? `Cooldown ${clock(left)}` : "";
   };
   const step = (t, kmh) => {
     const before = { checkedAt: car.lastSample, warnings: car.warnings.length };
     const { warning, incident } = car.sample(t, kmh);
     const checked = car.lastSample !== before.checkedAt;
     const speed = Math.round(kmh);
+    const limit = settings.limitKmh;
     if (incident) {
-      say(`Incident ${incident.label} recorded`, `${WARNINGS_FOR_INCIDENT} checks over the limit: ${incident.speeds.join(", ")} km/h. Kept on this car. In the simulation, up to ${cases.config.max_carriers} cars carry copies to the toll reader.`, "incident");
-      log(t, `incident ${incident.label} recorded`);
+      show("incident", `Incident ${incident.label} recorded`,
+        `Three checks over the limit: ${incident.speeds.join(", ")} km/h. Kept on this car; up to ${cases.config.max_carriers} passing cars carry copies to the toll reader.`);
+      log(t, `Incident ${incident.label} recorded`);
       beep(440, 400);
     } else if (warning === WARNINGS_FOR_INCIDENT) {
-      say("Third warning inside the cooldown", `No new record. ${clock(car.cooldownLeft(t))} of cooldown left.`, "warn");
-      log(t, `warning ${warning} at ${speed} km/h, inside the cooldown: no record`);
+      show("warn", "Slow down", `Third warning, but the cooldown has ${clock(car.cooldownLeft(t))} left, so no new record.`);
+      log(t, `Warning ${warning} at ${speed} km/h, inside the cooldown: no record`);
       beep();
     } else if (warning > 0) {
-      say(`Warning ${warning} of ${WARNINGS_FOR_INCIDENT}: slow down`, `${speed} km/h in a ${settings.limitKmh} km/h zone.`, "warn");
-      log(t, `warning ${warning} at ${speed} km/h`);
+      show("warn", "Slow down", `${speed} km/h in a ${limit} km/h zone. Warning ${warning} of ${WARNINGS_FOR_INCIDENT}.`);
+      log(t, `Warning ${warning} at ${speed} km/h`);
       beep();
     } else if (checked && before.warnings > 0 && car.warnings.length === 0) {
-      say("Back at the limit: warnings cleared", `${speed} km/h. A new record needs three fresh warnings.`, "ok");
-      log(t, `${speed} km/h: count cleared`);
-    } else if (checked && kmh > settings.limitKmh) {
-      say("Still over the limit", "A new record needs a return to the limit and three fresh warnings.", "warn");
+      show("cleared", "Back under the limit", `${speed} km/h. Warnings cleared.`);
+      log(t, `${speed} km/h: warnings cleared`);
+    } else if (checked && kmh > limit) {
+      show("warn", "Still over the limit", "A new record needs a return to the limit, then three fresh warnings.");
     } else if (checked) {
-      say("Within the limit", `${speed} km/h.`, "ok");
+      show("calm", "Within the limit", `${speed} km/h in a ${limit} km/h zone.`);
     }
-    show(t, kmh);
+    draw(t, kmh);
   };
-  return { step, show };
+  return { step, draw };
 }
 
 function settingsFrom(config, limitKmh = config.limit_kmh) {
   return { limitKmh, intervalS: config.warning_interval_s, cooldownS: config.cooldown_s };
 }
 
-// ---------- scripted drive ----------
+// ---------- replayed drive ----------
 
 function setupDrive() {
   const select = $("drive");
   cases.drives.forEach((d, i) => {
     const option = document.createElement("option");
     option.value = String(i);
-    option.textContent = `Page ${d.page}: ${d.title}`;
+    option.textContent = `${d.title} (page ${d.page})`;
     select.append(option);
   });
   let rate = PLAYBACK_RATES[0];
@@ -124,22 +124,26 @@ function setupDrive() {
   const pause = () => {
     clearInterval(timer);
     timer = null;
-    $("play").textContent = "Play";
+    $("play").textContent = index > 0 && index < drive().samples.length ? "Resume" : "Play";
   };
   const restart = () => {
-    pause();
+    clearInterval(timer);
+    timer = null;
     index = 0;
-    resetScreen("scripted");
+    $("play").textContent = "Play";
+    resetScreen("Replay");
     screen = speedScreen(drive().vehicle, settingsFrom(cases.config));
     const [t, kmh] = drive().samples[0];
-    screen.show(t, kmh);
-    say("Press Play.", `${drive().title}. One GPS reading every ${cases.config.gps_step_s} s, checked every ${cases.config.warning_interval_s} s.`);
+    screen.draw(t, kmh);
+    show("calm", "Ready", `${drive().title}. The speed is checked every ${cases.config.warning_interval_s} s.`);
   };
   const tick = () => {
     const samples = drive().samples;
     if (index >= samples.length) {
-      pause();
-      log(samples[samples.length - 1][0], "end of drive");
+      clearInterval(timer);
+      timer = null;
+      $("play").textContent = "Play again";
+      log(samples[samples.length - 1][0], "End of drive");
       return;
     }
     const [t, kmh] = samples[index];
@@ -158,7 +162,7 @@ function setupDrive() {
   select.onchange = restart;
   $("rate").onclick = () => {
     rate = PLAYBACK_RATES[(PLAYBACK_RATES.indexOf(rate) + 1) % PLAYBACK_RATES.length];
-    $("rate").textContent = `×${rate}`;
+    $("rate").textContent = `${rate}×`;
     if (timer) {
       clearInterval(timer);
       timer = setInterval(tick, tickMs());
@@ -179,34 +183,36 @@ function setupFog() {
   let wasWarning = false;
   const dropButton = $("fog-drop");
   const dropping = () => dropButton.getAttribute("aria-pressed") === "true";
+  $("fog-intro").textContent = `This car, at ${c.fog_me_kmh} km/h, follows one at ${c.fog_ahead_kmh} km/h in fog. Neither is over the ${c.limit_kmh} km/h limit, but the gap shrinks every second.`;
   const pause = () => {
     clearInterval(timer);
     timer = null;
-    $("fog-play").textContent = "Play";
+    $("fog-play").textContent = t > 0 && t < endS ? "Resume" : "Play";
   };
   const draw = () => {
     const me = { vid: "me", t, road: "r", pos_m: (c.fog_me_kmh / 3.6) * t, speed_kmh: c.fog_me_kmh, direction: 1 };
     const check = followCheck(me, lastBeacon, t, c.fog_max_age_s, c.fog_warn_within_s);
     const known = Number.isFinite(check.gapM);
     $("clock").textContent = clock(t);
-    $("fog-gap").firstChild.textContent = known ? String(Math.round(check.gapM)) : "–";
-    $("fog-close").textContent = Number.isFinite(check.timeToCloseS) ? `closes in ${check.timeToCloseS.toFixed(1)} s` : "";
-    const ahead = $("fog-ahead");
-    ahead.style.left = `${6 + ((c.fog_start_gap_m - closingMs * t) / c.fog_start_gap_m) * 88}%`;
-    ahead.classList.toggle("unseen", !known);
-    $("meta-left").textContent = `this car ${c.fog_me_kmh} km/h, ahead ${c.fog_ahead_kmh} km/h`;
-    $("meta-right").textContent = dropping() ? "messages dropped" : "messages arriving";
+    $("fog-gap").textContent = known ? String(Math.round(check.gapM)) : "?";
+    $("fog-unit").textContent = known ? "metres to the car ahead" : "no signal from the car ahead";
+    const trueGap = c.fog_start_gap_m - closingMs * t;
+    $("fog-ahead").style.top = `${12 + (1 - trueGap / c.fog_start_gap_m) * 58}%`;
+    $("fog-ahead").classList.toggle("unseen", !known);
+    $("meta-left").textContent = `${c.fog_me_kmh} behind ${c.fog_ahead_kmh} km/h`;
+    $("meta-right").textContent = Number.isFinite(check.timeToCloseS) ? `Gap closes in ${check.timeToCloseS.toFixed(1)} s` : "";
     if (check.status === "warn") {
-      say(check.alert, "Sounds at once: no three warnings and no record.", "warn");
+      show("fog-warn", check.alert, `The gap closes in ${check.timeToCloseS.toFixed(1)} s. This alert sounds at once: no warnings count, no record.`);
       if (!wasWarning) {
-        log(t, `slower vehicle ahead, ${check.gapM.toFixed(0)} m, closes in ${check.timeToCloseS.toFixed(1)} s`);
+        log(t, `Slower vehicle ahead: ${check.gapM.toFixed(0)} m, closes in ${check.timeToCloseS.toFixed(1)} s`);
         beep(660, 300);
       }
     } else if (check.status === "watch") {
-      say("Car ahead", Number.isFinite(check.timeToCloseS) ? `Gap closes in ${check.timeToCloseS.toFixed(1)} s. Alert at ${c.fog_warn_within_s} s.` : "Not closing.", "ok");
+      show("fog", "Car ahead, slower", Number.isFinite(check.timeToCloseS)
+        ? `The alert comes when the gap would close within ${c.fog_warn_within_s} s.` : "The gap is not closing.");
     } else if (check.status === "no_info") {
-      say("No message from the car ahead", "A missing message never means the road is clear.", "");
-      if (wasWarning) log(t, "no message: no information, not an all-clear");
+      show("no-info", "No signal from the car ahead", "A missing message never means the road is clear.");
+      if (wasWarning) log(t, "Signal lost: no information, not an all-clear");
     }
     wasWarning = check.status === "warn";
   };
@@ -216,20 +222,24 @@ function setupFog() {
     }
     draw();
     if (t >= endS - 1e-9) {
-      pause();
-      log(t, "demo ends: the driver has slowed down");
+      clearInterval(timer);
+      timer = null;
+      $("fog-play").textContent = "Play again";
+      log(t, "End: the driver has slowed down");
       return;
     }
     t = Math.round((t + FOG_FRAME_S) * 10) / 10;
   };
   const restart = () => {
-    pause();
+    clearInterval(timer);
+    timer = null;
     t = 0;
     lastBeacon = null;
     wasWarning = false;
-    resetScreen("scripted");
+    $("fog-play").textContent = "Play";
+    resetScreen("Replay");
     tick();
-    say("Press Play.", `This car at ${c.fog_me_kmh} km/h, ${c.fog_start_gap_m} m behind one at ${c.fog_ahead_kmh} km/h, in fog.`);
+    show("fog", "Ready", `${c.fog_start_gap_m} m behind a slower car, in fog.`);
   };
   $("fog-play").onclick = () => {
     if (timer) return pause();
@@ -239,8 +249,10 @@ function setupFog() {
   };
   $("fog-restart").onclick = restart;
   dropButton.onclick = () => {
-    dropButton.setAttribute("aria-pressed", dropping() ? "false" : "true");
-    log(t, dropping() ? "messages dropped" : "messages arriving again");
+    const lose = !dropping();
+    dropButton.setAttribute("aria-pressed", String(lose));
+    dropButton.textContent = lose ? "Restore signal" : "Lose signal";
+    log(t, lose ? "Signal lost" : "Signal back");
   };
   return { show: restart, stop: pause };
 }
@@ -252,6 +264,7 @@ function setupLive() {
   let watch = null;
   let wakeLock = null;
   const status = (text) => { $("live-status").textContent = text; };
+  const canLocate = () => "geolocation" in navigator && window.isSecureContext;
   // The browser drops the wake lock whenever the page is hidden; ask again when it comes back.
   const keepAwake = async () => {
     try { wakeLock = (await navigator.wakeLock?.request("screen")) ?? null; } catch { wakeLock = null; }
@@ -270,18 +283,17 @@ function setupLive() {
     $("live-stop").disabled = true;
     $("live-limit").disabled = false;
   };
-  const canLocate = () => "geolocation" in navigator && window.isSecureContext;
-  const start = async () => {
+  const start = () => {
     const limit = Number($("live-limit").value);
     if (!(Number.isFinite(limit) && limit > 0)) return status("Enter a speed limit above 0.");
-    resetScreen("live GPS");
+    resetScreen("Live GPS");
     const screen = speedScreen("A", settingsFrom(cases.config, limit));
     let t0 = null;
     let lastT = -1;
     $("live-start").disabled = true;
     $("live-stop").disabled = false;
     $("live-limit").disabled = true;
-    say("Waiting for a GPS speed", "Speed appears once the phone is moving.");
+    show("calm", "Waiting for GPS speed", "The speed appears once the phone is moving.");
     running = true;
     keepAwake();
     watch = navigator.geolocation.watchPosition(
@@ -296,7 +308,7 @@ function setupLive() {
         status(`GPS accuracy about ${Math.round(pos.coords.accuracy)} m.`);
       },
       (err) => {
-        status(err.code === err.PERMISSION_DENIED ? "Location permission was refused. Allow it in the browser settings." : `GPS error: ${err.message}`);
+        status(err.code === err.PERMISSION_DENIED ? "Location was refused. Allow it for this site in the browser settings, then press Start GPS." : `GPS error: ${err.message}`);
         stop();
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 },
@@ -304,24 +316,24 @@ function setupLive() {
   };
   if (!canLocate()) {
     $("live-start").disabled = true;
-    status("Live GPS needs an https page (GitHub Pages) or localhost. The other two tabs work anywhere.");
+    status("Live GPS needs an https page (GitHub Pages) or localhost. The other two modes work anywhere.");
   }
   $("live-start").onclick = start;
   $("live-stop").onclick = stop;
   return {
     show: () => {
-      resetScreen("live GPS");
+      resetScreen("Live GPS");
       $("limit").textContent = $("live-limit").value;
-      $("speed").firstChild.textContent = "–";
-      say("Press Start GPS.", `Checks the speed every ${cases.config.warning_interval_s} s against the limit you set.`);
+      $("speed").textContent = "–";
+      show("calm", "Ready to drive", `Set a test limit below your normal speed, then press Start GPS. The speed is checked every ${cases.config.warning_interval_s} s.`);
     },
     stop,
   };
 }
 
-// ---------- tabs ----------
+// ---------- modes and full screen ----------
 
-function setupTabs(screens) {
+function setupModes(screens) {
   const tabs = { drive: "tab-drive", fog: "tab-fog", live: "tab-live" };
   const open = (name) => {
     stopCurrent();
@@ -331,11 +343,32 @@ function setupTabs(screens) {
     });
     $("speed-view").hidden = name === "fog";
     $("fog-view").hidden = name !== "fog";
+    $("run").hidden = name === "fog";
     stopCurrent = screens[name].stop;
     screens[name].show();
   };
   Object.entries(tabs).forEach(([key, id]) => { $(id).onclick = () => open(key); });
   open("drive");
+}
+
+function setupFullScreen() {
+  const button = $("full");
+  const set = (on) => {
+    $("app").classList.toggle("full", on);
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Exit" : "Full screen";
+  };
+  button.onclick = async () => {
+    const on = !$("app").classList.contains("full");
+    set(on);
+    try {
+      if (on) await document.documentElement.requestFullscreen?.();
+      else if (document.fullscreenElement) await document.exitFullscreen();
+    } catch {
+      // The browser refused real full screen; the display still fills the page.
+    }
+  };
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) set(false); });
 }
 
 async function main() {
@@ -344,10 +377,11 @@ async function main() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     cases = await response.json();
   } catch (err) {
-    say("Could not load cases.json", `Serve the folder: python -m http.server -d phone (${err.message})`, "incident");
+    show("incident", "Could not load the drives", `Serve the folder: python -m http.server -d phone (${err.message})`);
     return;
   }
-  setupTabs({ drive: setupDrive(), fog: setupFog(), live: setupLive() });
+  setupFullScreen();
+  setupModes({ drive: setupDrive(), fog: setupFog(), live: setupLive() });
 }
 
 main();

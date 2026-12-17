@@ -11,7 +11,7 @@ import pytest
 from dashboard import data
 
 APP = Path(__file__).resolve().parent.parent / "dashboard" / "app.py"
-PAGES = ["Map", "Village", "Curve", "Records", "Results"]
+PAGES = ["Overview", "Village crossing", "Blind curve", "Records", "Experiments"]
 LIMIT = 40.0
 
 
@@ -130,6 +130,17 @@ def test_curve_encounters_marks_both_warned(filled: tuple[Path, Path]) -> None:
     assert enc["warned_units_a"].dtype == bool
 
 
+def test_curve_encounters_give_each_encounter_the_worse_drivers_outcome(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    _write_run(runs, "curve-1-bbbb", CURVE_META, [], encounters=(
+        "vid_a,vid_b,t_overlap_start,t_overlap_end,warned_units_a,warned_units_b,late_units_a,late_units_b,dist_a_m,dist_b_m\n"
+        "a,b,1,2,True,True,False,False,50,60\n"     # both in time
+        "c,d,3,4,True,False,False,True,50,60\n"     # d warned, but late
+        "e,f,5,6,False,False,True,False,50,60\n"))  # e late, f never warned
+    enc = data.curve_encounters(data.load_run(runs / "curve-1-bbbb"))
+    assert list(enc["outcome"]) == [data.OUTCOME_IN_TIME, data.OUTCOME_LATE, data.OUTCOME_MISSED]
+
+
 def test_run_placeholder_flag(filled: tuple[Path, Path]) -> None:
     assert data.load_run(data.RUNS_DIR / "village-1-aaaa").placeholder
     assert not data.load_run(data.RUNS_DIR / "curve-1-aaaa").placeholder
@@ -162,16 +173,16 @@ def test_map_page_draws_georeferenced_roads(dirs: tuple[Path, Path]) -> None:
     units = [{**u, "lat": 31.0 + i / 1000, "lon": 77.0} for i, u in enumerate(VILLAGE_META["units"])]
     _write_run(runs, "village-1-geo", {**VILLAGE_META, "units": units, "road": "NH-1",
                                        "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
-    at = _page("Map")
+    at = _page("Overview")
     assert not at.exception
-    assert any("NH-1" in s.value for s in at.subheader)
+    assert any("NH-1" in m.value for m in at.markdown)
 
 
 def test_map_page_copes_with_units_that_have_no_position(dirs: tuple[Path, Path]) -> None:
     runs, _ = dirs
     _write_run(runs, "village-1-geo", {**VILLAGE_META, "road": "NH-1",
                                        "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
-    assert not _page("Map").exception
+    assert not _page("Overview").exception
 
 
 def test_dashboard_ignores_sweep_runs(filled: tuple[Path, Path]) -> None:
@@ -205,5 +216,5 @@ def test_pages_render_with_data(filled: tuple[Path, Path], page: str) -> None:
 
 
 def test_placeholder_results_get_a_red_banner(filled: tuple[Path, Path]) -> None:
-    at = _page("Results")
+    at = _page("Experiments")
     assert len([e for e in at.error if "PLACEHOLDER" in e.value]) == 1  # offline only, not clean
