@@ -91,3 +91,10 @@ roi_along_m = 12.0         # design: process only this far beyond the two lines,
 roi_across_m = 4.0         # design: and this far across it
 max_missed_frames = 5      # assumption: frames a vehicle may go undetected before its track ends
 frame_tolerance = 15       # assumption: max frames between a hand-timed and a software crossing to pair them (0.5 s at 30 fps)
+
+[phone]
+gps_step_s = 1.0           # assumption: a phone's GPS gives about one fix a second (scripted drives in phone/)
+fog_me_kmh = 36.0          # design (deck p.2): this car's speed in the phone's fog demo
+fog_ahead_kmh = 18.0       # design (deck p.2): the slower car ahead
+fog_start_gap_m = 100.0    # design: demo starts outside the alert so the switch to a warning is visible
+fog_end_gap_m = 20.0       # design: demo stops here, as if the driver has slowed down

@@ -1,0 +1,3669 @@
+{
+ "source": "phone/make_cases.py from velink.relay.Onboard and velink.fog.follow_check",
+ "config": {
+  "limit_kmh": 40.0,
+  "warning_interval_s": 10.0,
+  "cooldown_s": 240.0,
+  "warnings_for_incident": 3,
+  "max_carriers": 4,
+  "fog_max_age_s": 1.0,
+  "fog_warn_within_s": 10.0,
+  "gps_step_s": 1.0,
+  "fog_me_kmh": 36.0,
+  "fog_ahead_kmh": 18.0,
+  "fog_start_gap_m": 100.0,
+  "fog_end_gap_m": 20.0
+ },
+ "drives": [
+  {
+   "name": "second_warning",
+   "page": 5,
+   "title": "Car A gets a second warning",
+   "vehicle": "A",
+   "samples": [
+    [
+     0.0,
+     58.0
+    ],
+    [
+     1.0,
+     58.0
+    ],
+    [
+     2.0,
+     58.0
+    ],
+    [
+     3.0,
+     58.0
+    ],
+    [
+     4.0,
+     58.0
+    ],
+    [
+     5.0,
+     58.0
+    ],
+    [
+     6.0,
+     58.0
+    ],
+    [
+     7.0,
+     58.0
+    ],
+    [
+     8.0,
+     58.0
+    ],
+    [
+     9.0,
+     58.0
+    ],
+    [
+     10.0,
+     56.0
+    ],
+    [
+     11.0,
+     56.0
+    ],
+    [
+     12.0,
+     56.0
+    ],
+    [
+     13.0,
+     56.0
+    ],
+    [
+     14.0,
+     56.0
+    ],
+    [
+     15.0,
+     56.0
+    ]
+   ],
+   "expected": [
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    }
+   ]
+  },
+  {
+   "name": "incident",
+   "page": 6,
+   "title": "Third reading over the limit: incident A-001",
+   "vehicle": "A",
+   "samples": [
+    [
+     0.0,
+     58.0
+    ],
+    [
+     1.0,
+     58.0
+    ],
+    [
+     2.0,
+     58.0
+    ],
+    [
+     3.0,
+     58.0
+    ],
+    [
+     4.0,
+     58.0
+    ],
+    [
+     5.0,
+     58.0
+    ],
+    [
+     6.0,
+     58.0
+    ],
+    [
+     7.0,
+     58.0
+    ],
+    [
+     8.0,
+     58.0
+    ],
+    [
+     9.0,
+     58.0
+    ],
+    [
+     10.0,
+     56.0
+    ],
+    [
+     11.0,
+     56.0
+    ],
+    [
+     12.0,
+     56.0
+    ],
+    [
+     13.0,
+     56.0
+    ],
+    [
+     14.0,
+     56.0
+    ],
+    [
+     15.0,
+     56.0
+    ],
+    [
+     16.0,
+     56.0
+    ],
+    [
+     17.0,
+     56.0
+    ],
+    [
+     18.0,
+     56.0
+    ],
+    [
+     19.0,
+     56.0
+    ],
+    [
+     20.0,
+     54.0
+    ],
+    [
+     21.0,
+     54.0
+    ],
+    [
+     22.0,
+     54.0
+    ],
+    [
+     23.0,
+     54.0
+    ],
+    [
+     24.0,
+     54.0
+    ],
+    [
+     25.0,
+     54.0
+    ]
+   ],
+   "expected": [
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 3,
+     "incident": "A-001",
+     "cooldown_left_s": 240.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 239.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 238.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 237.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 236.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 235.0
+    }
+   ]
+  },
+  {
+   "name": "slows_down",
+   "page": 8,
+   "title": "At 39 km/h, the warnings stop",
+   "vehicle": "A",
+   "samples": [
+    [
+     0.0,
+     58.0
+    ],
+    [
+     1.0,
+     58.0
+    ],
+    [
+     2.0,
+     58.0
+    ],
+    [
+     3.0,
+     58.0
+    ],
+    [
+     4.0,
+     58.0
+    ],
+    [
+     5.0,
+     58.0
+    ],
+    [
+     6.0,
+     58.0
+    ],
+    [
+     7.0,
+     58.0
+    ],
+    [
+     8.0,
+     58.0
+    ],
+    [
+     9.0,
+     58.0
+    ],
+    [
+     10.0,
+     56.0
+    ],
+    [
+     11.0,
+     56.0
+    ],
+    [
+     12.0,
+     56.0
+    ],
+    [
+     13.0,
+     56.0
+    ],
+    [
+     14.0,
+     56.0
+    ],
+    [
+     15.0,
+     56.0
+    ],
+    [
+     16.0,
+     56.0
+    ],
+    [
+     17.0,
+     56.0
+    ],
+    [
+     18.0,
+     56.0
+    ],
+    [
+     19.0,
+     56.0
+    ],
+    [
+     20.0,
+     39.0
+    ],
+    [
+     21.0,
+     39.0
+    ],
+    [
+     22.0,
+     39.0
+    ],
+    [
+     23.0,
+     39.0
+    ],
+    [
+     24.0,
+     39.0
+    ],
+    [
+     25.0,
+     39.0
+    ],
+    [
+     26.0,
+     39.0
+    ],
+    [
+     27.0,
+     39.0
+    ],
+    [
+     28.0,
+     39.0
+    ],
+    [
+     29.0,
+     39.0
+    ],
+    [
+     30.0,
+     39.0
+    ]
+   ],
+   "expected": [
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    }
+   ]
+  },
+  {
+   "name": "cooldown",
+   "page": 8,
+   "title": "The four-minute cooldown, then A-002",
+   "vehicle": "A",
+   "samples": [
+    [
+     0.0,
+     58.0
+    ],
+    [
+     1.0,
+     58.0
+    ],
+    [
+     2.0,
+     58.0
+    ],
+    [
+     3.0,
+     58.0
+    ],
+    [
+     4.0,
+     58.0
+    ],
+    [
+     5.0,
+     58.0
+    ],
+    [
+     6.0,
+     58.0
+    ],
+    [
+     7.0,
+     58.0
+    ],
+    [
+     8.0,
+     58.0
+    ],
+    [
+     9.0,
+     58.0
+    ],
+    [
+     10.0,
+     56.0
+    ],
+    [
+     11.0,
+     56.0
+    ],
+    [
+     12.0,
+     56.0
+    ],
+    [
+     13.0,
+     56.0
+    ],
+    [
+     14.0,
+     56.0
+    ],
+    [
+     15.0,
+     56.0
+    ],
+    [
+     16.0,
+     56.0
+    ],
+    [
+     17.0,
+     56.0
+    ],
+    [
+     18.0,
+     56.0
+    ],
+    [
+     19.0,
+     56.0
+    ],
+    [
+     20.0,
+     54.0
+    ],
+    [
+     21.0,
+     54.0
+    ],
+    [
+     22.0,
+     54.0
+    ],
+    [
+     23.0,
+     54.0
+    ],
+    [
+     24.0,
+     54.0
+    ],
+    [
+     25.0,
+     54.0
+    ],
+    [
+     26.0,
+     54.0
+    ],
+    [
+     27.0,
+     54.0
+    ],
+    [
+     28.0,
+     54.0
+    ],
+    [
+     29.0,
+     54.0
+    ],
+    [
+     30.0,
+     38.0
+    ],
+    [
+     31.0,
+     38.0
+    ],
+    [
+     32.0,
+     38.0
+    ],
+    [
+     33.0,
+     38.0
+    ],
+    [
+     34.0,
+     38.0
+    ],
+    [
+     35.0,
+     38.0
+    ],
+    [
+     36.0,
+     38.0
+    ],
+    [
+     37.0,
+     38.0
+    ],
+    [
+     38.0,
+     38.0
+    ],
+    [
+     39.0,
+     38.0
+    ],
+    [
+     40.0,
+     50.0
+    ],
+    [
+     41.0,
+     50.0
+    ],
+    [
+     42.0,
+     50.0
+    ],
+    [
+     43.0,
+     50.0
+    ],
+    [
+     44.0,
+     50.0
+    ],
+    [
+     45.0,
+     50.0
+    ],
+    [
+     46.0,
+     50.0
+    ],
+    [
+     47.0,
+     50.0
+    ],
+    [
+     48.0,
+     50.0
+    ],
+    [
+     49.0,
+     50.0
+    ],
+    [
+     50.0,
+     52.0
+    ],
+    [
+     51.0,
+     52.0
+    ],
+    [
+     52.0,
+     52.0
+    ],
+    [
+     53.0,
+     52.0
+    ],
+    [
+     54.0,
+     52.0
+    ],
+    [
+     55.0,
+     52.0
+    ],
+    [
+     56.0,
+     52.0
+    ],
+    [
+     57.0,
+     52.0
+    ],
+    [
+     58.0,
+     52.0
+    ],
+    [
+     59.0,
+     52.0
+    ],
+    [
+     60.0,
+     55.0
+    ],
+    [
+     61.0,
+     55.0
+    ],
+    [
+     62.0,
+     55.0
+    ],
+    [
+     63.0,
+     55.0
+    ],
+    [
+     64.0,
+     55.0
+    ],
+    [
+     65.0,
+     55.0
+    ],
+    [
+     66.0,
+     55.0
+    ],
+    [
+     67.0,
+     55.0
+    ],
+    [
+     68.0,
+     55.0
+    ],
+    [
+     69.0,
+     55.0
+    ],
+    [
+     70.0,
+     39.0
+    ],
+    [
+     71.0,
+     39.0
+    ],
+    [
+     72.0,
+     39.0
+    ],
+    [
+     73.0,
+     39.0
+    ],
+    [
+     74.0,
+     39.0
+    ],
+    [
+     75.0,
+     39.0
+    ],
+    [
+     76.0,
+     39.0
+    ],
+    [
+     77.0,
+     39.0
+    ],
+    [
+     78.0,
+     39.0
+    ],
+    [
+     79.0,
+     39.0
+    ],
+    [
+     80.0,
+     39.0
+    ],
+    [
+     81.0,
+     39.0
+    ],
+    [
+     82.0,
+     39.0
+    ],
+    [
+     83.0,
+     39.0
+    ],
+    [
+     84.0,
+     39.0
+    ],
+    [
+     85.0,
+     39.0
+    ],
+    [
+     86.0,
+     39.0
+    ],
+    [
+     87.0,
+     39.0
+    ],
+    [
+     88.0,
+     39.0
+    ],
+    [
+     89.0,
+     39.0
+    ],
+    [
+     90.0,
+     39.0
+    ],
+    [
+     91.0,
+     39.0
+    ],
+    [
+     92.0,
+     39.0
+    ],
+    [
+     93.0,
+     39.0
+    ],
+    [
+     94.0,
+     39.0
+    ],
+    [
+     95.0,
+     39.0
+    ],
+    [
+     96.0,
+     39.0
+    ],
+    [
+     97.0,
+     39.0
+    ],
+    [
+     98.0,
+     39.0
+    ],
+    [
+     99.0,
+     39.0
+    ],
+    [
+     100.0,
+     39.0
+    ],
+    [
+     101.0,
+     39.0
+    ],
+    [
+     102.0,
+     39.0
+    ],
+    [
+     103.0,
+     39.0
+    ],
+    [
+     104.0,
+     39.0
+    ],
+    [
+     105.0,
+     39.0
+    ],
+    [
+     106.0,
+     39.0
+    ],
+    [
+     107.0,
+     39.0
+    ],
+    [
+     108.0,
+     39.0
+    ],
+    [
+     109.0,
+     39.0
+    ],
+    [
+     110.0,
+     39.0
+    ],
+    [
+     111.0,
+     39.0
+    ],
+    [
+     112.0,
+     39.0
+    ],
+    [
+     113.0,
+     39.0
+    ],
+    [
+     114.0,
+     39.0
+    ],
+    [
+     115.0,
+     39.0
+    ],
+    [
+     116.0,
+     39.0
+    ],
+    [
+     117.0,
+     39.0
+    ],
+    [
+     118.0,
+     39.0
+    ],
+    [
+     119.0,
+     39.0
+    ],
+    [
+     120.0,
+     39.0
+    ],
+    [
+     121.0,
+     39.0
+    ],
+    [
+     122.0,
+     39.0
+    ],
+    [
+     123.0,
+     39.0
+    ],
+    [
+     124.0,
+     39.0
+    ],
+    [
+     125.0,
+     39.0
+    ],
+    [
+     126.0,
+     39.0
+    ],
+    [
+     127.0,
+     39.0
+    ],
+    [
+     128.0,
+     39.0
+    ],
+    [
+     129.0,
+     39.0
+    ],
+    [
+     130.0,
+     39.0
+    ],
+    [
+     131.0,
+     39.0
+    ],
+    [
+     132.0,
+     39.0
+    ],
+    [
+     133.0,
+     39.0
+    ],
+    [
+     134.0,
+     39.0
+    ],
+    [
+     135.0,
+     39.0
+    ],
+    [
+     136.0,
+     39.0
+    ],
+    [
+     137.0,
+     39.0
+    ],
+    [
+     138.0,
+     39.0
+    ],
+    [
+     139.0,
+     39.0
+    ],
+    [
+     140.0,
+     39.0
+    ],
+    [
+     141.0,
+     39.0
+    ],
+    [
+     142.0,
+     39.0
+    ],
+    [
+     143.0,
+     39.0
+    ],
+    [
+     144.0,
+     39.0
+    ],
+    [
+     145.0,
+     39.0
+    ],
+    [
+     146.0,
+     39.0
+    ],
+    [
+     147.0,
+     39.0
+    ],
+    [
+     148.0,
+     39.0
+    ],
+    [
+     149.0,
+     39.0
+    ],
+    [
+     150.0,
+     39.0
+    ],
+    [
+     151.0,
+     39.0
+    ],
+    [
+     152.0,
+     39.0
+    ],
+    [
+     153.0,
+     39.0
+    ],
+    [
+     154.0,
+     39.0
+    ],
+    [
+     155.0,
+     39.0
+    ],
+    [
+     156.0,
+     39.0
+    ],
+    [
+     157.0,
+     39.0
+    ],
+    [
+     158.0,
+     39.0
+    ],
+    [
+     159.0,
+     39.0
+    ],
+    [
+     160.0,
+     39.0
+    ],
+    [
+     161.0,
+     39.0
+    ],
+    [
+     162.0,
+     39.0
+    ],
+    [
+     163.0,
+     39.0
+    ],
+    [
+     164.0,
+     39.0
+    ],
+    [
+     165.0,
+     39.0
+    ],
+    [
+     166.0,
+     39.0
+    ],
+    [
+     167.0,
+     39.0
+    ],
+    [
+     168.0,
+     39.0
+    ],
+    [
+     169.0,
+     39.0
+    ],
+    [
+     170.0,
+     39.0
+    ],
+    [
+     171.0,
+     39.0
+    ],
+    [
+     172.0,
+     39.0
+    ],
+    [
+     173.0,
+     39.0
+    ],
+    [
+     174.0,
+     39.0
+    ],
+    [
+     175.0,
+     39.0
+    ],
+    [
+     176.0,
+     39.0
+    ],
+    [
+     177.0,
+     39.0
+    ],
+    [
+     178.0,
+     39.0
+    ],
+    [
+     179.0,
+     39.0
+    ],
+    [
+     180.0,
+     39.0
+    ],
+    [
+     181.0,
+     39.0
+    ],
+    [
+     182.0,
+     39.0
+    ],
+    [
+     183.0,
+     39.0
+    ],
+    [
+     184.0,
+     39.0
+    ],
+    [
+     185.0,
+     39.0
+    ],
+    [
+     186.0,
+     39.0
+    ],
+    [
+     187.0,
+     39.0
+    ],
+    [
+     188.0,
+     39.0
+    ],
+    [
+     189.0,
+     39.0
+    ],
+    [
+     190.0,
+     39.0
+    ],
+    [
+     191.0,
+     39.0
+    ],
+    [
+     192.0,
+     39.0
+    ],
+    [
+     193.0,
+     39.0
+    ],
+    [
+     194.0,
+     39.0
+    ],
+    [
+     195.0,
+     39.0
+    ],
+    [
+     196.0,
+     39.0
+    ],
+    [
+     197.0,
+     39.0
+    ],
+    [
+     198.0,
+     39.0
+    ],
+    [
+     199.0,
+     39.0
+    ],
+    [
+     200.0,
+     39.0
+    ],
+    [
+     201.0,
+     39.0
+    ],
+    [
+     202.0,
+     39.0
+    ],
+    [
+     203.0,
+     39.0
+    ],
+    [
+     204.0,
+     39.0
+    ],
+    [
+     205.0,
+     39.0
+    ],
+    [
+     206.0,
+     39.0
+    ],
+    [
+     207.0,
+     39.0
+    ],
+    [
+     208.0,
+     39.0
+    ],
+    [
+     209.0,
+     39.0
+    ],
+    [
+     210.0,
+     39.0
+    ],
+    [
+     211.0,
+     39.0
+    ],
+    [
+     212.0,
+     39.0
+    ],
+    [
+     213.0,
+     39.0
+    ],
+    [
+     214.0,
+     39.0
+    ],
+    [
+     215.0,
+     39.0
+    ],
+    [
+     216.0,
+     39.0
+    ],
+    [
+     217.0,
+     39.0
+    ],
+    [
+     218.0,
+     39.0
+    ],
+    [
+     219.0,
+     39.0
+    ],
+    [
+     220.0,
+     39.0
+    ],
+    [
+     221.0,
+     39.0
+    ],
+    [
+     222.0,
+     39.0
+    ],
+    [
+     223.0,
+     39.0
+    ],
+    [
+     224.0,
+     39.0
+    ],
+    [
+     225.0,
+     39.0
+    ],
+    [
+     226.0,
+     39.0
+    ],
+    [
+     227.0,
+     39.0
+    ],
+    [
+     228.0,
+     39.0
+    ],
+    [
+     229.0,
+     39.0
+    ],
+    [
+     230.0,
+     38.0
+    ],
+    [
+     231.0,
+     38.0
+    ],
+    [
+     232.0,
+     38.0
+    ],
+    [
+     233.0,
+     38.0
+    ],
+    [
+     234.0,
+     38.0
+    ],
+    [
+     235.0,
+     38.0
+    ],
+    [
+     236.0,
+     38.0
+    ],
+    [
+     237.0,
+     38.0
+    ],
+    [
+     238.0,
+     38.0
+    ],
+    [
+     239.0,
+     38.0
+    ],
+    [
+     240.0,
+     46.0
+    ],
+    [
+     241.0,
+     46.0
+    ],
+    [
+     242.0,
+     46.0
+    ],
+    [
+     243.0,
+     46.0
+    ],
+    [
+     244.0,
+     46.0
+    ],
+    [
+     245.0,
+     46.0
+    ],
+    [
+     246.0,
+     46.0
+    ],
+    [
+     247.0,
+     46.0
+    ],
+    [
+     248.0,
+     46.0
+    ],
+    [
+     249.0,
+     46.0
+    ],
+    [
+     250.0,
+     48.0
+    ],
+    [
+     251.0,
+     48.0
+    ],
+    [
+     252.0,
+     48.0
+    ],
+    [
+     253.0,
+     48.0
+    ],
+    [
+     254.0,
+     48.0
+    ],
+    [
+     255.0,
+     48.0
+    ],
+    [
+     256.0,
+     48.0
+    ],
+    [
+     257.0,
+     48.0
+    ],
+    [
+     258.0,
+     48.0
+    ],
+    [
+     259.0,
+     48.0
+    ],
+    [
+     260.0,
+     50.0
+    ],
+    [
+     261.0,
+     50.0
+    ],
+    [
+     262.0,
+     50.0
+    ],
+    [
+     263.0,
+     50.0
+    ],
+    [
+     264.0,
+     50.0
+    ],
+    [
+     265.0,
+     50.0
+    ],
+    [
+     266.0,
+     50.0
+    ],
+    [
+     267.0,
+     50.0
+    ],
+    [
+     268.0,
+     50.0
+    ],
+    [
+     269.0,
+     50.0
+    ],
+    [
+     270.0,
+     50.0
+    ]
+   ],
+   "expected": [
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 3,
+     "incident": "A-001",
+     "cooldown_left_s": 240.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 239.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 238.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 237.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 236.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 235.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 234.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 233.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 232.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 231.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 230.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 229.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 228.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 227.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 226.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 225.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 224.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 223.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 222.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 221.0
+    },
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 220.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 219.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 218.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 217.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 216.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 215.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 214.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 213.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 212.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 211.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 210.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 209.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 208.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 207.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 206.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 205.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 204.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 203.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 202.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 201.0
+    },
+    {
+     "warning": 3,
+     "incident": null,
+     "cooldown_left_s": 200.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 199.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 198.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 197.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 196.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 195.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 194.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 193.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 192.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 191.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 190.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 189.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 188.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 187.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 186.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 185.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 184.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 183.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 182.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 181.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 180.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 179.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 178.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 177.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 176.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 175.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 174.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 173.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 172.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 171.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 170.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 169.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 168.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 167.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 166.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 165.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 164.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 163.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 162.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 161.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 160.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 159.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 158.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 157.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 156.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 155.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 154.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 153.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 152.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 151.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 150.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 149.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 148.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 147.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 146.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 145.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 144.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 143.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 142.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 141.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 140.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 139.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 138.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 137.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 136.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 135.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 134.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 133.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 132.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 131.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 130.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 129.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 128.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 127.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 126.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 125.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 124.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 123.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 122.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 121.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 120.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 119.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 118.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 117.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 116.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 115.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 114.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 113.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 112.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 111.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 110.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 109.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 108.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 107.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 106.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 105.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 104.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 103.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 102.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 101.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 100.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 99.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 98.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 97.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 96.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 95.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 94.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 93.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 92.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 91.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 90.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 89.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 88.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 87.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 86.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 85.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 84.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 83.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 82.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 81.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 80.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 79.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 78.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 77.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 76.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 75.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 74.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 73.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 72.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 71.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 70.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 69.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 68.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 67.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 66.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 65.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 64.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 63.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 62.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 61.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 60.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 59.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 58.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 57.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 56.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 55.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 54.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 53.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 52.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 51.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 50.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 49.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 48.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 47.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 46.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 45.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 44.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 43.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 42.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 41.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 40.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 39.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 38.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 37.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 36.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 35.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 34.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 33.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 32.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 31.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 30.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 29.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 28.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 27.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 26.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 25.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 24.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 23.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 22.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 21.0
+    },
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 20.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 19.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 18.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 17.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 16.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 15.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 14.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 13.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 12.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 11.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 10.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 9.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 8.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 7.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 6.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 5.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 4.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 3.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 2.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 1.0
+    },
+    {
+     "warning": 3,
+     "incident": "A-002",
+     "cooldown_left_s": 240.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 239.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 238.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 237.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 236.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 235.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 234.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 233.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 232.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 231.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 230.0
+    }
+   ]
+  }
+ ],
+ "edge_drives": [
+  {
+   "name": "stays_over",
+   "title": "Still over the limit after an incident: silent until a return to the limit",
+   "vehicle": "A",
+   "samples": [
+    [
+     0.0,
+     58.0
+    ],
+    [
+     10.0,
+     58.0
+    ],
+    [
+     20.0,
+     58.0
+    ],
+    [
+     30.0,
+     58.0
+    ],
+    [
+     40.0,
+     58.0
+    ],
+    [
+     50.0,
+     58.0
+    ],
+    [
+     60.0,
+     30.0
+    ],
+    [
+     70.0,
+     58.0
+    ]
+   ],
+   "expected": [
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 3,
+     "incident": "A-001",
+     "cooldown_left_s": 240.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 230.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 220.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 210.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 200.0
+    },
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 190.0
+    }
+   ]
+  },
+  {
+   "name": "check_timing",
+   "title": "Repeated time, readings between checks, and the 1e-9 tolerance on the next check",
+   "vehicle": "A",
+   "samples": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     5.0,
+     50.0
+    ],
+    [
+     9.9999999999,
+     50.0
+    ],
+    [
+     19.9999999,
+     50.0
+    ],
+    [
+     20.0,
+     50.0
+    ],
+    [
+     30.0,
+     40.0
+    ]
+   ],
+   "expected": [
+    {
+     "warning": 1,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 2,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 0.0
+    },
+    {
+     "warning": 3,
+     "incident": "A-001",
+     "cooldown_left_s": 240.0
+    },
+    {
+     "warning": 0,
+     "incident": null,
+     "cooldown_left_s": 230.0
+    }
+   ]
+  }
+ ],
+ "fog": [
+  {
+   "name": "page2",
+   "title": "Deck page 2: 36 km/h behind 18 km/h, 40 m apart",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "warn",
+    "alert": "Slower vehicle ahead.",
+    "gap_m": 40.0,
+    "closing_ms": 5.0,
+    "time_to_close_s": 8.0
+   }
+  },
+  {
+   "name": "far",
+   "title": "Same speeds, 100 m apart: closes in 20 s, so watch",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 100.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "watch",
+    "alert": null,
+    "gap_m": 100.0,
+    "closing_ms": 5.0,
+    "time_to_close_s": 20.0
+   }
+  },
+  {
+   "name": "faster_ahead",
+   "title": "The car ahead is faster",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 50.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "watch",
+    "alert": null,
+    "gap_m": 40.0,
+    "closing_ms": -3.888888889,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "stale",
+   "title": "The last message is 1.5 s old: no information, never clear",
+   "me": {
+    "vid": "me",
+    "t": 1.5,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 1.5,
+   "expected": {
+    "status": "no_info",
+    "alert": null,
+    "gap_m": null,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "missing",
+   "title": "No message at all",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": null,
+   "now": 0.0,
+   "expected": {
+    "status": "no_info",
+    "alert": null,
+    "gap_m": null,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "other_road",
+   "title": "The other car is on a different road",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "s",
+    "pos_m": 40.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "not_relevant",
+    "alert": null,
+    "gap_m": null,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "oncoming",
+   "title": "The other car travels the other way",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 18.0,
+    "direction": -1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "not_relevant",
+    "alert": null,
+    "gap_m": null,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "behind",
+   "title": "The other car is behind",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": -40.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "not_relevant",
+    "alert": null,
+    "gap_m": null,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "carried_forward",
+   "title": "A 0.5 s old message is carried forward to now",
+   "me": {
+    "vid": "me",
+    "t": 0.5,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 0.5,
+   "expected": {
+    "status": "warn",
+    "alert": "Slower vehicle ahead.",
+    "gap_m": 42.5,
+    "closing_ms": 5.0,
+    "time_to_close_s": 8.5
+   }
+  },
+  {
+   "name": "exactly_max_age",
+   "title": "A message exactly 1 s old still counts",
+   "me": {
+    "vid": "me",
+    "t": 1.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 45.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 1.0,
+   "expected": {
+    "status": "warn",
+    "alert": "Slower vehicle ahead.",
+    "gap_m": 50.0,
+    "closing_ms": 5.0,
+    "time_to_close_s": 10.0
+   }
+  },
+  {
+   "name": "from_the_future",
+   "title": "A message stamped after now gives no information",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.5,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 18.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "no_info",
+    "alert": null,
+    "gap_m": null,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  },
+  {
+   "name": "other_direction_of_travel",
+   "title": "Both cars travel towards lower positions; the slower one is ahead",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 100.0,
+    "speed_kmh": 36.0,
+    "direction": -1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 60.0,
+    "speed_kmh": 18.0,
+    "direction": -1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "warn",
+    "alert": "Slower vehicle ahead.",
+    "gap_m": 40.0,
+    "closing_ms": 5.0,
+    "time_to_close_s": 8.0
+   }
+  },
+  {
+   "name": "same_speed",
+   "title": "Same speed: the gap does not close",
+   "me": {
+    "vid": "me",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 0.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "other": {
+    "vid": "ahead",
+    "t": 0.0,
+    "road": "r",
+    "pos_m": 40.0,
+    "speed_kmh": 36.0,
+    "direction": 1
+   },
+   "now": 0.0,
+   "expected": {
+    "status": "watch",
+    "alert": null,
+    "gap_m": 40.0,
+    "closing_ms": 0.0,
+    "time_to_close_s": null
+   }
+  }
+ ]
+}

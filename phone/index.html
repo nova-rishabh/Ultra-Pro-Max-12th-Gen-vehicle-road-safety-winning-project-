@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121417">
+<title>VehiLink Phone Demo</title>
+<style>
+:root {
+  --bg: #f3f3f1;
+  --card: #ffffff;
+  --ink: #1b1b1b;
+  --muted: #5f6368;
+  --line: #d6d6d3;
+  --blue: #1f5fad;
+  --amber: #b86e00;
+  --screen: #121417;
+  --screen-ink: #f2f2f0;
+  --screen-muted: #9aa0a6;
+  --screen-amber: #ffb547;
+  --screen-red: #ff6b5e;
+  --screen-blue: #8ab4f8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+main { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; }
+header h1 { font-size: 20px; margin: 4px 0 2px; }
+header p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+code { font-size: .9em; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+.tabs button {
+  font: inherit; font-size: 14px; font-weight: 600; padding: 10px 6px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.screen { background: var(--screen); color: var(--screen-ink); border-radius: 14px; padding: 18px 18px 16px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.clock { font-variant-numeric: tabular-nums; color: var(--screen-muted); font-size: 14px; }
+.speed { font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.speed small { font-size: 18px; font-weight: 600; color: var(--screen-muted); margin-left: 6px; letter-spacing: 0; }
+.speed.over { color: var(--screen-amber); }
+.limit {
+  width: 64px; height: 64px; border-radius: 50%; border: 6px solid #e53935; background: #fff; color: #111;
+  display: grid; place-items: center; font-weight: 800; font-size: 24px; flex: none;
+}
+.dots { display: flex; gap: 8px; margin: 18px 0 6px; align-items: center; }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--screen-muted); }
+.dot.on { background: var(--screen-amber); border-color: var(--screen-amber); }
+.dots span { color: var(--screen-muted); font-size: 13px; margin-left: 6px; }
+.message { min-height: 64px; margin-top: 12px; font-size: 19px; font-weight: 650; }
+.message.warn { color: var(--screen-amber); }
+.message.incident { color: var(--screen-red); }
+.message.ok { color: var(--screen-blue); }
+.message .sub { display: block; font-size: 14px; font-weight: 400; color: var(--screen-muted); margin-top: 4px; }
+.meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--screen-muted); border-top: 1px solid #2a2e33; padding-top: 10px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 14px; }
+.panel h2 { font-size: 15px; margin: 0 0 8px; }
+.panel p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+label { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; }
+select, input[type="number"] {
+  font: inherit; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink);
+}
+.controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.btn {
+  font: inherit; font-size: 15px; font-weight: 600; padding: 11px 8px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ink); background: #fff; color: var(--ink);
+}
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:focus-visible, .tabs button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+ol.log { margin: 0; padding-left: 20px; font-size: 14px; max-height: 200px; overflow-y: auto; }
+ol.log li { margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+.notice { border-left: 3px solid var(--amber); padding: 6px 0 6px 10px; color: var(--ink) !important; }
+.road { position: relative; height: 34px; margin: 16px 0 4px; border-bottom: 2px solid #3a3f45; }
+.car { position: absolute; bottom: 4px; width: 30px; height: 16px; border-radius: 4px; transform: translateX(-50%); }
+.car.me { background: var(--screen-amber); left: 6%; }
+.car.ahead { background: var(--screen-ink); }
+.car.ahead.unseen { background: transparent; border: 2px dashed var(--screen-muted); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>VehiLink on a phone</h1>
+    <p>A demo of the in-car software: what the car’s own display would show. The rules are the ones in the simulation (<code>velink/</code>), copied and tested against it.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Demo">
+    <button role="tab" id="tab-drive" aria-selected="true" aria-controls="pane-drive">Scripted drive</button>
+    <button role="tab" id="tab-fog" aria-selected="false" aria-controls="pane-fog">Fog</button>
+    <button role="tab" id="tab-live" aria-selected="false" aria-controls="pane-live">Live GPS</button>
+  </div>
+
+  <section class="screen" aria-label="In-car display">
+    <div class="row">
+      <span class="clock" id="clock">00:00</span>
+      <span class="clock" id="source">scripted</span>
+    </div>
+    <div id="speed-view">
+      <div class="row" style="margin-top:10px">
+        <div class="speed" id="speed">–<small>km/h</small></div>
+        <div class="limit" id="limit" aria-label="Speed limit">40</div>
+      </div>
+      <div class="dots" aria-label="Warnings in a row">
+        <div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+        <span id="dots-label">0 of 3 warnings</span>
+      </div>
+    </div>
+    <div id="fog-view" hidden>
+      <div class="row" style="margin-top:10px">
+        <div class="speed" id="fog-gap">–<small>m gap</small></div>
+        <div class="clock" id="fog-close"></div>
+      </div>
+      <div class="road" aria-hidden="true"><div class="car me"></div><div class="car ahead" id="fog-ahead"></div></div>
+    </div>
+    <div class="message" id="message" aria-live="polite">Loading.<span class="sub">If this stays, the page was opened as a file. Serve the folder instead: python -m http.server -d phone</span></div>
+    <div class="meta"><span id="meta-left"></span><span id="meta-right"></span></div>
+  </section>
+
+  <section class="panel" id="pane-drive" role="tabpanel" aria-labelledby="tab-drive">
+    <label for="drive">Drive from the idea presentation</label>
+    <select id="drive"></select>
+    <div class="controls">
+      <button class="btn primary" id="play">Play</button>
+      <button class="btn" id="restart">Restart</button>
+      <button class="btn" id="rate" aria-label="Playback speed">×1</button>
+    </div>
+  </section>
+
+  <section class="panel" id="pane-fog" role="tabpanel" aria-labelledby="tab-fog" hidden>
+    <p>Deck page 2: this car drives at 36 km/h behind one at 18 km/h. Neither is over the 40 km/h limit. The gap shrinks 5 m every second, and the alert sounds once the gap would close within 10 s.</p>
+    <div class="controls">
+      <button class="btn primary" id="fog-play">Play</button>
+      <button class="btn" id="fog-restart">Restart</button>
+      <button class="btn" id="fog-drop" aria-pressed="false">Drop messages</button>
+    </div>
+  </section>
+
+  <section class="panel" id="pane-live" role="tabpanel" aria-labelledby="tab-live" hidden>
+    <p class="notice">A passenger holds the phone. The driver never looks at it or touches it.</p>
+    <label for="live-limit">Speed limit for this test (km/h)</label>
+    <input type="number" id="live-limit" min="5" max="150" step="5" value="40" inputmode="numeric">
+    <div class="controls" style="grid-template-columns:1fr 1fr">
+      <button class="btn primary" id="live-start">Start GPS</button>
+      <button class="btn" id="live-stop" disabled>Stop</button>
+    </div>
+    <p class="note" id="live-status">Uses the phone’s GPS speed. Needs an https page (GitHub Pages) or localhost.</p>
+  </section>
+
+  <section class="panel">
+    <h2>What happened</h2>
+    <ol class="log" id="log"></ol>
+  </section>
+
+  <p class="note">A phone has no V2V radio. Report copies between cars, roadside receipts and the toll reader run only in the simulation (<code>sim/deck.py</code>). The speed is checked every 10 s; 3 checks in a row over the limit record an incident; a 4-minute cooldown follows (deck pages 5 to 8).</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
