@@ -179,10 +179,10 @@ def test_dashboard_displays_deduplicated_run(tmp_path, monkeypatch):
     path = run("village", 1, 5.0, {"relay.enabled": True}, out_root=tmp_path, quiet=True)
     r = load_run(path)
     at = AppTest.from_file(str(data.ROOT / "dashboard" / "app.py"), default_timeout=30).run()
-    at.sidebar.radio[0].set_value("Village").run()
+    at.sidebar.radio[0].set_value("Village crossing").run()
     assert not at.exception
     assert int(at.metric[2].value) == len(r["inbox"]) > 0
-    assert "Incident stored" in at.dataframe[0].value["Action"].tolist()
+    assert "Incident recorded" in at.dataframe[0].value["What happened"].tolist()
     at.sidebar.radio[0].set_value("Records").run()
     assert not at.exception
     assert len(at.dataframe[0].value) == len(r["inbox"])
@@ -265,4 +265,4 @@ def test_map_page_prefers_a_roadside_run(tmp_path, monkeypatch):
     run("village", 1, 1.0, {"relay.enabled": True}, out_root=tmp_path, quiet=True)
     at = AppTest.from_file(str(data.ROOT / "dashboard" / "app.py"), default_timeout=30).run()
     assert not at.exception
-    assert {"U1", "U2", "U3", "U4"} <= set(at.dataframe[0].value["unit_id"])
+    assert {"U1", "U2", "U3", "U4"} <= set(at.dataframe[0].value["Unit"])

@@ -48,6 +48,8 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - Versions below are the ones we tested on Python 3.11 (licences from each package's metadata).
 - SUMO 1.29.0 via `eclipse-sumo`, `libsumo` and `traci` (pip), EPL-2.0 or GPL-2.0-or-later: simulation and its Python control interface (eclipse.dev/sumo).
 - Streamlit 1.68.0, Apache 2.0: the dashboard (streamlit.io).
+- Altair 6.4.0 (installed with Streamlit), BSD 3-Clause: the dashboard charts (altair-viz.github.io).
+- Overpass font, SIL Open Font License 1.1, from Google Fonts: the dashboard and the phone demo (overpassfont.org). Descended from the US highway sign alphabet.
 - pandas 3.1.2, BSD 3-Clause: tables in the dashboard (pandas.pydata.org).
 - NumPy 2.4.6, BSD 3-Clause: random numbers and maths in the simulation (numpy.org).
 - Matplotlib 3.11.2, Matplotlib licence (PSF-based): experiment charts in `results/` (matplotlib.org).

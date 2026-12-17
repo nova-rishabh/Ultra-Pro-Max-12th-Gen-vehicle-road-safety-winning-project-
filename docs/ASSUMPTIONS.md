@@ -62,3 +62,6 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Relay secret | A fixed word in the config | | Simulation only; a real authority would keep it secret |
 | Fog: oldest usable vehicle message | 1 s | | Assumption. A stale or missing message gives no information, never an all-clear (idea presentation p.3) |
 | Fog: warn when the gap would close within | 10 s | | Assumption. The presentation's example (36 km/h behind 18 km/h, 40 m) closes in 8 s (p.2) |
+| Phone demo: GPS fix rate in scripted drives | 1 fix per second | | Assumption about a phone's GPS; the speed check still checks only every 10 s |
+| Phone demo: fog speeds | 36 km/h behind 18 km/h | | Idea presentation p.2 |
+| Phone demo: fog start and end gap | 100 m to 20 m | | Design for the demo: starts outside the 10 s alert (alert at 50 m), stops as if the driver slowed |

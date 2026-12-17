@@ -152,14 +152,27 @@ def _as_bool(series: pd.Series) -> pd.Series:
     return series.astype(str).str.lower().eq("true")
 
 
+OUTCOME_IN_TIME, OUTCOME_LATE, OUTCOME_MISSED = "Both warned in time", "A driver warned late", "A driver not warned"
+
+
 def curve_encounters(run: Run) -> pd.DataFrame:
-    """Encounters with boolean "warned" columns and whether both drivers were warned."""
+    """Encounters with boolean "warned" and "late" columns, whether both drivers were warned in time,
+    and one outcome per encounter: the worse of the two drivers (not warned, then late, then in time)."""
     enc = run.encounters
     if enc.empty:
         return enc
-    sides = [c for c in ("warned_units_a", "warned_units_b") if c in enc]
-    out = enc.assign(**{c: _as_bool(enc[c]) for c in sides})
-    return out.assign(both_warned=out[sides].all(axis=1) if sides else False)
+    flags = [c for c in ("warned_units_a", "warned_units_b", "late_units_a", "late_units_b") if c in enc]
+    out = enc.assign(**{c: _as_bool(enc[c]) for c in flags})
+    sides = [c for c in ("warned_units_a", "warned_units_b") if c in out]
+    out = out.assign(both_warned=out[sides].all(axis=1) if sides else False)
+
+    def outcome(row: pd.Series) -> str:
+        drivers = [(bool(row.get(f"warned_units_{s}", False)), bool(row.get(f"late_units_{s}", False))) for s in "ab"]
+        if any(not warned and not late for warned, late in drivers):
+            return OUTCOME_MISSED
+        return OUTCOME_LATE if any(late and not warned for warned, late in drivers) else OUTCOME_IN_TIME
+
+    return out.assign(outcome=out.apply(outcome, axis=1))
 
 
 def list_results(results_dir: Path | None = None) -> list[str]:

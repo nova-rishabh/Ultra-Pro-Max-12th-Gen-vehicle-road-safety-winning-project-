@@ -1,0 +1,31 @@
+# Dashboard look. Colours carry road-sign meaning: blue = information, amber = caution, red = prohibition.
+# Overpass descends from the US highway sign alphabet (SIL Open Font License, docs/SOURCES.md).
+
+[theme]
+base = "light"
+primaryColor = "#1D4F91"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F3F5"
+textColor = "#1E2328"
+linkColor = "#1D4F91"
+redColor = "#C8102E"
+yellowColor = "#B88600"
+blueColor = "#1D4F91"
+borderColor = "#D5D9DD"
+font = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap, sans-serif"
+headingFont = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap, sans-serif"
+headingFontWeights = [800, 700]
+baseRadius = "6px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#2B3035"
+secondaryBackgroundColor = "#363C42"
+textColor = "#F4F4EF"
+borderColor = "#4A5157"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
