@@ -172,6 +172,7 @@ def test_sumo_relay_is_opt_in_and_counts_unique_reviews(tmp_path):
         run("curve", 1, 1, settings, out_root=tmp_path, quiet=True)
 
 
+@pytest.mark.skip(reason="the relay and records pages left the dashboard: earlier design, not in the submission (FINAL_PLAN section 1)")
 def test_dashboard_displays_deduplicated_run(tmp_path, monkeypatch):
     from streamlit.testing.v1 import AppTest
 
@@ -264,5 +265,6 @@ def test_map_page_prefers_a_roadside_run(tmp_path, monkeypatch):
     run("village", 1, 1.0, {}, out_root=tmp_path, quiet=True)
     run("village", 1, 1.0, {"relay.enabled": True}, out_root=tmp_path, quiet=True)
     at = AppTest.from_file(str(data.ROOT / "dashboard" / "app.py"), default_timeout=30).run()
+    at.sidebar.radio[0].set_value("Map").run()
     assert not at.exception
     assert {"U1", "U2", "U3", "U4"} <= set(at.dataframe[0].value["Unit"])

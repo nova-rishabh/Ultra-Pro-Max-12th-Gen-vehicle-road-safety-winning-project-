@@ -1,8 +1,9 @@
-"""streamlit run dashboard/app.py. Replays finished runs and shows results/ (docs/TRD.md section 8). Task T24.
+"""streamlit run dashboard/app.py. Shows results/ and replays finished runs (docs/TRD.md section 8).
 
-For a road authority: where drivers speed, and whether the warnings work. Pages: Overview (map and key
-numbers), Village crossing, Blind curve, Records, Experiments. Reads sim/out/<run>/ and results/;
-needs no live SUMO. Loading lives in dashboard/data.py, charts in dashboard/charts.py.
+For a road authority: whether the radar sign slows traffic at the crossing, and whether the radio links
+hold up. One page per result (FINAL_PLAN S4): Crossing replay, Recheck, Radio load, Bench test, Blind
+bend; plus the Map and a Blind-bend run replay. Each page opens with its one-sentence answer and a
+"simulation" or "bench test" label. Reads sim/out/<run>/ and results/; needs no live SUMO.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pydeck as pdk
@@ -22,12 +24,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dashboard import charts, data  # noqa: E402
+from velink.config import load_config  # noqa: E402
 
 PLACEHOLDER_BANNER = (
-    "PLACEHOLDER traffic. These numbers come from made-up traffic, not our road video. "
-    "Don't quote them in the README, deck or video."
+    "PLACEHOLDER traffic. Simulation with traffic values we set, not measured on a road. "
+    "Quote these numbers only with that label."
 )
-PLACEHOLDER_RESULT = "PLACEHOLDER traffic: don't quote these numbers."
+PLACEHOLDER_RESULT = "PLACEHOLDER traffic: simulation with unmeasured traffic. Quote only with this label."
 ROAD_COLOUR, UNIT_COLOUR = [29, 79, 145], [245, 184, 0]
 MAP_ZOOM = {"village": 14.2, "curve": 15.2}
 EVENT_KINDS_ON_TIMELINE = ("detection", "radio", "sign", "pass")
@@ -164,7 +167,6 @@ def key_numbers(run: data.Run) -> None:
                   int(first["warned"]) if first is not None else "–")
         st.metric("Slowed to the limit by the next sign",
                   _pct(first["share_slowed"]) if first is not None else "–")
-        st.metric("Speeding records sent", len(run.inbox))
     elif run.scenario == "curve":
         enc = data.curve_encounters(run)
         counts = enc["outcome"].value_counts() if not enc.empty else pd.Series(dtype=int)
@@ -182,7 +184,7 @@ def page_overview() -> None:
         hint("runs in sim/out/", data.RUN_HINT)
         return
     placeholder_banner(any(r.placeholder for r in runs))
-    st.caption("ProofSign roadside units placed on two real roads in a traffic simulation. Nothing is installed yet.")
+    st.caption("Sign and recheck units placed on two real roads in a traffic simulation. Nothing is installed yet.")
     roads = data.road_paths(runs)
     by_scenario = {r.scenario: r for r in runs}
     if roads.empty:
@@ -379,20 +381,84 @@ def page_results() -> None:
         st.divider()
 
 
+# ---------------------------------------------------------------- one page per result (FINAL_PLAN S4)
+
+SIMULATION = "Simulation result"
+
+
+def result_page(name: str, title: str, label: str, command: str, sentence: Any = None,
+                charts: tuple[str, ...] = ()) -> None:
+    st.title(title)
+    df = data.load_result(name)
+    if df.empty:
+        hint(f"results/{name}.csv", command)
+        return
+    if sentence is not None:
+        answer(sentence(df))
+    st.caption(label)
+    placeholder_banner(data.is_placeholder(df), PLACEHOLDER_RESULT)
+    for chart in charts or (name,):
+        path = data.RESULTS_DIR / f"{chart}.png"
+        if path.exists():
+            st.image(str(path), width=900)
+    with st.expander(f"Table: results/{name}.csv"):
+        st.dataframe(df, hide_index=True)
+
+
+def page_crossing() -> None:
+    central = load_config()["crossing"]["compliance"]
+    result_page("crossing", "Crossing replay: the same traffic, sign off then on",
+                f"{SIMULATION}. NH-503 village road, zero in-car receivers. Driver response is an assumption.",
+                "python sim/experiments.py crossing", lambda df: data.crossing_answer(df, central))
+
+
+def page_recheck() -> None:
+    result_page("recheck", "Recheck at the crossing: sign-on against sign-off windows",
+                f"{SIMULATION}. All vehicles; individual matches only where confident.",
+                "python sim/experiments.py recheck", data.recheck_answer)
+
+
+def page_radio() -> None:
+    result_page("radio_load", "Radio load: 50 to 500 vehicles, priorities and duty cycle",
+                f"{SIMULATION}. Shared-channel model of ESP-NOW; LoRa airtime from the Semtech formula.",
+                "python sim/radio_load.py", data.radio_answer)
+
+
+def page_bench() -> None:
+    st.title("Bench test: two ESP32 boards, no router")
+    df = data.load_result("bench")
+    if df.empty:
+        answer("Not run: the firmware compiles, but no boards were built.")
+        st.caption("Bench test")
+        hint("bench results (needs two boards, see hardware/README.md)",
+             "python hardware/bench_log.py sender.log receiver.log")
+        return
+    st.caption("Bench test")
+    st.dataframe(df, hide_index=True)
+
+
+def page_bend() -> None:
+    result_page("bend", "Blind bend: drivers warned in time against radar range",
+                f"{SIMULATION}. NH-5 at Kharaban, a separate case from the crossing.",
+                "python sim/experiments.py bend")
+
+
 PAGES = {
-    "Overview": page_overview,
-    "Village crossing": page_village,
-    "Blind curve": page_curve,
-    "Records": page_records,
-    "Experiments": page_results,
+    "Crossing replay": page_crossing,
+    "Recheck": page_recheck,
+    "Radio load": page_radio,
+    "Bench test": page_bench,
+    "Blind bend": page_bend,
+    "Blind bend run": page_curve,
+    "Map": page_overview,
 }
 
 
 def main() -> None:
-    st.set_page_config(page_title="VE Link road dashboard", layout="wide")
+    st.set_page_config(page_title="VehiLink dashboard", layout="wide")
     st.markdown(STYLE, unsafe_allow_html=True)
-    st.sidebar.markdown("## VE Link")
-    st.sidebar.caption("Roadside data for the road authority, from the simulation.")
+    st.sidebar.markdown("## VehiLink")
+    st.sidebar.caption("Radar sign, recheck and retrofit alerts, from the simulation.")
     PAGES[st.sidebar.radio("Show", list(PAGES))]()
 
 

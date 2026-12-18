@@ -191,3 +191,29 @@ def is_placeholder(df: pd.DataFrame) -> bool:
     if df.empty or "placeholder" not in df:
         return False
     return bool(_as_bool(df["placeholder"]).any())
+
+
+# ---------------------------------------------------------------- one-sentence answers (FINAL_PLAN S4)
+
+def crossing_answer(rows: pd.DataFrame, central: float) -> str:
+    on = rows[(rows["sign"] == "always") & (rows["driver_response"] == central)]["share_over"].mean()
+    off = rows[rows["sign"] == "never"]["share_over"].mean()
+    return (f"With the radar sign on, {on:.0%} of vehicles crossed above the limit, "
+            f"against {off:.0%} with the posted limit only.")
+
+
+def recheck_answer(rows: pd.DataFrame) -> str:
+    on_mask = _as_bool(rows["sign_on"])
+    on, off = rows[on_mask]["share_over"].mean(), rows[~on_mask]["share_over"].mean()
+    return (f"At the crossing, {on:.0%} of vehicles were above the limit in sign-on windows "
+            f"and {off:.0%} in sign-off windows.")
+
+
+def radio_answer(rows: pd.DataFrame) -> str:
+    most = rows["vehicles"].max()
+    at = rows[(rows["vehicles"] == most) & (rows["priority"] == "highest")]
+    def delivery(mode: str) -> float:
+        return at[at["mode"] == mode]["delivery"].mean()
+    return (f"With {most} vehicles in range, {delivery('priorities'):.0%} of Highest-priority alerts arrive in time "
+            f"with priorities; with 10 Hz position beacons and no priorities, "
+            f"{delivery('position beacons 10 Hz, first come first served'):.0%} do.")

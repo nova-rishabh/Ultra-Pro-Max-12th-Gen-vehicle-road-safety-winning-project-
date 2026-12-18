@@ -11,7 +11,7 @@ import pytest
 from dashboard import data
 
 APP = Path(__file__).resolve().parent.parent / "dashboard" / "app.py"
-PAGES = ["Overview", "Village crossing", "Blind curve", "Records", "Experiments"]
+PAGES = ["Crossing replay", "Recheck", "Radio load", "Bench test", "Blind bend", "Blind bend run", "Map"]
 LIMIT = 40.0
 
 
@@ -173,7 +173,7 @@ def test_map_page_draws_georeferenced_roads(dirs: tuple[Path, Path]) -> None:
     units = [{**u, "lat": 31.0 + i / 1000, "lon": 77.0} for i, u in enumerate(VILLAGE_META["units"])]
     _write_run(runs, "village-1-geo", {**VILLAGE_META, "units": units, "road": "NH-1",
                                        "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
-    at = _page("Overview")
+    at = _page("Map")
     assert not at.exception
     assert any("NH-1" in m.value for m in at.markdown)
 
@@ -182,7 +182,7 @@ def test_map_page_copes_with_units_that_have_no_position(dirs: tuple[Path, Path]
     runs, _ = dirs
     _write_run(runs, "village-1-geo", {**VILLAGE_META, "road": "NH-1",
                                        "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
-    assert not _page("Overview").exception
+    assert not _page("Map").exception
 
 
 def test_dashboard_ignores_sweep_runs(filled: tuple[Path, Path]) -> None:
@@ -206,7 +206,7 @@ def _page(name: str):
 def test_pages_show_a_hint_when_there_is_no_data(dirs: tuple[Path, Path], page: str) -> None:
     at = _page(page)
     assert not at.exception
-    assert any("python sim/" in c.value for c in at.code)
+    assert any(c.value.startswith("python ") for c in at.code)
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -216,5 +216,25 @@ def test_pages_render_with_data(filled: tuple[Path, Path], page: str) -> None:
 
 
 def test_placeholder_results_get_a_red_banner(filled: tuple[Path, Path]) -> None:
-    at = _page("Experiments")
-    assert len([e for e in at.error if "PLACEHOLDER" in e.value]) == 1  # offline only, not clean
+    _, results = filled
+    pd.DataFrame({"sign": ["never", "always"], "driver_response": [0.0, 0.3], "share_over": [0.8, 0.5],
+                  "placeholder": [True, True]}).to_csv(results / "crossing.csv", index=False)
+    at = _page("Crossing replay")
+    assert len([e for e in at.error if "PLACEHOLDER" in e.value]) == 1
+    assert any("radar sign on, 50%" in m.value for m in at.markdown)
+
+
+# ---------------------------------------------------------------- result pages (FINAL_PLAN S4)
+
+def test_crossing_answer_reads_the_central_driver_response(dirs: tuple[Path, Path]) -> None:
+    rows = pd.DataFrame({"sign": ["never", "never", "always", "always", "always"],
+                         "driver_response": [0.0, 0.0, 0.3, 0.3, 0.5],
+                         "share_over": [0.8, 0.7, 0.5, 0.6, 0.1]})
+    assert data.crossing_answer(rows, central=0.3) == (
+        "With the radar sign on, 55% of vehicles crossed above the limit, against 75% with the posted limit only.")
+
+
+def test_recheck_answer_compares_windows(dirs: tuple[Path, Path]) -> None:
+    rows = pd.DataFrame({"sign_on": [True, False, True, False], "share_over": [0.5, 0.8, 0.6, 0.7]})
+    assert data.recheck_answer(rows) == (
+        "At the crossing, 55% of vehicles were above the limit in sign-on windows and 75% in sign-off windows.")
