@@ -145,8 +145,24 @@ table.data { border-collapse: collapse; font-size: .8rem; margin-top: 12px; }
 table.data th, table.data td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 table.data th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: #fff; }
 section.film { padding: 0 0 40px; }
-video.film { display: block; width: 100%; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.12); background: #fff; }
-video.replay { display: block; width: 100%; border-radius: 22px; background: #fff; margin: 6px 0 4px; }
+/* Video player: one look for every video on the page */
+.player { position: relative; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.12); margin: 6px 0 4px; }
+.player.small { border-radius: 22px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+.player video { display: block; width: 100%; cursor: pointer; }
+.player .big { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border: 0; border-radius: 50%; background: rgba(29,29,31,.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transform: scale(.9); transition: opacity .25s, transform .25s; pointer-events: none; }
+.player.paused .big, .player.ended .big { opacity: 1; transform: scale(1); pointer-events: auto; }
+.player .big svg { width: 34px; height: 34px; fill: #fff; }
+.player .bar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(720px, calc(100% - 36px)); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 980px; background: rgba(29,29,31,.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); color: #fff; opacity: 0; transition: opacity .25s; }
+.player:hover .bar, .player.paused .bar, .player.ended .bar, .player:focus-within .bar { opacity: 1; }
+.player .bar button { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.player .bar button:hover { background: rgba(255,255,255,.14); }
+.player .bar button svg { width: 18px; height: 18px; fill: #fff; }
+.player .bar .speed { width: auto; padding: 0 10px; border-radius: 980px; font: 600 13px Inter, sans-serif; }
+.player .time { flex: none; font: 500 13px Inter, sans-serif; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.85); min-width: 82px; text-align: center; }
+.player input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; background: linear-gradient(#fff,#fff) 0/var(--p,0%) 100% no-repeat, rgba(255,255,255,.3); cursor: pointer; }
+.player input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.player input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+@media (max-width: 820px) { .player .bar .speed, .player .bar .fs { display: none; } .player .time { min-width: 70px; } }
 footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 34px 24px 60px; color: var(--faint); font-size: .85rem; line-height: 1.6; }
 footer a { color: var(--blue); text-decoration: none; }
 @media (max-width: 820px) { .cols { grid-template-columns: minmax(0,1fr) !important; } nav.top a.l { display: none; } header.hero { padding-top: 70px; } }
@@ -162,13 +178,89 @@ HERO = """<header class="hero">
 <div><b>C. ESP32 retrofit</b><span>Short hazard alerts over ESP-NOW with four priorities. No router, no SIM.</span></div>
 </div></header>"""
 
-FILM = ('<section class="film"><div class="wrap"><video class="film" src="simulation.mp4" autoplay muted loop playsinline '
-        'preload="metadata"></video><p class="caption">The crossing, animated from the simulation: every vehicle position comes '
+FILM = ('<section class="film"><div class="wrap"><div class="player"><video src="simulation.mp4" autoplay muted playsinline '
+        'preload="auto"></video></div><p class="caption">The crossing, animated from the simulation: every vehicle position comes '
         'from SUMO, run twice with the same traffic. Placeholder traffic; driver response assumed.</p></div></section>')
 
-REPLAY = ('<video class="replay" src="crossing_replay.mp4" autoplay muted loop playsinline preload="metadata"></video>'
+REPLAY = ('<div class="player small"><video src="crossing_replay.mp4" muted playsinline preload="metadata"></video></div>'
           '<p class="caption">Replay of one seed: every vehicle at the crossing, posted limit only (left) and radar '
           'sign on (right). Simulation.</p>')
+
+
+ICONS = {
+    "play": '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    "pause": '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+    "back": '<svg viewBox="0 0 24 24"><path d="M12 5V2L7.5 6 12 10V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/><text x="12" y="15.2" font-size="6.2" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">10</text></svg>',
+    "restart": '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9.5 12l9 6.5V5.5z"/></svg>',
+    "replay": '<svg viewBox="0 0 24 24"><path d="M12 5V1.5L7 6l5 4.5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',
+    "fs": '<svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg>',
+}
+
+# Play, pause, back 10 s, restart, scrub, speed and full screen for every .player video. Plays once and
+# offers replay at the end, so a viewer can watch it again from the start.
+PLAYER_JS = """
+const ICONS = %s;
+function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s %% 60).padStart(2, '0'); }
+document.querySelectorAll('.player').forEach((box) => {
+  const v = box.querySelector('video');
+  box.insertAdjacentHTML('beforeend',
+    '<button class="big" aria-label="Play">' + ICONS.play + '</button>' +
+    '<div class="bar"><button class="pp" aria-label="Play or pause">' + ICONS.pause + '</button>' +
+    '<button class="back" aria-label="Back 10 seconds">' + ICONS.back + '</button>' +
+    '<button class="restart" aria-label="Restart">' + ICONS.restart + '</button>' +
+    '<input type="range" min="0" max="1000" value="0" aria-label="Seek">' +
+    '<span class="time">0:00 / 0:00</span>' +
+    '<button class="speed" aria-label="Playback speed">1×</button>' +
+    '<button class="fs" aria-label="Full screen">' + ICONS.fs + '</button></div>');
+  const big = box.querySelector('.big'), pp = box.querySelector('.pp'), seek = box.querySelector('input'),
+        time = box.querySelector('.time'), speed = box.querySelector('.speed');
+  const rates = [1, 2, 0.5];
+  let scrubbing = false;
+  const atEnd = () => v.ended || (v.duration && v.currentTime >= v.duration - 0.05);
+  const play = () => { if (atEnd()) v.currentTime = 0; v.play().catch(() => {}); };
+  const toggle = () => (v.paused || atEnd()) ? play() : v.pause();
+  function sync() {
+    const ended = atEnd() && v.paused, paused = v.paused && !ended;
+    box.classList.toggle('paused', paused); box.classList.toggle('ended', ended);
+    big.innerHTML = ended ? ICONS.replay : ICONS.play;
+    big.setAttribute('aria-label', ended ? 'Replay' : 'Play');
+    pp.innerHTML = v.paused ? ICONS.play : ICONS.pause;
+  }
+  function tick() {
+    const d = v.duration || 0;
+    if (!scrubbing && d) { seek.value = Math.round(1000 * v.currentTime / d); }
+    seek.style.setProperty('--p', (seek.value / 10) + '%%');
+    time.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+  }
+  v.addEventListener('click', toggle); big.addEventListener('click', play);
+  pp.addEventListener('click', toggle);
+  box.querySelector('.back').addEventListener('click', () => { v.currentTime = Math.max(0, v.currentTime - 10); });
+  box.querySelector('.restart').addEventListener('click', () => { v.currentTime = 0; v.play().catch(() => {}); });
+  box.querySelector('.fs').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen(); else (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
+  });
+  speed.addEventListener('click', () => {
+    const next = rates[(rates.indexOf(v.playbackRate) + 1) %% rates.length];
+    v.playbackRate = next; speed.textContent = next + '×';
+  });
+  seek.addEventListener('input', () => { scrubbing = true; v.currentTime = (seek.value / 1000) * (v.duration || 0); tick(); });
+  seek.addEventListener('change', () => { scrubbing = false; });
+  box.tabIndex = 0;
+  box.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+    if (e.key === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - 5);
+    if (e.key === 'ArrowRight') v.currentTime = Math.min(v.duration || 0, v.currentTime + 5);
+  });
+  ['play', 'pause', 'ended', 'loadedmetadata', 'seeked'].forEach((ev) => v.addEventListener(ev, () => { sync(); tick(); }));
+  v.addEventListener('timeupdate', tick);
+  // Start the small replay only when it scrolls into view
+  if (!v.autoplay && 'IntersectionObserver' in window) {
+    new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { v.play().catch(() => {}); o.disconnect(); } }),
+                             { threshold: 0.5 }).observe(box);
+  }
+  sync(); tick();
+});
+""" % json.dumps(ICONS)
 
 
 def _sections(sink: HtmlSink) -> list[str]:
@@ -216,6 +308,7 @@ Simulation with SUMO (Eclipse, EPL-2.0) on OpenStreetMap roads (&copy; OpenStree
 Sources and assumptions: <a href="{REPO_URL}/blob/final/submission/docs/SOURCES.md">SOURCES.md</a>, <a href="{REPO_URL}/blob/final/submission/docs/ASSUMPTIONS.md">ASSUMPTIONS.md</a>.
 Code, and how to reproduce every number: <a href="{REPO_URL}">GitHub</a>.</div></footer>
 <script>
+{PLAYER_JS}
 const charts = {charts};
 for (const [id, spec] of Object.entries(charts)) {{
   vegaEmbed('#' + id, spec, {{actions: false, renderer: 'svg'}}).catch(console.error);
