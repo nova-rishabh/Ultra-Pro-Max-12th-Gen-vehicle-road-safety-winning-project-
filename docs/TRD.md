@@ -298,3 +298,21 @@ The event log separates `relay_warning`, `relay_incident`, `relay_copy`, `relay_
 Only synthetic references are used. The incident's times and speeds are readable by a carrier:
 they are not encrypted. There is no live FASTag access, encryption, authentication, toll
 integration or monetary deduction. Local vehicle state lasts one run.
+
+## 13. Hazard alerts with priorities (FINAL_PLAN M1, `velink/messages.py`)
+
+Sent over ESP-NOW between retrofit boxes and over LoRa between sign units. One alert is one frame.
+
+| Bytes | Field | Notes |
+|---|---|---|
+| 0 | type (high 4 bits), priority (bits 3 to 2), version (bits 1 to 0, now 0) | priority is fixed by type: oncoming vehicle at a blind bend = Highest; slower vehicle in fog, hazard ahead = High; speed advisory = Medium; statistics = Low |
+| 1 to 4 | sender ID, uint32 | random per trip, never a plate |
+| 5 to 6 | sequence number, uint16 | |
+| 7 to 10 | created time, uint32 ms | GNSS time, mod 2^32 |
+| 11 to 12 | lifetime, uint16 in 0.1 s | expiry = created + lifetime (at most 6553 s) |
+| 13 | payload length | at most 32 |
+| 14 on | payload | e.g. speed, distance, direction |
+
+Little-endian. Header 14 bytes, so an alert is 14 to 46 bytes: far inside ESP-NOW's 250-byte payload, and at SF7, 125 kHz a 16-byte alert takes about 46 ms of LoRa airtime (`sim/radio_load.py`).
+
+Receivers (`Receiver`) drop an alert that has expired or that repeats a sender and sequence already held. `Receiver.status` returns `WARN` or `NO_INFORMATION`. There is no "all clear": a missing or stale alert means no information. Senders queue alerts in `TxQueue`: highest priority first, oldest first within a priority; an alert that expires while waiting is dropped. Clocks: both ends use GNSS time; a box without GNSS (the bench test) would judge expiry by its own clock from first receipt, which is not built.
