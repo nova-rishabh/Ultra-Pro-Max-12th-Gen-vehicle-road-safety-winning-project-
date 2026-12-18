@@ -21,6 +21,7 @@ INK, SECONDARY, TERTIARY, GRID, OFF = "#1D1D1F", "#6E6E73", "#AEAEB2", "#E8E8ED"
 FONT = "Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif"
 SIGN_DOMAIN, SIGN_RANGE = ["Posted limit only", "Radar sign on"], [OFF, BLUE]
 CHART_H = 320
+HIST_STEP_KMH = 4
 
 CSS = """<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -155,9 +156,10 @@ def page_crossing() -> None:
     left, right = st.columns([1.6, 1], gap="large")
     with left:
         if not speeds.empty:
-            sp = speeds.assign(setting=speeds["sign"].map({"never": SIGN_DOMAIN[0], "always": SIGN_DOMAIN[1]}))
-            hist = alt.Chart(sp).transform_bin("bin", "speed_kmh", bin=alt.Bin(step=4)).transform_aggregate(
-                vehicles="count()", groupby=["bin", "setting"]).mark_area(
+            sp = speeds.assign(setting=speeds["sign"].map({"never": SIGN_DOMAIN[0], "always": SIGN_DOMAIN[1]}),
+                               bin=(speeds["speed_kmh"] // HIST_STEP_KMH) * HIST_STEP_KMH)
+            binned = sp.groupby(["setting", "bin"]).size().rename("vehicles").reset_index()
+            hist = alt.Chart(binned).mark_area(
                 interpolate="step-after", opacity=0.22, line={"strokeWidth": 2.5}).encode(
                 x=alt.X("bin:Q", title="Speed at the crossing (km/h)"),
                 y=alt.Y("vehicles:Q", title="Vehicles", stack=None),
@@ -243,7 +245,33 @@ def page_radio() -> None:
             "of Highest-priority alerts get through", "red"),
            ("LoRa alerts per hour", f"{int(lora['alerts_per_hour'].max())}" if not lora.empty else "–",
             "per sign unit at SF7 under the 1% rule", "")])
-    case = st.segmented_control("Traffic on the channel", list(RADIO_MODES), default="Short alerts") or "Short alerts"
+    if getattr(st, "STATIC", False):  # the static site (dashboard/static_site.py) shows both cases
+        cases = list(RADIO_MODES)
+    else:
+        cases = [st.segmented_control("Traffic on the channel", list(RADIO_MODES), default="Short alerts")
+                 or "Short alerts"]
+    for case in cases:
+        if len(cases) > 1:
+            section(case)
+        _radio_charts(df, case)
+    st.caption("With channels, a vehicle hears only its own channel, so each channel must serve a local group such as "
+               "one direction of travel. Model: everyone in range, no hidden vehicles, no capture; alert rates assumed.")
+    if not lora.empty:
+        section("LoRa between sign units", "A 16-byte alert. Longer range (a higher spreading factor) spends the 1% "
+                "airtime budget fast.")
+        lb = lora.assign(sf=lora["sf"].astype(str))
+        bars = alt.Chart(lb).mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=46).encode(
+            x=alt.X("sf:N", title="Spreading factor", sort=[str(v) for v in sorted(lora["sf"])], axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("alerts_per_hour:Q", title="Alerts per hour"),
+            color=alt.condition(alt.datum.sf == "7", alt.value(BLUE), alt.value("#D2D2D7")),
+            tooltip=["sf", "airtime_ms", "alerts_per_hour"])
+        text = alt.Chart(lb).mark_text(dy=-10, color=SECONDARY, fontSize=12).encode(
+            x=alt.X("sf:N", sort=[str(v) for v in sorted(lora["sf"])]), y="alerts_per_hour:Q", text="alerts_per_hour:Q")
+        st.altair_chart((bars + text).properties(height=260), use_container_width=True)
+    table("radio_load", df)
+
+
+def _radio_charts(df: pd.DataFrame, case: str) -> None:
     sub = df[df["mode"].isin(RADIO_MODES[case]) & (df["priority"] == "highest")]
     sub = sub.assign(setup=sub["mode"].map(dict(zip(RADIO_MODES[case], MODE_LABELS))))
     agg = sub.groupby(["vehicles", "setup"])[["delivery", "p95_delay_ms"]].mean().reset_index()
@@ -262,23 +290,7 @@ def page_radio() -> None:
                         use_container_width=True)
     with right:
         st.altair_chart(line("p95_delay_ms:Q", "95% arrive within (ms)", ",.0f", alt.Scale(type="log"),
-                             [1, 10, 100, 1000, 10000]),
-                        use_container_width=True)
-    st.caption("With channels, a vehicle hears only its own channel, so each channel must serve a local group such as "
-               "one direction of travel. Model: everyone in range, no hidden vehicles, no capture; alert rates assumed.")
-    if not lora.empty:
-        section("LoRa between sign units", "A 16-byte alert. Longer range (a higher spreading factor) spends the 1% "
-                "airtime budget fast.")
-        lb = lora.assign(sf=lora["sf"].astype(str))
-        bars = alt.Chart(lb).mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=46).encode(
-            x=alt.X("sf:N", title="Spreading factor", sort=[str(v) for v in sorted(lora["sf"])], axis=alt.Axis(labelAngle=0)),
-            y=alt.Y("alerts_per_hour:Q", title="Alerts per hour"),
-            color=alt.condition(alt.datum.sf == "7", alt.value(BLUE), alt.value("#D2D2D7")),
-            tooltip=["sf", "airtime_ms", "alerts_per_hour"])
-        text = alt.Chart(lb).mark_text(dy=-10, color=SECONDARY, fontSize=12).encode(
-            x=alt.X("sf:N", sort=[str(v) for v in sorted(lora["sf"])]), y="alerts_per_hour:Q", text="alerts_per_hour:Q")
-        st.altair_chart((bars + text).properties(height=260), use_container_width=True)
-    table("radio_load", df)
+                             [1, 10, 100, 1000, 10000]), use_container_width=True)
 
 
 def page_bench() -> None:
