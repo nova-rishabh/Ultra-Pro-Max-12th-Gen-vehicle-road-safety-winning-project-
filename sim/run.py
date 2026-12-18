@@ -136,6 +136,7 @@ def run_id_for(scenario: str, seed: int, minutes: float, overrides: dict[str, An
 class Simulation:
     def __init__(self, scenario: str, seed: int, minutes: float, overrides: dict[str, Any]):
         self.scenario, self.seed, self.minutes, self.overrides = scenario, seed, minutes, overrides
+        self.extra_sumo_args: list[str] = []  # e.g. FCD output for sim/animation_data.py; never changes the run
         self.config = load_config(overrides=overrides)
         if self.config["relay"]["enabled"] and scenario != "village":
             raise ValueError("Offline toll relay requires the village scenario")
@@ -231,7 +232,7 @@ class Simulation:
         net = NETWORKS / self.scen["network"]
         sumo.start(["sumo", "-n", str(net), "-r", str(route_file), "--step-length", str(self.step_s),
                     "--seed", str(self.seed), "--no-step-log", "true", "--no-warnings", "true",
-                    "--collision.action", "none", "--time-to-teleport", "-1"])
+                    "--collision.action", "none", "--time-to-teleport", "-1", *self.extra_sumo_args])
         for route in self.scen["routes"]:
             for edge in route["edges"]:
                 self.edge_length[edge] = sumo.lane.getLength(f"{edge}_0")

@@ -1,0 +1,269 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #road-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #road-head { position: absolute; left: 120px; top: 44px; }
+    #road-eyebrow { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #road-title { font-size: 56px; font-weight: 700; letter-spacing: -0.035em; margin-top: 10px; }
+    #road-clock { position: absolute; right: 120px; top: 56px; text-align: right; }
+    #road-clock .t { font-size: 44px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    #road-clock .k { font-size: 24px; color: #6e6e73; margin-top: 4px; }
+    .panel-label { position: absolute; left: 120px; font-size: 30px; font-weight: 700; letter-spacing: -0.015em; }
+    .panel-label span { display: block; font-size: 24px; font-weight: 400; color: #6e6e73; margin-top: 4px; letter-spacing: 0; }
+    .counter { position: absolute; right: 120px; text-align: right; }
+    .counter .v { font-size: 64px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .counter .k { font-size: 22px; color: #6e6e73; margin-top: 8px; }
+    #road-label-a { top: 200px; color: #6e6e73; }
+    #road-label-b { top: 610px; color: #0071e3; }
+    #road-count-a { top: 192px; }
+    #road-count-a .v { color: #6e6e73; }
+    #road-count-b { top: 602px; }
+    #road-count-b .v { color: #0071e3; }
+    #road-legend { position: absolute; left: 120px; bottom: 30px; display: flex; gap: 34px; font-size: 24px; color: #6e6e73; align-items: center; }
+    #road-legend i { display: inline-block; width: 26px; height: 14px; border-radius: 4px; margin-right: 10px; vertical-align: -1px; }
+    #road-note { position: absolute; right: 120px; bottom: 32px; font-size: 22px; color: #6e6e73; text-align: right; max-width: 1100px; line-height: 1.4; }
+    .callout { position: absolute; background: #1d1d1f; color: #ffffff; font-size: 23px; font-weight: 700; line-height: 1.3; padding: 14px 20px; border-radius: 16px; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    .callout:after { content: ""; position: absolute; width: 18px; height: 18px; background: #1d1d1f; transform: rotate(45deg); border-radius: 3px; }
+    .callout.left:after { left: -8px; top: 28px; }
+    .callout.right:after { right: -8px; top: 28px; }
+    .callout.down:after { left: 40px; bottom: -8px; }
+    #road-call-sign { left: 562px; top: 700px; }
+    #road-call-car { left: 780px; top: 712px; }
+    #road-call-recheck { left: 940px; top: 700px; }
+  </style>
+  <div id="root" data-composition-id="road" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <canvas id="road-canvas" width="1920" height="1080" data-layout-allow-overflow></canvas>
+    <div id="road-head" class="clip" data-start="0" data-duration="30.5">
+      <div id="road-eyebrow">Simulation · SUMO on the real road shape</div>
+      <div id="road-title">The same traffic, twice.</div>
+    </div>
+    <div id="road-clock" class="clip" data-start="0" data-duration="30.5">
+      <div class="t" id="road-clock-t">1:00</div>
+      <div class="k">simulated time · 4× speed</div>
+    </div>
+    <div id="road-label-a" class="panel-label clip" data-start="0" data-duration="30.5">Posted limit only<span>A 40 km/h sign. Nothing else.</span></div>
+    <div id="road-label-b" class="panel-label clip" data-start="0" data-duration="30.5">Radar sign on<span>It shows each fast driver their speed. Zero equipment in any car.</span></div>
+    <div id="road-count-a" class="counter clip" data-start="0" data-duration="30.5"><div class="v" id="road-count-a-v">–</div><div class="k" id="road-count-a-k">above the limit at the crossing</div></div>
+    <div id="road-count-b" class="counter clip" data-start="0" data-duration="30.5"><div class="v" id="road-count-b-v">–</div><div class="k" id="road-count-b-k">above the limit at the crossing</div></div>
+    <div id="road-legend" class="clip" data-start="0" data-duration="30.5">
+      <span><i style="background:#ff3b30"></i>Over 40 km/h right now</span>
+      <span><i style="background:#d1d1d6"></i>At or under the limit</span>
+    </div>
+    <div id="road-note" class="clip" data-start="0" data-duration="30.5">Placeholder traffic · driver response assumed (30% of warned drivers slow)</div>
+    <div id="road-call-sign" class="callout left clip" data-start="1.2" data-duration="6.2">Over 40? The sign lights at once with the driver's speed.</div>
+    <div id="road-call-car" class="callout down clip" data-start="9.4" data-duration="6.2">Some warned drivers ease off and turn grey.</div>
+    <div id="road-call-recheck" class="callout right clip" data-start="17.4" data-duration="6.2">A second radar re-measures every vehicle at the crossing.</div>
+  </div>
+  <script>
+    (function () {
+      const S = window.SIM;
+      const W = 1920, X0 = 120, X1 = 1800;
+      const VIEW_FROM = 185, VIEW_TO = 535;  // metres shown: radar line (210 m) to just past the crossing
+      const PX = (X1 - X0) / (VIEW_TO - VIEW_FROM);
+      const X = (m) => X0 + (m - VIEW_FROM) * PX;
+      const SPEEDUP = 4, SCENE = 30.5;
+      const LANE_H = 34, SHOULDER = 9, ROAD_H = 2 * LANE_H + 2 * SHOULDER;
+      const PANELS = { never: 490, always: 895 };  // road centre y
+      const LIMIT = S.limit_kmh;
+      const SIZES = { motorcycle: [2.2, 11], car: [4.4, 20], auto: [3.0, 17], truck: [9.0, 23], bus: [11.0, 23] };
+      const STRETCH = 1.7;  // drawn length = real length x this, so small vehicles stay readable
+      const canvas = document.getElementById("road-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Per run: vehicle tracks for interpolation, sign spans, recheck readings.
+      const runs = {};
+      for (const [mode, r] of Object.entries(S.runs)) {
+        const tracks = new Map();
+        for (const [t, id, pos, lane, kmh] of r.samples) {
+          if (!tracks.has(id)) tracks.set(id, { t: [], p: [], l: [], s: [] });
+          const k = tracks.get(id);
+          k.t.push(t); k.p.push(pos); k.l.push(lane); k.s.push(kmh);
+        }
+        const signs = r.signs.map(([t, until, text]) => ({ t, until, speed: (text.match(/(\d+)\s*km/) || [0, "–"])[1] }));
+        runs[mode] = { tracks, signs, readings: r.readings, vclass: r.vclass };
+      }
+
+      function at(k, t) {
+        const n = k.t.length;
+        if (t < k.t[0] || t > k.t[n - 1]) return null;
+        let lo = 0, hi = n - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (k.t[mid] <= t) lo = mid; else hi = mid; }
+        const f = k.t[hi] === k.t[lo] ? 0 : (t - k.t[lo]) / (k.t[hi] - k.t[lo]);
+        return { p: k.p[lo] + (k.p[hi] - k.p[lo]) * f, l: k.l[lo] + (k.l[hi] - k.l[lo]) * f, s: k.s[lo] + (k.s[hi] - k.s[lo]) * f };
+      }
+
+      function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+
+      function drawRoad(cy) {
+        const top = cy - ROAD_H / 2;
+        ctx.fillStyle = "#ececf0";                       // footpaths
+        ctx.fillRect(0, top - 14, W, 14); ctx.fillRect(0, top + ROAD_H, W, 14);
+        ctx.fillStyle = "#2c2c2e";                       // asphalt
+        ctx.fillRect(0, top, W, ROAD_H);
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(0, top + 5); ctx.lineTo(W, top + 5); ctx.moveTo(0, top + ROAD_H - 5); ctx.lineTo(W, top + ROAD_H - 5); ctx.stroke();
+        ctx.setLineDash([22, 18]); ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke(); ctx.setLineDash([]);
+        const zx = X(S.recheck_m) + 14;                  // the village crossing
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        for (let y = top + 9; y < top + ROAD_H - 9; y += 12) ctx.fillRect(zx, y, 30, 7);
+      }
+
+      function measureLine(m, cy, colour, label) {
+        const top = cy - ROAD_H / 2, x = X(m);
+        ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+        ctx.beginPath(); ctx.moveTo(x, top - 14); ctx.lineTo(x, top + ROAD_H + 14); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#6e6e73"; ctx.font = "500 20px Inter"; ctx.textAlign = "center";
+        ctx.fillText(label, x, top + ROAD_H + 40);
+      }
+
+      function post(x, cy, h) {
+        ctx.fillStyle = "#48484a";
+        ctx.fillRect(x - 3, cy - ROAD_H / 2 - 14 - h, 6, h);
+      }
+
+      function limitSign(x, y, r) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.lineWidth = r * 0.2; ctx.strokeStyle = "#e0281e"; ctx.stroke();
+        ctx.fillStyle = "#1d1d1f"; ctx.font = `700 ${Math.round(r * 0.9)}px Inter`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(LIMIT), x, y + 1); ctx.textBaseline = "alphabetic";
+      }
+
+      function radarSign(x, y, lit, speed, glow) {
+        const w = 178, h = 82;
+        ctx.save();
+        if (lit) { ctx.shadowColor = `rgba(255,184,0,${0.55 * glow})`; ctx.shadowBlur = 28; }
+        rrect(x - w / 2, y - h / 2, w, h, 14); ctx.fillStyle = "#1c1c1e"; ctx.fill();
+        ctx.restore();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#8e8e93"; ctx.font = "700 13px Inter"; ctx.fillText("YOUR SPEED", x, y - 22);
+        ctx.font = "800 34px Inter";
+        ctx.fillStyle = lit ? `rgba(255,184,0,${0.25 + 0.75 * glow})` : "#3a3a3c";
+        ctx.fillText(lit ? speed : "– –", x, y + 12);
+        ctx.font = "800 14px Inter";
+        ctx.fillStyle = lit ? `rgba(255,69,58,${0.25 + 0.75 * glow})` : "#3a3a3c";
+        ctx.fillText("SLOW DOWN", x, y + 32);
+      }
+
+      function recheckUnit(x, y) {
+        rrect(x - 24, y - 20, 48, 40, 10); ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = "#d1d1d6"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = "#0071e3"; ctx.fill();
+        ctx.fillStyle = "#6e6e73"; ctx.font = "600 20px Inter"; ctx.textAlign = "right"; ctx.fillText("Recheck", x - 36, y + 7);
+      }
+
+      function bubble(x, y, kmh, alpha) {
+        const over = kmh > LIMIT, text = `${Math.round(kmh)} km/h`;
+        ctx.font = "700 20px Inter";
+        const w = ctx.measureText(text).width + 28, h = 38;
+        ctx.globalAlpha = alpha;
+        rrect(x - w / 2, y - h, w, h, 19); ctx.fillStyle = over ? "#ff3b30" : "#ffffff"; ctx.fill();
+        if (!over) { ctx.lineWidth = 2; ctx.strokeStyle = "#d1d1d6"; ctx.stroke(); }
+        ctx.fillStyle = over ? "#ffffff" : "#1d1d1f"; ctx.textAlign = "center"; ctx.fillText(text, x, y - 12);
+        ctx.globalAlpha = 1;
+      }
+
+      function vehicle(x, y, vclass, over) {
+        const [len, wid] = SIZES[vclass] || SIZES.car;
+        const L = len * PX * STRETCH, Wd = wid;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+        rrect(x - L, y - Wd / 2, L, Wd, Math.min(5, Wd / 2.5));
+        ctx.fillStyle = over ? "#ff3b30" : "#f2f2f7"; ctx.fill();
+        ctx.restore();
+        if (vclass !== "motorcycle") {                   // cabin glass, towards the front (right)
+          const cx = x - L * 0.62, cw = L * 0.34;
+          rrect(cx, y - Wd / 2 + 3, cw, Wd - 6, 3);
+          ctx.fillStyle = over ? "#b3261e" : "#aeaeb2"; ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(x - L * 0.45, y, 3.2, 0, Math.PI * 2); ctx.fillStyle = over ? "#7f1d17" : "#636366"; ctx.fill();
+        }
+      }
+
+      function edgeFade() {
+        for (const [x0, x1] of [[0, 150], [W, W - 150]]) {
+          const g = ctx.createLinearGradient(x0, 0, x1, 0);
+          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), 380, 150, 600);
+        }
+      }
+
+      function counter(mode, simT) {
+        const rs = runs[mode].readings.filter((r) => r[0] <= simT);
+        const over = rs.filter((r) => r[1] > LIMIT).length;
+        const id = mode === "never" ? "a" : "b";
+        document.getElementById(`road-count-${id}-v`).textContent = rs.length ? `${Math.round(100 * over / rs.length)}%` : "–";
+        document.getElementById(`road-count-${id}-k`).textContent =
+          `above the limit at the crossing · ${rs.length} vehicle${rs.length === 1 ? "" : "s"} so far`;
+        return rs;
+      }
+
+      function draw(local) {
+        const simT = Math.min(S.t_from + local * SPEEDUP, S.t_to);
+        ctx.clearRect(0, 0, W, 1080);
+        for (const [mode, cy] of Object.entries(PANELS)) {
+          const run = runs[mode], top = cy - ROAD_H / 2;
+          drawRoad(cy);
+          const lineColour = mode === "always" ? "#0071e3" : "#aeaeb2";
+          measureLine(S.sign_m - S.measure_offset_m, cy, lineColour, "radar reads here");
+          measureLine(S.recheck_m - S.measure_offset_m, cy, "#0071e3", "recheck reads here");
+          for (const [id, k] of run.tracks) {           // lane 0 is the kerb lane: top, as traffic keeps left
+            const s = at(k, simT);
+            if (s) vehicle(X(s.p), cy - LANE_H / 2 + s.l * LANE_H, run.vclass[id], s.s > LIMIT);
+          }
+          // the sign unit
+          const sx = X(S.sign_m);
+          if (mode === "always") {
+            post(sx, cy, 70);
+            const lit = run.signs.find((g) => g.t <= simT && simT < g.until);
+            const glow = lit ? Math.min(1, (simT - lit.t) / 0.4) : 0;
+            radarSign(sx, top - 14 - 70 - 30, !!lit, lit ? lit.speed : "", glow);
+            limitSign(sx - 128, top - 14 - 70 - 30, 26);
+            post(sx - 128, cy, 70);
+          } else {
+            post(sx, cy, 70);
+            limitSign(sx, top - 14 - 70 - 30, 32);
+          }
+          // the recheck unit and its latest reading
+          const rx = X(S.recheck_m);
+          post(rx, cy, 58);
+          recheckUnit(rx, top - 14 - 58 - 20);
+          const recent = run.readings.filter((r) => r[0] <= simT && simT - r[0] < 3.2);
+          if (recent.length) {
+            const r = recent[recent.length - 1], age = simT - r[0];
+            const alpha = age < 0.3 ? age / 0.3 : age > 2.4 ? Math.max(0, (3.2 - age) / 0.8) : 1;
+            bubble(X(S.recheck_m - S.measure_offset_m), top - 22 - 4 * Math.min(1, age / 0.3), r[1], alpha);
+          }
+          counter(mode, simT);
+        }
+        edgeFade();
+        const m = Math.floor(simT / 60), sec = Math.floor(simT % 60);
+        document.getElementById("road-clock-t").textContent = `${m}:${String(sec).padStart(2, "0")}`;
+      }
+
+      const state = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(state, { t: SCENE, duration: SCENE, ease: "none", onUpdate: () => draw(state.t) }, 0);
+      for (const id of ["#road-call-sign", "#road-call-car", "#road-call-recheck"]) {
+        const start = parseFloat(document.querySelector(id).dataset.start);
+        tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, start);
+        tl.to(id, { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" }, start + 5.7);
+      }
+      tl.fromTo(["#road-head", "#road-clock", ".panel-label", ".counter", "#road-legend", "#road-note"],
+                { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+      tl.fromTo("#road-canvas", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+      tl.to("#root", { opacity: 0, duration: 0.4, ease: "power2.in" }, SCENE - 0.4);
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["road-fonts"] = Promise.all([
+        document.fonts.load("800 34px Inter"), document.fonts.load("700 20px Inter"), document.fonts.load("500 20px Inter"),
+      ]).then(() => draw(state.t));
+      window.__timelines["road"] = tl;
+      draw(0);
+    })();
+  </script>
+</template>

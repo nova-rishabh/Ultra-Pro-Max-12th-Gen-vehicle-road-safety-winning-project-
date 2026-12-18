@@ -1,0 +1,61 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; padding: 150px 160px 0; }
+    #result-eyebrow { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #result-title { font-size: 76px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; margin-top: 14px; }
+    .result-row { position: absolute; left: 160px; right: 160px; height: 150px; }
+    #result-row-off { top: 440px; }
+    #result-row-on { top: 640px; }
+    .result-name { font-size: 30px; font-weight: 700; }
+    .result-name span { font-weight: 400; color: #6e6e73; font-size: 26px; margin-left: 14px; }
+    .result-track { position: absolute; left: 0; top: 56px; width: 1240px; height: 64px; border-radius: 32px; background: #f5f5f7; overflow: hidden; }
+    .result-fill { position: absolute; left: 0; top: 0; height: 64px; border-radius: 32px; transform-origin: left center; }
+    #result-fill-off { background: #c7c7cc; }
+    #result-fill-on { background: #0071e3; }
+    .result-num { position: absolute; left: 1290px; top: 30px; font-size: 104px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    #result-num-off { color: #8e8e93; }
+    #result-num-on { color: #0071e3; }
+    #result-note { position: absolute; left: 160px; right: 160px; bottom: 86px; font-size: 28px; line-height: 1.45; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="result" data-width="1920" data-height="1080">
+    <div id="result-eyebrow" class="clip" data-start="0.1" data-duration="9.9">Result</div>
+    <div id="result-title" class="clip" data-start="0.2" data-duration="9.8">Above the limit at the crossing</div>
+    <div id="result-row-off" class="result-row clip" data-start="0.5" data-duration="9.5" data-hold>
+      <div class="result-name">Posted limit only<span id="result-range-off"></span></div>
+      <div class="result-track"><div id="result-fill-off" class="result-fill"></div></div>
+      <div id="result-num-off" class="result-num">0%</div>
+    </div>
+    <div id="result-row-on" class="result-row clip" data-start="0.9" data-duration="9.1" data-hold>
+      <div class="result-name">Radar sign on<span id="result-range-on"></span></div>
+      <div class="result-track"><div id="result-fill-on" class="result-fill"></div></div>
+      <div id="result-num-on" class="result-num">0%</div>
+    </div>
+    <div id="result-note" class="clip" data-start="1.6" data-duration="8.4"></div>
+  </div>
+  <script>
+    (function () {
+      const s = window.SIM.summary, TRACK = 1240;
+      const pct = (x) => `${Math.round(100 * x)}%`;
+      const lo = s.sensitivity[0], hi = s.sensitivity[s.sensitivity.length - 1];
+      document.getElementById("result-fill-off").style.width = `${TRACK * s.off}px`;
+      document.getElementById("result-fill-on").style.width = `${TRACK * s.on}px`;
+      document.getElementById("result-range-off").textContent = `${pct(s.off_range[0])} to ${pct(s.off_range[1])} across ${s.seeds} seeds`;
+      document.getElementById("result-range-on").textContent = `${pct(s.on_range[0])} to ${pct(s.on_range[1])} across ${s.seeds} seeds`;
+      document.getElementById("result-note").textContent =
+        `Simulation, ${s.seeds} seeds, placeholder traffic. Driver response assumed: ${Math.round(100 * window.SIM.driver_response)}% ` +
+        `of warned drivers slow down. At ${pct(lo[0])} to ${pct(hi[0])}, the sign-on share is ${pct(lo[1])} to ${pct(hi[1])}.`;
+      const num = { off: { v: 0 }, on: { v: 0 } };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(["#result-eyebrow", "#result-title"], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.1);
+      for (const [key, at] of [["off", 0.5], ["on", 0.9]]) {
+        tl.fromTo(`#result-row-${key}`, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, at);
+        tl.fromTo(`#result-fill-${key}`, { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: "power3.inOut" }, at + 0.2);
+        tl.fromTo(num[key], { v: 0 }, { v: s[key], duration: 1.3, ease: "power3.inOut",
+          onUpdate: () => { document.getElementById(`result-num-${key}`).textContent = pct(num[key].v); } }, at + 0.2);
+      }
+      tl.fromTo("#result-note", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 1.6);
+      tl.to("#root", { opacity: 0, duration: 0.4, ease: "power2.in" }, 9.6);
+      window.__timelines["result"] = tl;
+    })();
+  </script>
+</template>
