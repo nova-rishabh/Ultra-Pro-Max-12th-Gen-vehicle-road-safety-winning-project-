@@ -1,4 +1,4 @@
-"""Sweeps: python sim/experiments.py mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
+"""Sweeps: python sim/experiments.py crossing|recheck|mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
 Writes results/<name>.csv and .png (TRD section 6). T23.
 
 Every row carries `placeholder`: True while the road network or the traffic is a placeholder.
@@ -178,7 +178,53 @@ def exp_rain(opts: argparse.Namespace) -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------------- crossing and recheck (FINAL_PLAN M2, M3)
+
+CROSSING_MODES = ["never", "always"]  # posted limit only, then the radar sign on; zero in-car receivers
+
+
+def crossing_base() -> dict[str, Any]:
+    """The crossing runs: a sign unit and a recheck unit, no FASTag anywhere (FINAL_PLAN section 1)."""
+    return {"crossing.enabled": True, "stretch.units": 2, "fastag.read_p": 0.0}
+
+
+def driver_label() -> str:
+    d = load_config()["drivers"]
+    return (f"Driver response is a simulation assumption: {d['true_compliance']:.0%} of warned drivers slow to "
+            f"{d['slow_target_low']:.0%} to {d['slow_target_high']:.0%} of the limit (docs/ASSUMPTIONS.md)")
+
+
+def exp_crossing(opts: argparse.Namespace) -> list[dict]:
+    """The same traffic twice per seed: posted limit only, then the radar sign on."""
+    grid = [{**crossing_base(), "crossing.sign": mode} for mode in CROSSING_MODES]
+    speeds: list[dict] = []
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        mode = settings["crossing.sign"]
+        speeds.extend({"sign": mode, "seed": seed, "speed_kmh": e["speed_kmh"]}
+                      for e in scoring._recheck_passes(r))
+        return [{"sign": mode, "seed": seed, **scoring.score_crossing(r)}]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "crossing.csv", out)
+    write_csv(RESULTS / "crossing_speeds.csv", speeds)
+    crossing_chart(out, speeds)
+    return out
+
+
+def exp_recheck(opts: argparse.Namespace) -> list[dict]:
+    """One run per seed with alternating sign-on and sign-off windows, scored by window."""
+    grid = [{**crossing_base(), "crossing.sign": "windows"}]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"seed": seed, **row} for row in scoring.score_recheck(r)]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "recheck.csv", out)
+    recheck_chart(out)
+    return out
+
+
 EXPERIMENTS: dict[str, Callable[[argparse.Namespace], list[dict]]] = {
+    "crossing": exp_crossing, "recheck": exp_recheck,
     "fines": exp_fines, "measure": exp_measure, "mix": exp_mix,
     "offline": exp_offline, "rain": exp_rain, "wrongway": exp_wrongway,
 }
@@ -236,6 +282,80 @@ def chart(name: str, rows: list[dict], x: str, ys: list[str], xlabel: str, ylabe
     ax.legend()
     fig.tight_layout()
     fig.savefig(RESULTS / f"{name}.png", dpi=150)
+    plt.close(fig)
+
+
+SIGN_COLOURS = {"never": "#7a7a7a", "always": "#d97706", False: "#7a7a7a", True: "#d97706"}  # grey off, amber on
+SIGN_NAMES = {"never": "Posted limit only", "always": "Radar sign on", False: "Sign-off windows",
+              True: "Sign-on windows"}
+
+
+def _footer(fig: Any, rows: list[dict]) -> None:
+    traffic = "PLACEHOLDER traffic (not measured)" if rows and rows[0].get("placeholder") else "measured traffic"
+    fig.text(0.01, 0.01, f"Simulation, NH-503 village road, {traffic}. {driver_label()}.",
+             fontsize=6.5, color="#444444", wrap=True)
+
+
+def crossing_chart(rows: list[dict], speeds: list[dict]) -> None:
+    import matplotlib  # noqa: PLC0415
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: PLC0415
+
+    limit = load_config()["rules"]["limit_kmh"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.4), gridspec_kw={"width_ratios": [3, 2]})
+    bins = list(range(10, 95, 5))
+    for mode in CROSSING_MODES:
+        vals = [s["speed_kmh"] for s in speeds if s["sign"] == mode]
+        left.hist(vals, bins=bins, histtype="step", linewidth=2, color=SIGN_COLOURS[mode],
+                  label=f"{SIGN_NAMES[mode]} ({len(vals)} readings)")
+    left.axvline(limit, color="#b00020", linestyle="--", linewidth=1)
+    left.text(limit + 1, left.get_ylim()[1] * 0.92, f"limit {limit:.0f}", color="#b00020", fontsize=8)
+    left.set_xlabel("Speed at the crossing, recheck sensor (km/h)")
+    left.set_ylabel("Vehicles, all seeds")
+    left.legend(fontsize=8, frameon=False)
+    for i, mode in enumerate(CROSSING_MODES):
+        vals = [100 * r["share_over"] for r in rows if r["sign"] == mode and not math.isnan(r["share_over"])]
+        right.scatter([i] * len(vals), vals, color=SIGN_COLOURS[mode], alpha=0.6, s=18)
+        if vals:
+            right.hlines(sum(vals) / len(vals), i - 0.25, i + 0.25, color=SIGN_COLOURS[mode], linewidth=3)
+    right.set_xticks(range(len(CROSSING_MODES)), [SIGN_NAMES[m] for m in CROSSING_MODES], fontsize=8)
+    right.set_xlim(-0.6, len(CROSSING_MODES) - 0.4)
+    right.set_ylim(bottom=0)
+    right.set_ylabel("Share above the limit at the crossing (%)\none dot per seed, bar = mean")
+    for ax in (left, right):
+        ax.grid(alpha=0.3)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.suptitle("Same traffic, sign off then on: crossing speeds with the radar sign and zero in-car receivers",
+                 fontsize=10)
+    _footer(fig, rows)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(RESULTS / "crossing.png", dpi=150)
+    plt.close(fig)
+
+
+def recheck_chart(rows: list[dict]) -> None:
+    import matplotlib  # noqa: PLC0415
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: PLC0415
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.2))
+    for ax, key, label in ((left, "share_over", "Share above the limit (%)"),
+                           (right, "mean_kmh", "Mean crossing speed (km/h)")):
+        for i, state in enumerate((False, True)):
+            scale = 100 if key == "share_over" else 1
+            vals = [scale * r[key] for r in rows if r["sign_on"] is state and not math.isnan(r[key])]
+            ax.scatter([i] * len(vals), vals, color=SIGN_COLOURS[state], alpha=0.6, s=18)
+            if vals:
+                ax.hlines(sum(vals) / len(vals), i - 0.25, i + 0.25, color=SIGN_COLOURS[state], linewidth=3)
+        ax.set_xticks([0, 1], [SIGN_NAMES[False], SIGN_NAMES[True]], fontsize=8)
+        ax.set_xlim(-0.6, 1.6)
+        ax.set_ylabel(f"{label}\none dot per seed, bar = mean")
+        ax.grid(alpha=0.3)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.suptitle("Recheck at the crossing, all vehicles: sign-on windows against sign-off windows", fontsize=10)
+    _footer(fig, rows)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(RESULTS / "recheck.png", dpi=150)
     plt.close(fig)
 
 
