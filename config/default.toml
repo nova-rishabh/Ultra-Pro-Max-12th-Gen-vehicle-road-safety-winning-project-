@@ -80,6 +80,36 @@ loss = 0.05               # assumption, swept 0 to 0.2
 retries = 3               # design
 backoff_s = 2.0           # design
 
+[radio_load]
+# FINAL_PLAN M4: ESP-NOW between retrofit boxes, LoRa between sign units. sim/radio_load.py
+vehicles = [50, 100, 200, 500]   # design: vehicles in radio range of each other (Angad sir: test about 500)
+bitrate_bps = 1000000.0   # ESP-NOW default PHY rate, 1 Mbit/s (Espressif docs; docs/SOURCES.md)
+preamble_s = 0.000192     # 802.11b long PLCP preamble and header, 192 us (IEEE 802.11)
+mac_overhead_bytes = 43   # assumption: 24-byte MAC header, 4-byte FCS, 15 bytes of ESP-NOW action-frame fields
+alert_bytes = 30          # design: 14-byte alert header (TRD section 13) + 16-byte payload
+seconds = 30.0            # simulated seconds per run; alerts made after seconds - lifetime are not scored
+rate_highest = 0.02       # assumption: alerts per vehicle per second (oncoming at a bend)
+rate_high = 0.05          # assumption (slow vehicle in fog, hazard ahead)
+rate_medium = 0.1         # assumption (speed advisory passed on)
+rate_low = 0.5            # assumption (statistics and logs)
+beacon_hz = 10.0          # contrast case only: continuous position broadcasting, Low priority (Angad sir's warning)
+life_highest = 2.0        # design: alert lifetime (s) by priority
+life_high = 5.0
+life_medium = 10.0
+life_low = 10.0
+cw_fifo = 16              # assumption: contention window without priorities (slots; send with probability 1/cw)
+cw_highest = 2            # design: with priorities, shorter windows for higher levels (like Wi-Fi EDCA)
+cw_high = 4
+cw_medium = 16
+cw_low = 32
+backoff_max_stage = 6     # design: after each collision a vehicle doubles its window, up to 2^6 times (like Wi-Fi)
+channels = 3              # design: 2.4 GHz channels 1, 6 and 11 do not overlap
+tdma_slots = 200          # design: time-slot mode, slots per frame; each vehicle draws its own slot at random
+tdma_send_p = 0.5         # design: in its own slot a vehicle sends with this probability, so two sharing a slot can't collide forever
+lora_alert_bytes = 16     # design: sign-unit alert over LoRa (14-byte header + 2-byte payload)
+lora_sfs = [7, 8, 9, 10, 11, 12]
+duty_cycle = 0.01         # PLACEHOLDER until the DoT 2021 rule is read (docs/SOURCES.md)
+
 [sim]
 step_s = 0.1
 volume_factor = 1.0        # design: multiplies every class's hourly volume (fines experiment runs x1 and x2)
