@@ -2,7 +2,7 @@
 
 **A radar sign that warns every driver at a rural crossing, a second sensor that checks whether they slowed, and a low-cost ESP32 box that passes hazard alerts between vehicles without mobile data.** Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT). Theme 1: Safer speeds on rural roads and highways.
 
-> **What is real and what is simulated.** Every result below comes from a SUMO simulation of a real road (NH-503 near Una, Himachal Pradesh, from OpenStreetMap) with **placeholder traffic**, or from a radio model. We filmed no road footage, and no hardware has been built: the ESP32 firmware is written but not yet compiled, and untested on boards. Driver response to the sign is an assumption taken from published studies, and every chart says so. The design we build to is [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md).
+> **What is real and what is simulated.** Every result below comes from a SUMO simulation of a real road (NH-503 near Una, Himachal Pradesh, from OpenStreetMap) with **placeholder traffic**, or from a radio model. We filmed no road footage, and no hardware has been built: the ESP32 firmware compiles (PlatformIO, ESP32 DevKit) but is untested on boards. Driver response to the sign is an assumption taken from published studies, and every chart says so. The design we build to is [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md).
 
 ## 1. Theme and problem
 
@@ -59,7 +59,7 @@ python sim/radio_load.py                  # results/radio_load.csv, lora_budget.
 
 Rebuild the results site with `python dashboard/static_site.py` (writes `site/`). One run you can look at: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set 'crossing.sign="always"'`. Dashboard: `streamlit run dashboard/app.py`.
 
-Firmware (not yet compiled; needs the PlatformIO ESP32 toolchain): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org).
+Firmware (compiles; untested on boards): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org).
 
 ## 5. Data and components
 

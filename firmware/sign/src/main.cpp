@@ -1,6 +1,6 @@
 // Radar sign unit (FINAL_PLAN S3). Warns at once: the first radar reading over the limit lights
 // the "SLOW DOWN" panel and shows the driver's speed. Also sends a Medium-priority speed advisory
-// over LoRa (SX1262, 866 MHz) to the next unit. Compile-only; untested on hardware.
+// over LoRa (SX1262, 866 MHz) to the next unit. Compiles; untested on hardware.
 //
 // Radar input: the HLK-LD2451's binary frame format has not been checked against its manual, so this
 // firmware reads ASCII lines "<speed km/h>,<distance m>\n" on the radar UART (a USB-serial adapter can
@@ -64,13 +64,13 @@ void sendAdvisory(float speedKmh) {
   if (millis() - windowStartMs > AIRTIME_WINDOW_MS) { windowStartMs = millis(); airtimeUsedMs = 0; }
   uint32_t onAirMs = radio.getTimeOnAir(n) / 1000;
   if (airtimeUsedMs + onAirMs > DUTY_CYCLE * AIRTIME_WINDOW_MS) {
-    Serial.printf("TX,%lu,%08lx,%u,%u,skipped-duty-cycle\n", (unsigned long)millis(), (unsigned long)unitId, a.seq, alert::MEDIUM);
+    Serial.printf("TX,%lu,%08lx,%u,%u,skipped-duty-cycle\n", (unsigned long)millis(), (unsigned long)unitId, a.seq, alert::P_MEDIUM);
     return;
   }
   airtimeUsedMs += onAirMs;
   int state = radio.transmit(buf, n);
   Serial.printf("TX,%lu,%08lx,%u,%u,%s\n", (unsigned long)millis(), (unsigned long)unitId, a.seq,
-                alert::MEDIUM, state == RADIOLIB_ERR_NONE ? "ok" : "fail");
+                alert::P_MEDIUM, state == RADIOLIB_ERR_NONE ? "ok" : "fail");
 }
 
 void setup() {

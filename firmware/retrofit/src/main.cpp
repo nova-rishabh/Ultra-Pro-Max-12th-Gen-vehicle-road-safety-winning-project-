@@ -74,7 +74,7 @@ void show(const alert::Alert* a) {
   // No alert held means no information, not "all clear".
   oled.print(a ? label(a->type) : "No alerts\nreceived.\nDrive with care.");
   oled.display();
-  digitalWrite(PIN_BUZZER, a && alert::priorityOf(a->type) <= alert::HIGH && (millis() / BEEP_MS) % 2);
+  digitalWrite(PIN_BUZZER, a && alert::priorityOf(a->type) <= alert::P_HIGH && (millis() / BEEP_MS) % 2);
 }
 
 void setup() {

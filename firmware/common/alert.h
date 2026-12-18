@@ -7,7 +7,7 @@
 namespace alert {
 
 enum Type : uint8_t { ONCOMING_AT_BEND = 1, SLOW_VEHICLE_IN_FOG = 2, HAZARD_AHEAD = 3, SPEED_ADVISORY = 4, STATISTICS = 5 };
-enum Priority : uint8_t { HIGHEST = 0, HIGH = 1, MEDIUM = 2, LOW = 3 };
+enum Priority : uint8_t { P_HIGHEST = 0, P_HIGH = 1, P_MEDIUM = 2, P_LOW = 3 };  // P_ prefix: Arduino defines HIGH and LOW as macros
 
 constexpr size_t HEADER_BYTES = 14;
 constexpr size_t MAX_PAYLOAD = 32;
@@ -16,10 +16,10 @@ constexpr uint8_t HELD = 16;  // alerts a receiver keeps for duplicate checks
 
 inline Priority priorityOf(uint8_t type) {
   switch (type) {
-    case ONCOMING_AT_BEND: return HIGHEST;
-    case SLOW_VEHICLE_IN_FOG: case HAZARD_AHEAD: return HIGH;
-    case SPEED_ADVISORY: return MEDIUM;
-    default: return LOW;
+    case ONCOMING_AT_BEND: return P_HIGHEST;
+    case SLOW_VEHICLE_IN_FOG: case HAZARD_AHEAD: return P_HIGH;
+    case SPEED_ADVISORY: return P_MEDIUM;
+    default: return P_LOW;
   }
 }
 
