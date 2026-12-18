@@ -119,7 +119,7 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 - Interactive crossing simulator: replays 16 SUMO vehicles (sign off, and on at 20/30/50% driver response), with driver view, side-by-side compare, radar faults, rain, hazard relay, and a priorities and radio-load panel from `results/`. https://vehilink.vercel.app/simulator/ (also embedded on the results site). Source: `simulator/index.html`, data from `python sim/simulator_data.py`
 - Crossing animation: `animation/` (HyperFrames). Rebuild with `python sim/animation_data.py`, then `npx hyperframes render` in `animation/`
 - 2-minute video: [TBD, link after the final cut on Sun 20 Dec]
-- Deck (10 slides): [TBD]
+- [Pitch deck (PDF, 10 slides)](docs/VehiLink_Standalone.pdf) · [Editable PowerPoint](docs/VehiLink_Standalone.pptx)
 - Design and plan: [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md), [docs/TRD.md](docs/TRD.md), [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md), [docs/SOURCES.md](docs/SOURCES.md)
 
 ## 8. Team
