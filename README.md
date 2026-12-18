@@ -44,7 +44,7 @@ Tested on Linux with Python 3.11. SUMO installs from pip (about 1.4 GB). Run eve
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                             # 206 pass, 1 skipped
+pytest                             # 210 pass, 1 skipped
 ```
 
 Reproduce every result in section 6 (a few minutes on 12 threads):
@@ -116,7 +116,7 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 ## 7. Demo and pitch links
 
 - Results site (static copy of the dashboard, with the crossing animation): https://vehilink.vercel.app
-- Interactive crossing simulator: replays 16 SUMO vehicles (sign off, and on at 20/30/50% driver response), with driver view, side-by-side compare, radar faults, rain, hazard relay, and a priorities and radio-load panel from `results/`. `simulator/index.html`, data from `python sim/simulator_data.py`; also on the results site
+- Interactive crossing simulator: replays 16 SUMO vehicles (sign off, and on at 20/30/50% driver response), with driver view, side-by-side compare, radar faults, rain, hazard relay, and a priorities and radio-load panel from `results/`. https://vehilink.vercel.app/simulator/ (also embedded on the results site). Source: `simulator/index.html`, data from `python sim/simulator_data.py`
 - Crossing animation: `animation/` (HyperFrames). Rebuild with `python sim/animation_data.py`, then `npx hyperframes render` in `animation/`
 - 2-minute video: [TBD, link after the final cut on Sun 20 Dec]
 - Deck (10 slides): [TBD]

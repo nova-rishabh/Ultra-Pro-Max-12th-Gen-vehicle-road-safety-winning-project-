@@ -1,5 +1,7 @@
 # Build plan
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (FASTag identity, violation records and the mix, measure and fines experiments). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT). Theme 1: Safer speeds on rural roads and highways.
 Last updated: Mon 14 Dec 2026, night. Change this file only through a line in [DECISIONS.md](DECISIONS.md).
 

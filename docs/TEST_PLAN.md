@@ -1,5 +1,7 @@
 # Test plan
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (checks for false fines and FASTag matching; the current test count is in the README). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 How we know each part works. Unit tests live in `tests/` and run with `pytest`. Design in [TRD.md](TRD.md).
 
 ## 1. Unit tests (velink/, write them before or with the code)

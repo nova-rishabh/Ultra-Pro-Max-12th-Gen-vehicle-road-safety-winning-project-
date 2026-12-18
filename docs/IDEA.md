@@ -1,5 +1,7 @@
 # The idea, in the 8 parts the organisers ask for
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (working name VE Link, FASTag violation records and fines). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Status: **first draft.** Aaryav polishes the wording, Rishabh approves. Gaps marked [TBD] are filled from `results/` or the cost table, never guessed. Working name: VE Link.
 
 ## 1. Theme

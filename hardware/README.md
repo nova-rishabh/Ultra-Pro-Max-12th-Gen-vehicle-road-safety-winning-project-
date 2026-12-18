@@ -1,6 +1,6 @@
 # Hardware: parts, wiring and bench test
 
-**Status: designed, not built.** No one on the team is building boards (FINAL_PLAN section 9). The firmware in [`firmware/`](../firmware) is written for these parts and is untested on hardware. There are no build photos.
+**Status: designed, not built.** No one on the team is building boards (FINAL_PLAN section 9). The firmware in [`firmware/`](../firmware) is written for these parts. It compiles with PlatformIO but is untested on boards. There are no build photos.
 
 ## Parts and prices
 

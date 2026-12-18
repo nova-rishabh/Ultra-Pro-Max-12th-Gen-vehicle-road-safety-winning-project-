@@ -1,5 +1,7 @@
 # PRD: VE Link (working name)
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (working name VE Link, FASTag violation records and false-fine targets). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Product requirements. What we build, for whom, and what counts as done. How we build it is in [TRD.md](TRD.md). Schedule in [PLAN.md](PLAN.md) and [TASKS.md](TASKS.md).
 
 Version 1.0, Mon 14 Dec 2026. Owner of this file: Rishabh (changes through [DECISIONS.md](DECISIONS.md)).

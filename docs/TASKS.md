@@ -1,5 +1,7 @@
 # Task list
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (tasks for the FASTag and fines design). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Every task, its owner, its day and what "done" means. Tick the box in the same pull request that finishes the task. Design: [TRD.md](TRD.md). Tests: [TEST_PLAN.md](TEST_PLAN.md).
 
 Owners: **S** Shaurya (code), **A** Aaryav (creative and everything else), **R** Rishabh (review, merge, submit).

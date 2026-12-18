@@ -1,5 +1,7 @@
 # What already exists, and what is ours
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (working name VE Link and a warn-then-fine design; the part-by-part survey is still valid). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Checked 15 Dec 2026 from web searches. Most sources were read as search summaries, not opened in full; treat each as a lead to confirm before quoting it in the deck.
 
 ## Summary
