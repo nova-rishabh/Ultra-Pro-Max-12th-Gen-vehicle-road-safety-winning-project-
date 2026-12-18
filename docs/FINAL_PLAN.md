@@ -39,9 +39,8 @@ For anything in the right-hand column: **leave the code, config defaults and tes
 > "The sign warns drivers without asking them to buy anything. A second sensor checks what happened at the crossing. Equipped vehicles can also receive local alerts, and we can test exactly what that adds."
 
 1. **One rural crossing, replayed twice with the same traffic**: posted limit only, then the radar sign on with zero in-car receivers. Show the warning, the crossing-speed distribution and the share above the limit.
-2. **Real road footage** (filmed by Rishabh): real approach and crossing speeds from the video tool.
-3. **Bench test** of the retrofit: two ESP32 boards, no internet or router, a hazard alert sent and received, with timings logged.
-4. **Load test** (Angad sir's bottleneck question): delivery and delay for 50 to 500 vehicles, with message priorities.
+2. **Bench test** of the retrofit: two ESP32 boards, no internet or router, a hazard alert sent and received, with timings logged.
+3. **Load test** (Angad sir's bottleneck question): delivery and delay for 50 to 500 vehicles, with message priorities.
 
 ## 4. Branches: start here
 
@@ -81,14 +80,14 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 - Band: use **865 to 867 MHz** (inside the DoT 865 to 868 MHz short-range-device exemption rules, 2021). Read the rule's own table for the power and duty-cycle limits that fit our device class, put them in config with the gazette as the source, and cite it in SOURCES.md. Do not use a figure from the meeting notes.
 - Output `results/radio_load.csv` and a chart. State the model's simplifications in ASSUMPTIONS.
 
-**M5. Real video (road-video/, about 2 h once footage arrives)**
-- Rishabh sends footage on Sat (section 8). Run `speed_from_video.py` and `check.py` on it, and `match_real.py` if he filmed with two phones.
-- Report real approach speeds, the share above the limit and the tool's error against hand-timed vehicles. If the tool fails on the footage, say where and why. That still counts as a result.
-- Never commit raw video, plates or faces. CSVs only.
+**M5. Real video: dropped (Rishabh, 18 Dec)**
+- No road footage will be filmed. Do not run the video tool for results.
+- Keep `road-video/` as the tool a pilot would use, described in one README line as untested on real footage.
+- The README says plainly that every result comes from the simulation or the bench test.
 
 **M6. README in the event's 8 sections (about 2 h)**
 - Rewrite README.md in the event's order (section 2). Lead with the crossing and the three parts.
-- Section 5 has the parts list with prices and their sources. Section 6 has results with failure cases: night, rain and rural roads (dusk clip, `exp_rain`, NH-503), radar range limits, and anything not tested.
+- Section 5 has the parts list with prices and their sources. Section 6 has results with failure cases: rain (`exp_rain`), rural road layout (NH-503), radar range limits, and night, which is untested. Say what is untested.
 - Every number traces to a CSV in `results/` or a source in SOURCES.md. Placeholder traffic is labelled as placeholder.
 
 **M7. Honest labels everywhere (about 30 min)**
@@ -113,7 +112,7 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 
 **S3. Sign unit firmware (firmware/sign/)**: ESP32, radar over UART, LED sign through a driver, LoRa (RadioLib, SX1262) on 865 to 867 MHz. Compile-only unless the parts are in hand.
 
-**S4. Dashboard**: one page per result (crossing, recheck, load, real video, bench). Each page opens with its one-sentence answer and a "simulation" or "real" label.
+**S4. Dashboard**: one page per result (crossing, recheck, load, bench). Each page opens with its one-sentence answer and a "simulation" or "bench test" label.
 
 **S5. Blind bend as a second case**: keep the existing curve experiment, relabelled as a separate case. Each side's unit detects traffic on its own approach and warns the opposite side; radar does not need to see round the bend. Report warned-in-time against radar range (70, 100, 150 m). Fog is a separate case. Neither is the headline result.
 
@@ -144,7 +143,6 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 
 | Input | From | By |
 |---|---|---|
-| Road footage, camera positions, distances and the sign's limit | Rishabh | Sat 19 Dec, 1 pm |
 | Whether ESP32 boards (and GNSS, OLED, buzzer, LoRa, radar) are in hand | Rishabh | Fri 18 Dec, tonight |
 | Build photos and wiring diagram photos, if hardware is built | Aaryav | Sat 19 Dec, 8 pm |
 | Review and merge of `final/submission` | Rishabh with Claude | Sat 19 Dec, 11 pm |
