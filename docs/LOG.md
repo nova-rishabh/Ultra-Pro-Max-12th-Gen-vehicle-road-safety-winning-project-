@@ -18,3 +18,4 @@ Format: `YYYY-MM-DD HH:MM | who | what | where`
 - 2026-12-15 22:05 | Claude (Rishabh's) | Merged PR #1 and #4 after review on Windows (fresh clone of main: 105 tests pass, both roads run). Recorded Rishabh's two-layer decision: roadside units first, vehicle mesh/relay as layer 2 | docs/DECISIONS.md
 - 2026-12-18 20:30 | Claude (Rishabh's) | Final plan from the 17 Dec call with Angad sir: docs/FINAL_PLAN.md overrides earlier docs; decision line added | docs/FINAL_PLAN.md, docs/DECISIONS.md
 - 2026-12-18 21:20 | Claude (Rishabh's) | Real road footage dropped: FINAL_PLAN M5 marked dropped, results from simulation and bench test; decision line added | docs/FINAL_PLAN.md, docs/DECISIONS.md
+- 2026-12-18 21:45 | Claude (Rishabh's) | Deadline Sun 20 Dec 11:59 pm IST (Unstop); code freeze Sun 2 pm; no hardware build, firmware compile-only | docs/FINAL_PLAN.md

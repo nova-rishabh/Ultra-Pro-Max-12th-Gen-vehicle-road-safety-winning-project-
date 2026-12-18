@@ -25,7 +25,7 @@ For anything in the right-hand column: **leave the code, config defaults and tes
 
 ## 2. Event rules this plan must meet (official page, re-read 18 Dec)
 
-- Deadline: **20 Dec 2026**, no time on the event page. Rishabh checks the exact closing time on Unstop; until then our code freeze is **Sat 19 Dec, 11 pm IST**.
+- Deadline: **Sun 20 Dec 2026, 11:59 pm IST** (Unstop). Code freeze **Sun 20 Dec, 2 pm IST**; we submit by **9 pm**.
 - Proof of concept: "tested in realistic conditions" and "reproducible from the repository". "Everything shown in your video must run from your repository."
 - Results must say **where it fails**, including "at night, in rain and on rural roads".
 - Hardware entries need design files, wiring diagrams, a parts list, firmware and build photos. Hardware must be "low cost and safe to use".
@@ -96,7 +96,7 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 - WHO: "WHO publishes both reported and modelled road deaths for India". Don't say Indian data is unreliable. Say this project adds site-level speed and warning data.
 - Simulation results are called simulation results. A one-hop radio test is called a one-hop test, not a mesh.
 
-### Should (do these if the Musts are done by Sat 3 pm)
+### Should (do these if the Musts are done by Sun 10 am)
 
 **S1. Retrofit firmware (firmware/retrofit/, PlatformIO, Arduino framework)**
 - ESP-NOW send and receive of the M1 message format. OLED shows the warning, and the buzzer sounds on Highest and High.
@@ -144,12 +144,11 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 | Input | From | By |
 |---|---|---|
 | Whether ESP32 boards (and GNSS, OLED, buzzer, LoRa, radar) are in hand | Rishabh | Fri 18 Dec, tonight |
-| Build photos and wiring diagram photos, if hardware is built | Aaryav | Sat 19 Dec, 8 pm |
-| Review and merge of `final/submission` | Rishabh with Claude | Sat 19 Dec, 11 pm |
+| Review and merge of `final/submission` | Rishabh with Claude | Sun 20 Dec, 2 pm |
 
 ## 9. Decisions waiting for Rishabh (defaults apply until he answers)
 
 1. Fines and FASTag are out of the submission. **Default: out**, as agreed on 17 Dec.
 2. The name. **Default: VehiLink.**
-3. ESP32 boards in hand? **Default: no**, so S2 is compile-only.
+3. Hardware: **no one on the team is building it** (Rishabh, 18 Dec), so S1 and S3 are written and compiled, S2 is not run, and the README says the firmware is untested on boards.
 4. DECISIONS.md line for this plan (draft for Rishabh's approval): `| 18 Dec | Submission = radar sign that warns every driver, downstream speed recheck at the crossing, ESP32 ESP-NOW retrofit for offline hazard alerts; no fines, FASTag or toll reader; docs/FINAL_PLAN.md overrides earlier docs | Agreed with Angad sir on the 17 Dec call (Aaryav's Final idea review) | Rishabh |`
