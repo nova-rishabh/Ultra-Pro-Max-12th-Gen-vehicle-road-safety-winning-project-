@@ -459,7 +459,10 @@ def main() -> None:
     st.markdown(STYLE, unsafe_allow_html=True)
     st.sidebar.markdown("## VehiLink")
     st.sidebar.caption("Radar sign, recheck and retrofit alerts, from the simulation.")
-    PAGES[st.sidebar.radio("Show", list(PAGES))]()
+    names = list(PAGES)
+    asked = st.query_params.get("page")  # deep link, e.g. ?page=Recheck, for recordings
+    start = names.index(asked) if asked in names else 0
+    PAGES[st.sidebar.radio("Show", names, index=start)]()
 
 
 main()
