@@ -185,29 +185,39 @@ CROSSING_MODES = ["never", "always"]  # posted limit only, then the radar sign o
 
 def crossing_base() -> dict[str, Any]:
     """The crossing runs: a sign unit and a recheck unit, no FASTag anywhere (FINAL_PLAN section 1)."""
-    return {"crossing.enabled": True, "stretch.units": 2, "fastag.read_p": 0.0}
+    return {"crossing.enabled": True, "stretch.units": 2, "fastag.read_p": 0.0,
+            "drivers.true_compliance": load_config()["crossing"]["compliance"]}
 
 
 def driver_label() -> str:
-    d = load_config()["drivers"]
-    return (f"Driver response is a simulation assumption: {d['true_compliance']:.0%} of warned drivers slow to "
-            f"{d['slow_target_low']:.0%} to {d['slow_target_high']:.0%} of the limit (docs/ASSUMPTIONS.md)")
+    cfg = load_config()
+    d = cfg["drivers"]
+    return (f"Driver response is a simulation assumption: {cfg['crossing']['compliance']:.0%} of warned drivers "
+            f"slow to {d['slow_target_low']:.0%} to {d['slow_target_high']:.0%} of the limit, set from NHTSA "
+            "DOT HS 813 170-A (docs/ASSUMPTIONS.md)")
 
 
 def exp_crossing(opts: argparse.Namespace) -> list[dict]:
-    """The same traffic twice per seed: posted limit only, then the radar sign on."""
-    grid = [{**crossing_base(), "crossing.sign": mode} for mode in CROSSING_MODES]
+    """The same traffic twice per seed: posted limit only, then the radar sign on. The sign-on run is
+    repeated at the ends of the driver-response range; the chart shows the central assumption."""
+    cfg = load_config()["crossing"]
+    central = cfg["compliance"]
+    grid = [{**crossing_base(), "crossing.sign": "never"}]
+    grid += [{**crossing_base(), "crossing.sign": "always", "drivers.true_compliance": c}
+             for c in sorted({central, *cfg["compliance_range"]})]
     speeds: list[dict] = []
 
     def rows(settings: dict, seed: int, r: dict) -> list[dict]:
         mode = settings["crossing.sign"]
-        speeds.extend({"sign": mode, "seed": seed, "speed_kmh": e["speed_kmh"]}
-                      for e in scoring._recheck_passes(r))
-        return [{"sign": mode, "seed": seed, **scoring.score_crossing(r)}]
+        response = settings["drivers.true_compliance"] if mode == "always" else 0.0
+        if response in (0.0, central):
+            speeds.extend({"sign": mode, "seed": seed, "speed_kmh": e["speed_kmh"]}
+                          for e in scoring._recheck_passes(r))
+        return [{"sign": mode, "driver_response": response, "seed": seed, **scoring.score_crossing(r)}]
     out = collect("village", grid, opts, rows)
     write_csv(RESULTS / "crossing.csv", out)
     write_csv(RESULTS / "crossing_speeds.csv", speeds)
-    crossing_chart(out, speeds)
+    crossing_chart([r for r in out if r["driver_response"] in (0.0, central)], speeds)
     return out
 
 
