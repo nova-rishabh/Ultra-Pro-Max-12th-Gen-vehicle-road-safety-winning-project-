@@ -1,5 +1,7 @@
 # Assumptions in the simulation
 
+> **Earlier design, not part of the submission:** FASTag reads, fines, the three-units-in-a-row violation chain, the toll reader, the 4-carrier relay, incident IDs, private receipts and the phone as a V2V radio. Their code, defaults and tests stay as they were; the submission is in docs/FINAL_PLAN.md.
+
 Every model parameter lives here with its value and where it comes from. "Assumption" means we picked it; the README must say so. Change a value here first, then in `config/default.toml`. The code reads every value from that file.
 
 | Parameter | Value | Range swept | Source |
@@ -34,7 +36,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Wrong-way minimum speed | 5 km/h | | Assumption |
 | Driver slow-down time | 4 s, to limit x U(0.9, 1.0) | | Assumption (only used to test our measurement) |
 | LoRa retries and backoff | 3 retries, 2 s apart | | Design choice |
-| LoRa duty-cycle limit | not modelled | | India's limit not found; listed as a limitation |
+| LoRa duty-cycle limit | 1% (25 mW e.r.p.) | 2.5% with Table II | DoT G.S.R. 853(E), 10 Dec 2021, Table I (non-specific short-range devices); Table II (data acquisition, 500 mW e.r.p. with power control) allows 2.5%. Used in sim/radio_load.py |
 | Traffic volume and mix | from our road video | volume x1 and x2 | Our own count |
 | Traffic speeds | from our road video | | Our own measurement |
 | Video: MOG2 background history | 500 frames | | Assumption; OpenCV default |
@@ -65,3 +67,22 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Phone demo: GPS fix rate in scripted drives | 1 fix per second | | Assumption about a phone's GPS; the speed check still checks only every 10 s |
 | Phone demo: fog speeds | 36 km/h behind 18 km/h | | Idea presentation p.2 |
 | Phone demo: fog start and end gap | 100 m to 20 m | | Design for the demo: starts outside the 10 s alert (alert at 50 m), stops as if the driver slowed |
+
+## Added 18 Dec for the submission (docs/FINAL_PLAN.md)
+
+| Parameter | Value | Range | Source |
+|---|---|---|---|
+| Crossing run layout | sign unit at 250 m, recheck unit 250 m later at the crossing, no FASTag | | Design (FINAL_PLAN M2) on the NH-503 village road |
+| Driver response to the radar sign | 30% of warned drivers slow to 90 to 100% of the limit | 20% and 50% | Assumption set so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed by 2 to 4 mph at the sign (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph over by 12 to 28% (Hallmark, Iowa State, 2014). 20% and 50% give 1.8 and 4.9 km/h. Labelled on every chart |
+| Sign-on and sign-off windows | 10 minutes each, alternating, first state drawn from the seed | | Design, as a pilot would randomise them |
+| Guard after a switch | 60 s: readings then count in no window | | Design: 250 m at 15 km/h |
+| Confident individual match | a time match (no tag, unambiguous) | | Design (FINAL_PLAN M3); ambiguous and unmatched counted apart |
+| ESP-NOW model | all vehicles in range of each other; no hidden vehicles, no capture effect, broadcast without acknowledgement; a slot with two senders on one channel loses both | | Simplification (FINAL_PLAN M4). Real radios see fewer vehicles, hidden vehicles and capture; results show the channel's limit, not field performance |
+| ESP-NOW frame | 192 us preamble + (30 + 43 bytes) at 1 Mbit/s = 0.776 ms | | 1 Mbit/s: Espressif docs. 43 bytes of MAC and ESP-NOW overhead: assumption |
+| Alert rates per vehicle | Highest 0.02/s, High 0.05/s, Medium 0.1/s, Low 0.5/s | + 10 Hz position beacons in the contrast case | Assumption; Angad sir's warning about continuous position broadcasting is the contrast case |
+| Alert lifetimes | Highest 2 s, High 5 s, Medium 10 s, Low 10 s | | Design |
+| Contention windows | 16 without priorities; 2, 4, 16, 32 with priorities; doubled after each collision up to 2^6 | | Design, like Wi-Fi EDCA and binary exponential backoff |
+| Channels | 3 (2.4 GHz channels 1, 6, 11) | | Design: these do not overlap |
+| Time slots | 200 per frame, each vehicle draws its own at random, sends in it with probability 0.5 | | Design |
+| Vehicles in range | 50, 100, 200, 500 | | Angad sir: test with about 500 |
+| LoRa alert between sign units | 16 bytes, SF7 to SF12, 125 kHz, CR 4/5, 8-symbol preamble | | Design; time on air from the Semtech formula |
