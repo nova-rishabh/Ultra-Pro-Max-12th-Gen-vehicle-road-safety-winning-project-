@@ -1,4 +1,4 @@
-# VE Link (working name)
+# VehiLink (working name)
 
 Roadside units for rural roads through villages: they show speeding drivers their speed, check further down the road whether the same vehicle stayed slow, and record only drivers who ignored the warning. The same units warn about oncoming vehicles at blind curves. Road Safety Hackathon 2027, CoERS IIT Madras with PanIIT. Team T1.
 
