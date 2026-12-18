@@ -34,6 +34,7 @@ from sim.traffic import (MIN_SPEED_FRACTION, Arrival, import_libsumo, load_traff
 from sim.truth import CurveTruth, Labels, Truth, write_encounters  # noqa: E402
 from velink.config import load_config  # noqa: E402
 from velink.lora import Link  # noqa: E402
+from velink.match import Window, sign_windows  # noqa: E402
 from velink.messages import AuthorityRecord, Envelope, SignState, Violation  # noqa: E402
 from velink.unit import RoadsideUnit  # noqa: E402
 
@@ -181,9 +182,34 @@ class Simulation:
             self.state.events = self.relay.events
             self.state.inbox = self.relay.inbox
             self.watch = None  # the relay looks at every vehicle, not only those near a unit
+        self.sign_plan = self._sign_plan()
         self.edge_length: dict[str, float] = {}
         self.unit_latlon: dict[str, tuple[float, float]] = {}
         self.road_shape: list[tuple[float, float]] = []  # (lat, lon) along the reference direction
+
+    def _sign_plan(self) -> list[Window] | None:
+        """Crossing runs: only the sign unit has a sign, lit always, never, or in alternating windows.
+        The first window's state comes from the seed, as a pilot would randomise it."""
+        cross = self.config["crossing"]
+        if not cross["enabled"]:
+            return None
+        if self.scenario != "village" or self.relay is not None:
+            raise ValueError("A crossing run needs the village scenario without the relay")
+        for uid in (cross["sign_unit"], cross["recheck_unit"]):
+            if uid not in self.units:
+                raise ValueError(f"crossing unit {uid} is not on the road (stretch.units = {len(self.units)})")
+        for uid, unit in self.units.items():
+            unit.sign_enabled = uid == cross["sign_unit"] and cross["sign"] != "never"
+        if cross["sign"] != "windows":
+            return None
+        first_on = bool(np.random.default_rng(self.seed).random() < 0.5)
+        return sign_windows(self.minutes * 60, cross["window_s"], first_on)
+
+    def _switch_sign(self, t: float) -> None:
+        if self.sign_plan is None:
+            return
+        on = next((w.sign_on for w in self.sign_plan if w.start <= t < w.end), False)
+        self.units[self.config["crossing"]["sign_unit"]].sign_enabled = on
 
     def _radar(self, s: UnitSpec) -> Radar:
         radar = self.config["radar"]
@@ -293,6 +319,7 @@ class Simulation:
 
     def _step(self, sumo: Any, step: int, t: float) -> None:
         self._apply_speed_caps(sumo, t)
+        self._switch_sign(t)
         vehicles = self._vehicle_states(sumo) if self.watch is None else self._states_near_units(sumo, step)
         if self.relay is not None:
             equipped = [v for v in vehicles if self.truth.labels[v.vid].v2v]
@@ -484,6 +511,9 @@ class Simulation:
                 "tolerance": self.config["rules"]["tolerance"],
                 "vehicles": len(self.truth.labels),
                 "wrong_way_injected": self.state.wrong_way_injected,
+                "crossing": ({**self.config["crossing"],
+                              "windows": [[w.start, w.end, w.sign_on] for w in self.sign_plan or []]}
+                             if self.config["crossing"]["enabled"] else None),
                 "wall_s": round(wall_s, 1)}
 
 

@@ -15,6 +15,8 @@ from typing import Any
 
 import numpy as np
 
+from velink.match import Window, crossing_stats, window_of
+
 
 def load_run(out_dir: Path) -> dict[str, Any]:
     meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
@@ -194,3 +196,53 @@ def score_mix(run: dict[str, Any], v2v_share: float, v2v_range_m: float) -> dict
             "late_units": n["late_units"], "late_v2v": n["late_v2v"], "late_both": n["late_both"],
             "missed_both": sides - n["both"] - n["late_both"],
             "share_units": share(n["units"]), "share_v2v": share(n["v2v"]), "share_both": share(n["both"])}
+
+
+# ---------------------------------------------------------------------- crossing and recheck (FINAL_PLAN M2, M3)
+
+def _recheck_passes(run: dict[str, Any]) -> list[dict]:
+    unit = run["meta"]["crossing"]["recheck_unit"]
+    return [e for e in run["events"] if e["kind"] == "pass" and e["unit"] == unit]
+
+
+def _recheck_truth(run: dict[str, Any]) -> list[dict]:
+    unit = run["meta"]["crossing"]["recheck_unit"]
+    return [r for r in run["truth"] if r["unit_id"] == unit]
+
+
+def score_crossing(run: dict[str, Any]) -> dict[str, Any]:
+    """What the recheck unit measured at the crossing, over the whole run. Eligible vehicles are all
+    that truly crossed its line; the true share over the limit is for comparison only."""
+    limit = run["meta"]["limit_kmh"]
+    truth = _recheck_truth(run)
+    measured = crossing_stats([e["speed_kmh"] for e in _recheck_passes(run)], limit, len(truth))
+    true_over = sum(float(r["true_speed_kmh"]) > limit for r in truth)
+    return {**measured, "true_share_over": true_over / len(truth) if truth else math.nan}
+
+
+def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
+    """Primary: crossing-speed statistics for all vehicles, sign-on windows against sign-off windows.
+    Secondary: slowdown between the two units for confident (time) matches only; ambiguous and
+    unmatched vehicles counted apart. `wrong_matches` uses the truth, which the units can't see."""
+    meta = run["meta"]
+    cross, limit = meta["crossing"], meta["limit_kmh"]
+    windows = [Window(*w) for w in cross["windows"]]
+    vid_at_sign = {e["t"]: e.get("vid") for e in run["events"]
+                   if e["kind"] == "pass" and e["unit"] == cross["sign_unit"]}
+    rows = []
+    def state_at(t: float) -> bool | None:
+        w = window_of(t, windows, cross["guard_s"])
+        return None if w is None else w.sign_on
+
+    for state in (True, False):
+        passes = [e for e in _recheck_passes(run) if state_at(e["t"]) is state]
+        eligible = sum(state_at(float(r["t_cross"])) is state for r in _recheck_truth(run))
+        confident = [e for e in passes if e["match"] == "time"]
+        drops = [e["matched_speed_kmh"] - e["speed_kmh"] for e in confident]
+        rows.append({"sign_on": state, **crossing_stats([e["speed_kmh"] for e in passes], limit, eligible),
+                     "confident": len(confident),
+                     "ambiguous": sum(e["match"] == "ambiguous" for e in passes),
+                     "unmatched": sum(e["match"] == "none" for e in passes),
+                     "mean_slowdown_kmh": float(np.mean(drops)) if drops else math.nan,
+                     "wrong_matches": sum(vid_at_sign.get(e["matched_t"]) != e.get("vid") for e in confident)})
+    return rows

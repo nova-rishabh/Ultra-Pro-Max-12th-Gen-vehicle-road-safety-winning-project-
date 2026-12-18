@@ -54,6 +54,14 @@ tag_window_s = 1.0        # design: tag read attached if within 1 s of the measu
 sign_hold_s = 4.0         # design
 tag_min_speed_kmh = 10.0  # assumption: slower than this between two units is a stop or another trip
 
+[crossing]
+enabled = false           # FINAL_PLAN M2/M3: village with a sign unit and a recheck unit at the crossing; sim/experiments.py crossing|recheck
+sign = "always"           # "never" = posted limit only, "always" = radar sign on, "windows" = alternating sign-on and sign-off windows
+sign_unit = "U1"          # design: the radar sign
+recheck_unit = "U2"       # design: the second sensor at the crossing, stretch.gap_m after the sign; it has no sign
+window_s = 600.0          # design (pilot protocol): length of each sign-on or sign-off window
+guard_s = 60.0            # design: readings this soon after a switch count in no window (250 m at 15 km/h takes 60 s)
+
 [match]
 window_min_s = 1.5        # design
 window_frac = 0.2         # design

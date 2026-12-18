@@ -37,6 +37,7 @@ class _Pending:
     speed_kmh: float
     direction: int
     over_limit: bool
+    warned: bool
 
 
 @dataclass
@@ -91,6 +92,7 @@ class RoadsideUnit:
         self.keep_s: float = config["fastag"]["keep_s"]
         self.tag_store = TagStore(self.keep_s)
         self.log: list[dict[str, Any]] = []
+        self.sign_enabled = True  # False: the unit measures but its sign stays dark (a recheck unit, or a sign-off window)
         self._state = _State()
 
     # ------------------------------------------------------------------ inputs
@@ -168,8 +170,9 @@ class RoadsideUnit:
             return []
         track.measured = True
         over = is_over_limit(r.speed_kmh, self.limit_kmh)
-        self._state.pending.append(_Pending(r.track_id, r.t, r.speed_kmh, r.direction, over))
-        if not over:
+        warn = over and self.sign_enabled
+        self._state.pending.append(_Pending(r.track_id, r.t, r.speed_kmh, r.direction, over, warn))
+        if not warn:
             return []
         text = f"Your speed {r.speed_kmh:.0f} km/h. Slow down"
         until = r.t + self.stretch_cfg["sign_hold_s"]
@@ -231,11 +234,11 @@ class RoadsideUnit:
         tag = self._attach_tag(p)
         if tag is not None:
             self.tag_store.seen(tag, p.t)
-        own = PassReport(self.unit_id, p.t, p.speed_kmh, p.direction, tag, p.over_limit, p.over_limit)
+        own = PassReport(self.unit_id, p.t, p.speed_kmh, p.direction, tag, p.over_limit, p.warned)
         method, matched = self._match_upstream(own)
         self.log.append({"t": p.t, "kind": "pass", "track_id": p.track_id, "speed_kmh": p.speed_kmh,
                          "direction": p.direction, "tagged": tag is not None, "over_limit": p.over_limit,
-                         "warned": p.over_limit, "match": method,
+                         "warned": p.warned, "match": method,
                          "matched_src": matched.src if matched else None,
                          "matched_t": matched.t if matched else None,
                          "matched_speed_kmh": matched.speed_kmh if matched else None})
