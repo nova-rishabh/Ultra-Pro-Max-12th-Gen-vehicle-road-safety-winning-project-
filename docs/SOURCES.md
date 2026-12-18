@@ -3,6 +3,9 @@
 Every number we quote, with where it came from. Press reports are marked; check the primary document before a number goes in the deck. Credits for code and data are at the end.
 
 ## Road deaths
+- **Use these (MoRTH 2024) in the README, deck and video.** MoRTH, *Road Accidents in India 2024* (released 15 Jun 2026): 4,87,707 accidents, 1,77,175 deaths, 4,71,441 injured. Over-speeding: 70.74% of accidents and 70.28% of deaths (1,24,522), Table 3.1. Rural areas: 1,25,422 deaths, 70.8%, Table 7.1. morth.gov.in/backend/documents/uploaded/1781177676_V1gUW8tJWT.pdf
+- WHO publishes both reported and modelled road deaths for India: 153,972 reported and 216,618 estimated (95% CI 193,271 to 239,965) for 2021. WHO, Global status report on road safety 2023, country profiles, p.74 (who.int/publications/i/item/9789240087712).
+- Older figures below are kept for the record; do not quote them.
 - Over-speeding linked to 68.1% of road deaths in 2023: MoRTH, reported by PTI. [Add the exact PTI link and the MoRTH report.]
 - Two-wheeler riders 46.2% of road deaths; rural areas 70.8%: event page, coers.iitm.ac.in/road-safety-hackathon-2027 (check the year it states).
 - 70.8% of road deaths in 2024 in rural areas: MoRTH, Road Accidents in India 2024, Table 7.1 (cited in the idea presentation, p.1).
@@ -39,7 +42,16 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - Roads that Honk, Jammu-Srinagar NH1: drivespark.com, 26 Apr 2017.
 - Curves, potholes and steep grades 14.47% of accidents in 2023 (press, via Vikaspedia); MoRTH Road Accidents in India 2023, Table 3.5 to be read.
 
+## Added 18 Dec for the submission (FINAL_PLAN)
+- **Radio band and limits.** DoT G.S.R. 853(E), 10 Dec 2021, "Use of Low Power Equipment in the Frequency Band 865-868 MHz for Short Range Devices (Exemption from Licence) Rules, 2021". Table I, non-specific SRD: 25 mW e.r.p., duty cycle 1%. Table II, tracking, tracing and data acquisition (includes actuators such as traffic lights): 500 mW e.r.p. with adaptive power control, duty cycle 2.5% (10% for network access points), bandwidth up to 200 kHz. Gazette text via thc.nic.in (Central Governmental Rules). We use 865 to 867 MHz (866 MHz in the firmware) at 14 dBm and 1%.
+- **Speed feedback signs.** NHTSA DOT HS 813 170-A, Vol. I meta-analysis (Fisher et al., Aug 2021): speeds at the sign fell 2 to 4 mph; 88.3% of sites showed fewer drivers over the limit downstream (rosap.ntl.bts.gov/view/dot/57513). Hallmark, Iowa State tech brief, Oct 2014 (FHWA-HRT-14-020 sites, 22 curves): share 5 mph or more over the limit fell 12 to 20%, mean speed 1.8 to 2.6 mph (cwims.intrans.iastate.edu). FHWA-HRT-14-020 (Jan 2015): crash modification factors 0.93 to 0.95 on curves (rosap.ntl.bts.gov/view/dot/36546).
+- **ESP-NOW.** Espressif ESP-IDF docs, ESP-NOW: 250-byte payload (v1.0), 1470 (v2.0); default bit rate 1 Mbit/s; delivery to the application not guaranteed (docs.espressif.com, esp_now).
+- **LoRa time on air.** Semtech SX1276/77/78/79 datasheet Rev. 7 (May 2020), section 4.1.1.7, the same formula as AN1200.13.
+- **2028 V2V.** India's draft rule (3 Aug 2026) for newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz, standard AIS-230 (policyedge.in; tribuneindia.com). Not a final notification.
+- **Part prices (18 Dec 2026).** Robocraze: ESP32 38-pin DevKit 412, 0.96" OLED 167, active buzzer 27, NEO-6M 286, Waveshare Core1262-HF 775 (out of stock), 12 V 1.3 Ah lead-acid 727, 12 V 1200 mAh Li-ion pack 389. Hubtronics: HLK-LD2451 876 incl. GST, P10 red 32x16 590 incl. GST. Quartz Components: 5 W 12 V solar panel 759. (robocraze.com, hubtronics.in, quartzcomponents.com product pages.)
+
 ## Tools and credits
+- PlatformIO, Apache 2.0; Arduino core for ESP32 (Espressif), LGPL-2.1; Adafruit SSD1306 and GFX, BSD; RadioLib (Jan Gromeš), MIT; TM1637Display (Avishay Orpaz), LGPL-3.0: firmware in `firmware/`, compiled only.
 - SUMO, Eclipse Foundation, EPL-2.0: sumo.dlr.de.
 - OpenStreetMap data, ODbL, © OpenStreetMap contributors: both road shapes (exported 15 Dec 2026) and the road search, using Geofabrik's northern India extract (download.geofabrik.de).
 - Terrain Tiles on AWS (Mapzen/Tilezen, registry.opendata.aws/terrain-tiles): ground heights used to choose the curve. Not used in the simulation.
