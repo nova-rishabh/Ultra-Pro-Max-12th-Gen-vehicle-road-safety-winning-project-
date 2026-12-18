@@ -30,6 +30,7 @@ SECTIONS = [  # (anchor, nav label, page)
     ("bend", "Blind bend", results_view.page_bend),
     ("bench", "Bench test", results_view.page_bench),
 ]
+SIMULATOR = ROOT / "simulator" / "index.html"  # interactive crossing simulator, served at /simulator/
 VEGA = ("https://cdn.jsdelivr.net/npm/vega@6", "https://cdn.jsdelivr.net/npm/vega-lite@6",
         "https://cdn.jsdelivr.net/npm/vega-embed@7")
 MEDIA = {"crossing_replay.mp4": ROOT / "results" / "crossing_replay.mp4",       # copied when present
@@ -145,6 +146,15 @@ table.data { border-collapse: collapse; font-size: .8rem; margin-top: 12px; }
 table.data th, table.data td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 table.data th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: #fff; }
 section.film { padding: 0 0 40px; }
+section.sim { background: #000; color: #f5f5f7; padding: 88px 0 72px; margin-top: 40px; }
+section.sim .eyebrow2 { font-size: .82rem; font-weight: 600; color: #2997ff; text-transform: uppercase; letter-spacing: .02em; margin: 0 0 .5rem; }
+section.sim h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.06; letter-spacing: -.03em; margin: 0 0 14px; font-weight: 700; }
+section.sim p.lede2 { color: #a1a1a6; font-size: 1.2rem; line-height: 1.45; max-width: 60ch; margin: 0 0 30px; }
+.simframe { position: relative; width: 100%; height: min(78vh, 820px); min-height: 560px; border-radius: 28px; overflow: hidden; background: #131719; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.simframe iframe { width: 100%; height: 100%; border: 0; display: block; }
+section.sim .simlinks { display: flex; gap: 22px; margin-top: 18px; font-size: .95rem; }
+section.sim .simlinks a { color: #2997ff; text-decoration: none; }
+section.sim p.caption { color: #86868b; }
 /* Video player: one look for every video on the page */
 .player { position: relative; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.12); margin: 6px 0 4px; }
 .player.small { border-radius: 22px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
@@ -177,6 +187,14 @@ HERO = """<header class="hero">
 <div><b>B. Recheck</b><span>A second radar at the crossing compares sign-on and sign-off periods over all vehicles.</span></div>
 <div><b>C. ESP32 retrofit</b><span>Short hazard alerts over ESP-NOW with four priorities. No router, no SIM.</span></div>
 </div></header>"""
+
+SIM_SECTION = """<section class="sim" id="simulator"><div class="wrap">
+<p class="eyebrow2">Try it</p><h2>Drive the crossing yourself.</h2>
+<p class="lede2">Switch the radar sign on and off, follow one car from the driver's seat, compare both runs side by side, knock out the crossing radar, or send a hazard alert over the retrofit link.</p>
+<div class="simframe"><iframe src="simulator/" title="VehiLink crossing simulator" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
+<div class="simlinks"><a href="simulator/" target="_blank" rel="noopener">Open full screen &#8599;</a></div>
+<p class="caption">Illustrative: 12 synthetic cars on a schematic road. The numbers in the sections below come from the SUMO simulation, not from this demo.</p>
+</div></section>"""
 
 FILM = ('<section class="film"><div class="wrap"><div class="player"><video src="simulation.mp4" autoplay muted playsinline '
         'preload="auto"></video></div><p class="caption">The crossing, animated from the simulation: every vehicle position comes '
@@ -287,7 +305,11 @@ def build(out: Path) -> Path:
     for name, src in MEDIA.items():
         if src.exists():
             shutil.copy2(src, out / name)
-    nav = "".join(f'<a class="l" href="#{a}">{html.escape(label)}</a>' for a, label, _ in SECTIONS)
+    if SIMULATOR.exists():
+        (out / "simulator").mkdir(exist_ok=True)
+        shutil.copy2(SIMULATOR, out / "simulator" / "index.html")
+    nav = ('<a class="l" href="#simulator">Simulator</a>' if SIMULATOR.exists() else "") + "".join(
+        f'<a class="l" href="#{a}">{html.escape(label)}</a>' for a, label, _ in SECTIONS)
     charts = json.dumps(dict(sink.charts))
     scripts = "".join(f'<script src="{u}"></script>' for u in VEGA)
     # Streamlit wraps markdown in a test-id container; the static page has none.
@@ -302,6 +324,7 @@ def build(out: Path) -> Path:
 <nav class="top"><div class="in"><a class="brand" href="#">VehiLink</a>{nav}<a class="l" href="{REPO_URL}">GitHub</a></div></nav>
 {HERO}
 {FILM if MEDIA["simulation.mp4"].exists() else ""}
+{SIM_SECTION if SIMULATOR.exists() else ""}
 {"".join(sections)}
 <footer><div class="wrap">Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT): Rishabh, Shaurya, Aaryav.
 Simulation with SUMO (Eclipse, EPL-2.0) on OpenStreetMap roads (&copy; OpenStreetMap contributors, ODbL). Charts: Vega-Lite via Altair. Font: Inter (SIL OFL).

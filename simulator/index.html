@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VehiLink · Crossing simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#131719;--surface:#1e2326;--line:#343a3c;--soft:#b4bdc0;--green:#bef968;--amber:#ffd07b;--blue:#9edaff;--pad:clamp(12px,2vw,30px);font:15px/1.42 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#f6f8f7;background:#131719;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow:hidden}body{height:100vh;height:100dvh}h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--green)}button,select,.btn{border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;background:transparent;font-weight:630;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;min-height:38px;padding:0 11px;touch-action:manipulation}button:hover,select:hover,.btn:hover{background:#ffffff14}button:active{transform:translateY(1px)}button:disabled,select:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffc671;outline-offset:2px}select{background:#252b2e;border-color:#404749;color:white;min-width:0}select option{background:#222729;color:white}svg{width:21px;height:21px;display:inline-block;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85}i{font-style:normal}small{font-size:12px;color:var(--soft)}b{font-weight:680}[hidden]{display:none!important}
+#app{height:100%;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden}
+header{height:70px;background:#111517;box-shadow:0 2px 10px #26360f33;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:10px;padding:0 var(--pad);z-index:4}
+.brand,.group,nav,.flow,.trayHead,.tools,.split,.guided,.selectWrap,.mini,.links,.kpis,.playline,.status,.actions,.field{display:flex;align-items:center}
+.brand{font-weight:790;font-size:24px;letter-spacing:-1.2px;gap:9px}.brand svg{color:var(--green);width:38px;height:32px;stroke:none;fill:currentColor}.tools{justify-content:flex-end;gap:7px}.tools button{color:#e1e6e7}.tools button:first-child svg,.green{color:var(--green)}
+nav,.selector{background:#212629;border:1px solid #353b40;border-radius:15px;padding:4px;gap:3px}nav button{padding:0 18px;height:41px;color:#c0c8cc;font-size:14px}nav svg{width:23px;height:23px}button[aria-pressed=true],.selector button[aria-pressed=true]{background:linear-gradient(115deg,#38462a,#303b27);color:var(--green);border:1px solid #607746;box-shadow:inset 0 0 10px #c9ff7d0c}
+.ico{width:39px;height:39px;padding:0;flex:none}.ico svg{width:23px;height:23px}.solid,.primary{background:var(--green);color:#15200e;border-color:var(--green);font-weight:740}.solid:hover,.primary:hover{background:#d2ff8e}.secondary{background:#23292c;border-color:#394043}
+#world{position:absolute;inset:0;z-index:-1;background:#afcc73}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+main{flex:1;position:relative;min-height:0;pointer-events:none;--gap:clamp(12px,1.5vw,22px)}main button,main select,main .glass,#labels button{pointer-events:auto}
+.glass,#tray{background:rgba(19,23,26,.965);box-shadow:0 7px 22px #1d260f40,0 2px 4px #0002,inset 0 1px 0 #ffffff0b;border:1px solid #ffffff21}
+.status{position:absolute;top:var(--gap);left:var(--gap);min-height:46px;gap:13px;padding:0 15px;border-radius:16px;font-size:14px;font-weight:700;z-index:2}.status .group{gap:7px}.status svg{width:20px;height:20px;color:#cbd2d5}.dot{width:9px;height:9px;background:var(--green);box-shadow:0 0 10px #bfff6199;border-radius:50%}.status .light{font-size:12px;color:var(--green);letter-spacing:.04em}.paused .dot{background:var(--amber);box-shadow:none}.paused .light{color:var(--amber)}
+.divider{width:1px;height:22px;flex:none;background:#ffffff2e}.limit{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#fffefa;border:3px solid #ef5d51;color:#131619;letter-spacing:-.6px;font-size:14px;font-weight:850;line-height:1}
+#rail{position:absolute;right:var(--gap);top:50%;transform:translateY(-61%);display:flex;flex-direction:column;padding:4px;border-radius:15px}#rail button+button{border-top:1px solid #ffffff16;border-radius:0}#rail button:hover{border-radius:9px}
+#dock{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border-radius:20px;padding:6px 11px 4px;z-index:3}.playline{justify-content:center;gap:6px}#play{border:0;background:var(--green);color:#142009;border-radius:100%;width:46px;height:46px}#play:hover{background:#d9ff98}#play svg{width:22px;height:22px;fill:currentColor}#dock .divider{margin:0 5px;height:29px}
+.selectWrap{position:relative;gap:8px;border:1px solid transparent;min-height:39px;padding:0 6px;border-radius:10px;white-space:nowrap;font-weight:670}.selectWrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0}.selectWrap:hover{background:#ffffff12}.selectWrap:focus-within{outline:2px solid var(--green)}.selectWrap svg:last-of-type{width:17px;color:var(--soft)}
+#scrub{display:flex;gap:9px;align-items:center;padding:2px 6px 0}#scrub span{font-size:11px;color:#bac2c6;min-width:29px}#scrub span:last-child{text-align:right}input[type=range]{width:100%;min-width:40px;margin:0}#time{height:17px;appearance:none;background:transparent}#time::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--green) var(--p),#4c5558 var(--p));height:4px;border-radius:6px}#time::-webkit-slider-thumb{appearance:none;background:var(--green);height:11px;width:11px;border-radius:50%;margin-top:-3.5px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.pin{position:absolute;transform:translate(-50%,-100%);padding:7px 11px;gap:7px;line-height:1.16;background:#141a1dee;border:1px solid #ffffff4d;box-shadow:0 4px 12px #0003;border-radius:11px;text-align:left;font-size:13px;min-height:35px}.pin:hover{background:#293035}.pin strong{padding:4px 6px;color:#172111;background:var(--green);border-radius:6px;line-height:1;font-size:14px}.pin:nth-child(2) strong{background:var(--blue)}.pin small{display:block;font-size:12px;margin-top:3px;color:var(--amber);font-weight:750}.pin:nth-child(2) small{color:var(--blue)}.pin.bottom{transform:translateX(-50%)}.pin:active{filter:brightness(1.2);transform:translate(-50%,-100%)}.pin.bottom:active{transform:translateX(-50%)}.pin:after,.pin:before{content:'';position:absolute;top:100%;left:50%;width:2px;height:14px;background:#192025}.pin:before{height:7px;width:7px;border-radius:50%;margin-left:-2.5px;margin-top:11px}.bottom:after,.bottom:before{top:auto;bottom:100%}.bottom:before{margin:0 0 11px -2.5px}
+#tray{flex:none;margin:0 8px 8px;border-radius:20px;overflow:hidden;max-height:48%;display:flex;flex-direction:column;position:relative} .trayHead{justify-content:space-between;min-height:46px;flex:none;padding:0 12px 0 20px;border-bottom:1px solid #ffffff1c}.trayHead .group{gap:12px}.trayHead h1{font-size:12px;letter-spacing:.105em;color:#dbe2e4;font-weight:770}.trayHead .ico{height:34px;width:34px;min-height:30px;color:#d5dbde}.trayHead .ico svg{width:19px}.trayHead small{font-weight:620}.guided{gap:5px}.guided small{min-width:32px;text-align:center}.guided .divider{margin:0 7px}#tray.fold .trayHead{border:none}#tray.fold>div:not(.trayHead){display:none}#tray.fold #collapse{transform:rotate(180deg)}
+.trayBody{padding:15px 20px 18px;overflow:auto;scrollbar-width:thin;scrollbar-color:#474f52 transparent}.split{justify-content:space-between;gap:28px}.copy{max-width:670px;flex:1}.copy h2{font-size:clamp(21px,2vw,28px);font-weight:720;letter-spacing:-.04em;line-height:1.18}.copy p{color:#c0c8cb;margin-top:7px;font-size:14px;max-width:65ch}.actions{flex-direction:column;gap:9px;width:clamp(335px,35%,480px)}.actions>div{width:100%;gap:9px;display:flex}.actions button,.actions .selectWrap{flex:1;min-height:41px;justify-content:center;font-size:14px}.actions .selectWrap{background:#21272a;border-color:#394043}.actions .selectWrap svg:first-child{color:var(--soft)}.actions .group>label:only-child{width:100%}#off[aria-pressed=true]{color:var(--amber);background:#3b3221;border-color:#83663a}.onoff button{background:#23292b;border:1px solid #3a4144;color:#c5cdd0}.onoff svg{width:18px;height:18px}
+.flow{gap:12px;flex-wrap:wrap}.field{gap:8px;font-size:14px;font-weight:600}.field input[type=range]{width:122px}input[type=checkbox]{width:17px;height:17px;margin:0}.links{gap:9px;flex-wrap:wrap;margin-top:8px}.links i{font-size:13px;font-weight:700;color:var(--soft)}.links .hot{color:var(--green)}.links svg{width:17px;height:17px;color:#8f989c}.links small{font-weight:700;color:var(--blue)}.liveFields{justify-content:space-between;gap:12px}.liveFields select{font-size:14px}.liveFields output{min-width:74px}.kpis{flex-wrap:wrap;gap:9px 19px;color:var(--soft);font-size:13px}.kpis b{color:white}.subline{margin-top:12px}
+#compareHUD{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding-bottom:90px}.badge{background:#151a1dee;border-radius:11px;box-shadow:0 2px 6px #0002;padding:8px 12px;font-weight:650;font-size:13px;white-space:nowrap}.badge b{color:var(--green);margin-right:12px}.badge:first-child b{color:var(--amber)}
+#receiver{position:absolute;top:var(--gap);right:var(--gap);border-radius:14px;padding:10px 14px;text-align:right;max-width:48%}#receiver small{display:block;font-size:11px;letter-spacing:.06em;font-weight:750;text-transform:uppercase}#receiver b{font-size:14px}#receiver.alert{color:var(--amber);border-color:var(--amber)}
+dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;color:#f5f8f8;width:min(550px,94vw);box-shadow:0 15px 100px #0008;max-height:90dvh}dialog::backdrop{background:#07101189;backdrop-filter:blur(4px)}.modalhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:13px 16px 13px 23px;background:#171c1f;border-bottom:1px solid var(--line)}.modalhead h2{font-size:21px;letter-spacing:-.03em}.content{padding:6px 23px 23px}dialog h3,summary{font-size:15px;font-weight:720;margin:16px 0 5px}summary{cursor:pointer}dialog p,dialog li,dialog .kpis{font-size:14px;line-height:1.5;color:#c3cdd0}dialog li+li{margin-top:8px}dialog ol{padding-left:22px}.setting{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;font-size:14px;font-weight:600}.setting select{max-width:62%;font-size:14px}.setting+.setting{border-top:1px solid var(--line)}.setting input[type=range]{max-width:41%}output{font-weight:700;color:var(--green)}.note{font-size:13px;background:#272e30;border-radius:11px;padding:12px;margin:10px 0}.note strong{color:#fafcfa}.report{width:100%;border-collapse:collapse;text-align:right;font-size:14px}.report td,.report th{padding:9px 5px;border-bottom:1px solid #343b3e}.report th:first-child,.report td:first-child{text-align:left;color:#c4cdd0;font-weight:540}.report th:last-child{color:var(--green)}.report tr:nth-child(2){font-weight:700;color:var(--green)}.foot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.foot button{font-size:14px;flex:auto}#benchArea button{font-size:12px;padding:0 9px}#benchArea .flow{gap:5px;margin:12px 0}kbd{padding:1px 5px;border-radius:4px;background:#414747}
+@media(max-width:1000px){nav button{padding:0 12px}.brand{font-size:22px}.split{gap:20px}.actions{width:320px}.tools{gap:0}.tools .title{display:none}.tools button{padding:0 9px}}
+@media(max-width:880px){header{height:65px}.brand{font-size:22px}.trayBody{padding:14px 16px 15px}.trayHead{padding:0 9px 0 16px}nav button{width:54px}nav button span{display:none}.split{gap:14px}.actions{width:304px}.copy p{font-size:13px}.actions button,.actions .selectWrap{gap:6px;padding:0 7px}#dock{bottom:11px}.liveFields{justify-content:flex-start}}
+@media(max-width:850px) and (min-height:740px){.split{flex-direction:column;align-items:stretch;gap:14px}.copy{max-width:100%}.copy p{font-size:14px;max-width:100%}.actions{width:auto}.actions button,.actions .selectWrap{min-height:44px;font-size:15px}.copy h2{font-size:22px}.trayBody{padding:14px 16px 16px}}
+@media(max-width:670px){header{height:58px;gap:5px;padding:0 9px;grid-template-columns:auto auto 1fr}.brand{font-size:18px;letter-spacing:-.8px;gap:5px}.brand svg{width:26px}.tools .ico,.tools button{min-height:34px;height:34px;width:34px;padding:0}.tools svg,.tools .ico svg{width:20px}nav{margin-left:4px;gap:1px;padding:3px;border-radius:13px}nav button{width:39px;min-height:33px;height:34px;border-radius:9px}nav svg{width:20px}.split{flex-direction:column;align-items:stretch;gap:10px}.copy h2{font-size:20px}.copy p{margin-top:5px}.actions{width:100%;gap:8px}.actions button,.actions .selectWrap{font-size:13px;min-height:38px}.trayBody{padding:11px 13px 13px}.trayHead{min-height:39px;padding:0 6px 0 13px}.trayHead .group{gap:8px}.trayHead h1{font-size:11px}.trayHead .group small,.trayHead .group .divider{display:none}.guided{gap:1px}.guided .ico{width:29px}.guided .divider{margin:0 3px}#tray{margin:0 4px 4px;border-radius:16px}main{--gap:9px}.status{font-size:12px;gap:8px;padding:0 11px;min-height:39px;border-radius:13px}.status .light{font-size:11px}.limit{width:24px;height:24px;font-size:12px}.status svg{width:17px}.status .divider{height:17px}#rail{padding:2px;right:8px;transform:translateY(-55%)}#rail button{width:32px;height:34px;min-height:31px}#rail svg{width:19px}#dock{max-width:calc(100% - 14px);padding:6px 7px 3px;border-radius:17px;bottom:9px}#dock .divider{margin:0 1px;height:22px}#dock .ico{width:33px;height:34px;min-height:30px}#dock #play{width:39px;height:39px}.playline{gap:3px}.selectWrap{font-size:13px;gap:5px;padding:0 4px}.selectWrap svg{width:18px}#scrub{padding-top:0}.pin{font-size:11px;gap:5px;padding:6px 7px}.pin small{font-size:10px}.pin strong{font-size:12px}.badge{font-size:11px;padding:6px 9px}#receiver{padding:7px 9px}#receiver small{font-size:9px}#receiver b{font-size:12px}.setting{font-size:13px}.content{padding:5px 15px 16px}.field{font-size:12px}.field input[type=range]{width:84px}.liveFields{gap:9px}.kpis{font-size:12px;gap:5px 9px}.subline{margin-top:8px}}
+@media(max-width:460px){#step,#dock .divider:nth-last-child(2){display:none}#modeLabel{max-width:89px}#drive .count,#drive .status .divider{display:none}#drive .status{gap:6px}.brand{font-size:17px}.brand svg{width:25px}#rail #minus{display:none}#rail{top:41%}.tools{gap:0}.tools button{width:30px}.badge span{display:none}}
+@media(max-width:365px){header{gap:3px}.brand{font-size:16px}.brand svg{width:20px}nav button{width:33px}#dock .selectWrap svg:first-child{display:none}.copy p{font-size:12px}#tray .actions svg{width:16px}.status .limit,.status .divider:last-of-type{display:none}}
+@media(max-height:640px){header{height:52px}nav button{height:33px;min-height:33px}.trayBody{padding:10px 14px}.trayHead{min-height:36px}.copy h2{font-size:19px}.copy p{font-size:12px;margin-top:4px}.actions button,.actions .selectWrap{min-height:34px}.actions{gap:6px}#dock{padding:4px 7px 2px;bottom:6px}#dock #play{width:36px;height:36px}#rail{transform:translateY(-54%)}#rail button{height:32px;min-height:32px}.status{min-height:38px}main{--gap:8px}}
+@media(max-height:470px){#tray{max-height:36%}#rail #plus,#rail #minus,#scrub{display:none}#rail{top:45%}.pin{font-size:11px;padding:5px 7px}.pin small{font-size:10px}.pin strong{font-size:12px}}
+
+.onoff button[aria-pressed=true]{color:var(--green);border-color:#607944;background:#303c24}.onoff button[aria-pressed=true] svg{stroke-width:2.15}
+.trayHead h1{text-transform:uppercase}
+#chapter{font-size:12px;color:var(--soft);padding:0 6px;min-height:32px}
+#chapter:hover{color:var(--green)}
+#modeLabel{letter-spacing:-.02em}
+.playline .selectWrap .green svg{color:var(--green);width:22px}
+#path .hop{position:relative;padding:0 2px 5px;border-bottom:1px dashed #6f828b}
+.hop .packet{position:absolute;top:calc(100% - 3px);width:7px;height:7px;border-radius:50%;background:#adf0ff;box-shadow:0 0 8px #71b7ff}
+#tray .copy{min-width:0}
+@media(max-width:670px){#rail{top:24%;transform:translateY(-48%)}#rail #minus{display:flex}.pin.bottom{margin-left:-6px}#chapter{font-size:11px;padding:0 4px}.links{gap:5px}.links i,.links small{font-size:11px}.links svg{width:12px}.driving .status{gap:5px}.driving .status .light{font-size:0;gap:0}.driving .status .limit{display:grid}.driving #rail{top:42%}}
+@media(max-width:460px){#rail{top:74%;right:7px;transform:translateY(-46%)}#rail #plus,#rail #minus{display:none}#rail #plus{display:flex}#rail{top:calc(100% - 143px)}.driving #rail{top:42%}.pin.bottom{margin-left:0}}
+@media(max-height:560px){#rail #plus,#rail #minus{display:none}#rail{top:38%}}
+</style>
+</head><body>
+<div id="app">
+<div id="world"><canvas id="scene" aria-label="Illustrative village road simulation"></canvas></div>
+<header><div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M1 5h6q5 0 9 5l1 1-4 5-2-3q-2-2-5-2H1zm22 15 4-5 3 4q2 2 4 2h5v6h-6q-5 0-9-5zM1 21h5q3 0 5-3l7-9q4-5 10-5h10l-5 6h-5q-3 0-5 3l-7 9q-4 5-10 5H1z"/></svg>VehiLink</div>
+<nav aria-label="Perspective"><button id="god" title="God view" aria-label="God view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg><span>God view</span></button><button id="compare" title="Compare sign off and on" aria-label="Compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v16H4Q2 20 2 18V6Q2 4 4 4ZM15 4h5Q22 4 22 6v12q0 2-2 2h-5ZM12 3v18"/></svg><span>Compare</span></button><button id="driver" title="Driver view" aria-label="Driver view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 11Q12 6 22 11M3 13q7 0 7 8M21 13q-7 0-7 8M13.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span>Driver view</span></button></nav>
+<div class="tools"><button id="results" title="Results and export" aria-label="Results and export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15v-5m5 5V5m5 10V8"/></svg><span class="title">Results</span></button><button class="ico" id="help" title="Demo guide" aria-label="Demo guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/></svg></button></div></header>
+<main id="stage">
+<div id="labels"><button class="pin" id="pinA"><strong>A</strong><span>Public sign<small id="signText"></small></span></button><button class="pin bottom" id="pinB"><strong>B</strong><span>Crossing<small id="bText"></small></span></button></div>
+<div class="status glass" id="status"><span class="group light"><i class="dot"></i><span id="simTag">SIM</span></span><b id="clock">00:00</b><i class="divider"></i><span class="group count" title="Vehicles that passed A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-6l2-1 2-5h10l2 5 2 1v6h-2M8 17h8M5 10h14M8 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0M19 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0"/></svg><span id="count">0 / 12</span></span><i class="divider"></i><span class="limit" title="Posted limit 40 km/h">40</span></div>
+<div id="compareHUD" hidden><div class="badge"></div><div class="badge"></div></div>
+<div id="receiver" class="glass" hidden><small>Optional receiver</small><b id="advisory"></b></div>
+<div class="glass" id="rail"><button id="center" title="Fit road to screen" aria-label="Fit road to screen" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 0-16 0 8 8 0 1 0 16 0M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0M1 12h5m12 0h5M12 1v5m0 12v5"/></svg></button><button id="plus" title="Zoom in" aria-label="Zoom in" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button id="minus" title="Zoom out" aria-label="Zoom out" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="full" title="Full screen" aria-label="Full screen" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4M3 15v4q0 2 2 2h4m6 0h4q2 0 2-2v-4"/></svg></button></div>
+<div class="glass" id="dock">
+ <div class="playline"><label class="selectWrap"><i class="green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8M18 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6"/></svg></i><span id="modeLabel">Judge demo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="mode" aria-label="Simulation mode"><option>Judge demo</option><option>Live traffic</option></select></label><i class="divider"></i>
+ <button class="ico" id="reset" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button><button id="play" class="ico" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6ZM14 5h4v14h-4Z"/></svg></button><button class="ico" id="step" title="Step 1 second" aria-label="Step 1 second"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7ZM19 5v14"/></svg></button>
+ <label class="selectWrap"><span id="rateLabel">1×</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label><i class="divider"></i><button id="settings" class="ico" title="Simulation settings" aria-label="Simulation settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10m4 0h4M3 12h3m4 0h11M3 18h9m4 0h5M14 4v4M8 10v4m6 2v4"/></svg></button></div>
+ <label id="scrub"><span id="elapsed"></span><input aria-label="Playback position" id="time" type="range" min="0" max="45" step=".05"><span>45 s</span></label>
+</div></main>
+<section id="tray"><div class="trayHead"><div class="group"><i class="green" id="trayIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg></i><h1 id="trayTitle">Village crossing</h1><i class="divider"></i><small>Schematic road · design spacing 250 m</small></div><div class="guided"><button class="ico" id="prev" title="Previous judge stop" aria-label="Previous judge stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="chapter" title="Choose a judge stop" aria-label="Choose a judge stop">1 / 4</button><button class="ico" id="next" title="Next judge stop" aria-label="Next judge stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><i class="divider" id="bar"></i><button class="ico" id="collapse" title="Toggle panel" aria-label="Toggle panel" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
+<div class="trayBody split" id="demo">
+ <div class="copy"><h2 id="heading">Warn on approach</h2><p id="caption"></p><div id="path" class="links" hidden><i id="rsu">Roadside</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><small class="hop">LoRa<i class="packet" id="dotL"></i></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><i id="rx">Retrofit A</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><small class="hop">ESP-NOW<i class="packet" id="dotE"></i></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><i id="peer">Peer B</i></div></div>
+ <div class="actions">
+  <div class="onoff" id="arms"><button id="off" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M8 4h12v11M16 16H3V7M12 16v5m-4 0h8"/></svg> Sign off</button><button id="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3ZM12 16v5M8 21h8M7 10h10M14 7l3 3-3 3"/></svg> Sign on</button></div>
+  <div id="compareActions" hidden><button class="secondary" id="warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg> Approach</button><button class="primary" id="finish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15v-5m5 5V5m5 10V8"/></svg> See results</button></div>
+  <div id="carActions"><label class="selectWrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-6l2-1 2-5h10l2 5 2 1v6h-2M8 17h8M5 10h14M8 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0M19 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0"/></svg><span id="vehicleLabel">Car 01</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="vehicle" aria-label="Follow vehicle"></select></label><button class="primary" id="drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 11Q12 6 22 11M3 13q7 0 7 8M21 13q-7 0-7 8M13.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg> Drive pass</button></div>
+  <div id="driverActions" hidden><button class="secondary" id="approach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg> Approach</button><button class="primary" id="mapBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg> God view</button></div>
+  <div id="replayActions" hidden><button class="secondary" id="replayRadio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg> Send again</button><button class="primary" id="faults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10m4 0h4M3 12h3m4 0h11M3 18h9m4 0h5M14 4v4M8 10v4m6 2v4"/></svg> Radio tests</button></div>
+ </div>
+</div>
+<div id="live" class="trayBody" hidden>
+ <div class="flow liveFields"><select aria-label="Vehicle type" id="kind"><option>Car</option><option>Auto-rickshaw</option><option>Delivery van</option></select><label class="field">Entry speed<input type="range" id="speed" min="25" max="80" value="60"><output id="speedOut">60 km/h</output></label><button id="add" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add vehicle</button><label class="field"><input type="checkbox" id="auto" checked>Auto traffic</label><label class="field"><input type="checkbox" id="powered" checked>Sign on</label><label class="field"><input type="checkbox" id="sensing" checked>Radar B</label></div>
+ <div class="kpis subline"><span>Entered <b id="entered"></b></span><span>Warnings <b id="warned"></b></span><span>Above 40 at B <b id="over"></b></span><span>Missed <b id="missed"></b></span><span id="event"></span></div>
+</div>
+</section></div>
+<dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="close" class="ico" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+<div class="content" id="config">
+ <div id="fixedSettings">
+  <label class="setting">Driver response<input type="range" id="response" min="0" max="100" step="10" value="30"><output id="percent">30%</output></label>
+  <label class="setting">Simulate missed radar reads<input type="checkbox" checked id="misses"></label>
+  <label class="setting">Site condition<select id="site"><option value="normal">Normal pilot</option><option value="crowd">Closely spaced traffic</option><option value="battery">Low solar battery</option><option value="intermittent">Intermittent radar B</option><option value="downstream">Radar B offline</option></select></label>
+  <p class="note" id="condition"></p>
+  <label class="setting">Enable hazard relay<input type="checkbox" id="radio"></label>
+  <label class="setting">Equipped driver (peer B)<input type="checkbox" id="equip"></label>
+  <label class="setting">Radio fault<select id="fault"><option value="none">None</option><option value="lora">Drop LoRa packet</option><option value="esp">Drop ESP-NOW packet</option></select></label>
+  <p>Only the debris advisory travels over the optional link. Speed feedback stays on the public sign.</p>
+  <div class="foot"><button id="jumpRelay" class="secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg> Run relay</button><button class="primary" id="apply">Back to simulation</button></div>
+  <details id="benchArea"><summary>Test delivery at peer B</summary><p>Each test runs a separate synthetic session.</p><div class="flow" id="tests"></div><div id="benchLog" aria-live="polite"></div></details>
+ </div>
+ <div id="liveSettings" hidden>
+  <label class="setting">Driver response<input type="range" id="liveResponse" min="0" max="100" step="5" value="100"><output id="livePercent">100%</output></label>
+  <p class="note">New warnings use this threshold. Turn off Radar B before a vehicle crosses to simulate a missed reading. Auto traffic adds a vehicle every 3.8 simulated seconds.</p><div class="foot"><button class="primary" id="liveApply">Back to traffic</button></div>
+ </div>
+</div>
+<div id="report" class="content" hidden><h3 id="asof"></h3><div id="table"></div><p id="decision" class="note"></p><p id="fineprint"></p><div class="foot"><button class="secondary" id="csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Full CSV</button><button class="secondary" id="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Snapshot JSON</button><button class="primary" id="end">Finish run</button></div></div>
+<div id="guide" class="content" hidden>
+ <h3>Four stops for the judges</h3>
+ <p>Jump to a stop below or use the arrows on the village panel. Each stop restores its demo settings.</p>
+ <div class="foot" id="stops"></div>
+ <h3>Explore the road</h3><p>Drag the map, zoom with the wheel, or select a radar to focus. Choose a car to jump to its approach. Drive pass follows that car from the start of its pass. The top view buttons keep the same clock. Use <kbd>Space</kbd> to pause, and the slider to rewind.</p>
+ <h3>Two experiments</h3><p>Judge demo compares the same 12 synthetic approaches with feedback off and on. Driver response is a threshold on fixed ranks, so 30% does not guarantee that exactly 30% of drivers respond. 30% matches the repository assumption (from NHTSA DOT HS 813 170-A); change it to 0% to test it. Live traffic lets you queue cars, auto-rickshaws and vans and switch sensors during a run.</p>
+ <h3>What the simulation represents</h3><p>In the judge demo, each pass has its own speed profile over 120 schematic metres (the design spaces the radars 250 m apart, as in the repository simulation). Car sizes and the road are schematic. Closely spaced independent traces are drawn side by side for visibility. Opposing traffic is scenery and never enters the counts. The driver sees their own speed, the public sign and any fresh advisory. The two viewing angles are schematic.</p>
+ <h3>Optional connected layer</h3><p>A synthetic debris alert (High priority) leaves at 9.5 s and expires 5 s later, as in the repository model. The hops are slowed down so you can watch them: 0.8 s for LoRa, 0.3 s processing and 0.45 s for ESP-NOW. Real airtime is about 51 ms for a 16-byte LoRa alert at SF7 and under 1 ms for an ESP-NOW frame. No message gives no assurance of safety.</p>
+ <p class="note"><strong>VehiLink · crossing simulator</strong><br>All inputs and observations are simulated. This offline demonstration cannot establish real driver response, sensor accuracy, radio range or crash reduction.</p>
+</div></dialog>
+<script>
+"use strict";
+const icons={"radio":"M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0","compare":"M4 4h5v16H4Q2 20 2 18V6Q2 4 4 4ZM15 4h5Q22 4 22 6v12q0 2-2 2h-5ZM12 3v18","wheel":"M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 11Q12 6 22 11M3 13q7 0 7 8M21 13q-7 0-7 8M13.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0","chart":"M4 3v17h17M9 15v-5m5 5V5m5 10V8","help":"M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1","car":"M5 17H3v-6l2-1 2-5h10l2 5 2 1v6h-2M8 17h8M5 10h14M8 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0M19 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0","focus":"M20 12a8 8 0 1 0-16 0 8 8 0 1 0 16 0M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0M1 12h5m12 0h5M12 1v5m0 12v5","full":"M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4M3 15v4q0 2 2 2h4m6 0h4q2 0 2-2v-4","plus":"M5 12h14M12 5v14","minus":"M5 12h14","route":"M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8M18 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6","down":"M6 9l6 6 6-6","reset":"M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7","pause":"M6 5h4v14H6ZM14 5h4v14h-4Z","play":"M6 4l13 8-13 8Z","step":"M5 5l10 7-10 7ZM19 5v14","settings":"M3 6h10m4 0h4M3 12h3m4 0h11M3 18h9m4 0h5M14 4v4M8 10v4m6 2v4","left":"M15 5l-7 7 7 7","right":"M9 5l7 7-7 7","off":"M4 4L20 20M8 4h12v11M16 16H3V7M12 16v5m-4 0h8","sign":"M3 4h18v12H3ZM12 16v5M8 21h8M7 10h10M14 7l3 3-3 3","close":"M6 6l12 12M6 18L18 6","download":"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"};
+const LIMIT=40, DIST=120, BEGIN=2.4, GAP=2.55, SEND=9.5, TTL=5, LORA=0.8, ESP=0.45, RECEIVER_HOLD=0.3, END=45, QUALITY_GATE=.8;
+const traffic=[
+ [58,55,.15],[44,43,.39],[37,38,.34],[62,57,.68],[49,46,.21],[36,36,.41],
+ [54,51,.55],[43,45,.71],[66,62,.24],[39,41,.93],[46,42,.47],[56,51,.87]
+].map(([a,b,rank],i)=>({id:i+1,a,b,rank,at:BEGIN+i*GAP,missA:i===8,missB:i===4||i===9}));
+/** Synthetic profile. B timing uses mean of endpoints over the schematic 120m. A warning is only relevant when the sensor observed an above-limit pass. */
+function runs(enabled,response,misses,site="normal") {
+ return traffic.map(v=>{
+  const aRead=!misses||!v.missA, bRead=site!=="downstream"&&(site!=="intermittent"||![1,4,7,11].includes(v.id))&&(!misses||!v.missB);
+  const ambiguous=site==="crowd"&&[2,7,8,11].includes(v.id);
+  const isPowered=site!=="battery";
+  const warned=enabled&&isPowered&&aRead&&!ambiguous&&v.a>LIMIT;
+  const generic=enabled&&isPowered&&aRead&&ambiguous&&v.a>LIMIT;
+  const b=warned&&v.rank<response ? Math.min(v.b,38+v.id%3) : v.b;
+  const dt=DIST*3.6/((v.a+b)/2);
+  return {...v,aRead,bRead,ambiguous,warned,generic,b,arrived:v.at+dt,dt};
+ });
+}
+function metrics(trace,t) {
+ const observed=trace.filter(v=>v.arrived<=t);
+ const valid=observed.filter(v=>v.bRead);
+ const paired=valid.filter(v=>v.aRead&&!v.ambiguous);
+ const ordered=valid.map(v=>v.b).sort((a,b)=>a-b);
+ return {passed:observed.length, known:valid.length, missed:observed.length-valid.length,
+  above:valid.filter(v=>v.b>LIMIT).length,
+  unmatched:valid.length-paired.length, p85:ordered.length?ordered[Math.ceil(.85*ordered.length)-1]:null,
+  generic:trace.filter(v=>v.at<=t&&v.generic).length,
+  warned:trace.filter(v=>v.at<=t&&v.warned).length};
+}
+function relay(t,enabled,fault) {
+ const atA=SEND+LORA, txB=atA+RECEIVER_HOLD, atB=txB+ESP, expiry=SEND+TTL;
+ if(!enabled||t<SEND)return {state:enabled?"Ready":"Radio disabled",a:false,b:false,link:"",progress:0};
+ if(t>=expiry)return {state:"No fresh radio data",a:false,b:false,link:"",progress:0};
+ if(t<atA)return {state:"Roadside → LoRa",a:false,b:false,link:"lora",progress:(t-SEND)/LORA};
+ if(fault==="lora")return {state:"LoRa packet lost",a:false,b:false,link:"",progress:0};
+ if(t<txB)return {state:"Retrofit A received",a:true,b:false,link:"",progress:0};
+ if(t<atB)return {state:"A → ESP-NOW peer",a:true,b:false,link:"esp",progress:(t-txB)/ESP};
+ if(fault==="esp")return {state:"ESP-NOW packet lost",a:true,b:false,link:"",progress:0};
+ return {state:"Peer B: advisory active",a:true,b:true,link:"",progress:0};
+}
+/** Independent, deterministic control runs. End-to-end counts come solely from the receiving application's display action. */
+function benchRun(mode){
+ const id=mode==="unplug"?"DEBRIS-102":mode==="stale"?"DEBRIS-103":"DEBRIS-101";
+ const injections=mode==="repeat"?[{id,t:0},{id,t:1.5}]:[{id,t:0}];
+ const seen=new Set(), log=[];
+ let shown=0, suppressed=0;
+ for(const entry of injections){
+  log.push("Roadside emitted "+entry.id+".");
+  if(mode==="unplug"){log.push("Retrofit A LoRa RX disabled. Peer B received nothing.");continue;}
+  const arrival=entry.t+LORA+RECEIVER_HOLD+ESP+(mode==="stale"?TTL:0);
+  log.push("Retrofit A decoded "+entry.id+" and forwarded it by ESP-NOW.");
+  if(arrival>=TTL){suppressed++;log.push("Peer B dropped expired "+entry.id+".");continue;}
+  if(seen.has(entry.id)){suppressed++;log.push("Peer B suppressed the second copy of "+entry.id+".");continue;}
+  seen.add(entry.id);shown++;log.push("Peer B app displayed "+entry.id+" exactly once.");
+ }
+ return {id,sent:injections.length,shown,suppressed,log};
+}
+const $=x=>document.getElementById(x);
+const siteText={
+ normal:"Normal: both sensors are available. Any injected missed reads stay in the coverage count.",
+ crowd:"Close groups: when radar cannot associate a speed with one vehicle, show SLOW DOWN without a speed. Exclude those passes from individual matching; keep valid crossing readings.",
+ battery:"Conservation example: the electronic feedback display and roadside radio are off. The static 40 sign stays visible. The model assumes enough reserve to keep monitoring; verify that power budget at the site.",
+ intermittent:"Intermittent B: extra crossing readings are deliberately removed in both arms. The data-quality gate blocks interpretation even when some speeds are available.",
+ downstream:"Crossing sensor offline: approach warning still works. No crossing-speed result is available."
+};
+const siteAction={
+ normal:"Operator: review coverage in both arms before explaining any difference.",
+ crowd:"Operator: keep the public caution generic. Use aggregate crossing readings, and do not assign individual changes to these groups.",
+ battery:"Operator: verify the posted limit remains visible, check reserve power and log the outage before resuming the experiment.",
+ intermittent:"Operator: inspect sensor alignment, power and logs. Pause the comparison until valid coverage recovers.",
+ downstream:"Operator: keep the public warning running if healthy. Repair the crossing counter and exclude this outage from the comparison."
+};
+function saveFile(contents,mime,name){
+ const url=URL.createObjectURL(new Blob([contents],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function auditSnapshot(){
+ const site=$("site").value, complete=t>=END;
+ const wireless=$("radio").checked&&site!=="battery";
+ const counts=traces.map((trace,i)=>{
+  const m=metrics(trace,t);
+  return {arm:i?"sign_on":"sign_off",synthetic_vehicles_total:trace.length,arrived:m.passed,valid_crossing_reads:m.known,missed_crossing_reads:m.missed,
+   crossing_coverage:m.passed?m.known/m.passed:null,above_limit:m.known?m.above:null,p85_kmh:m.p85,
+   valid_reads_without_reliable_pair:m.unmatched,personalized_warnings:m.warned,generic_cautions:m.generic};
+ });
+ const decision=site==="downstream"?"unavailable_crossing_sensor":site==="battery"?"unavailable_sign_treatment":!complete?"incomplete_run":
+   counts.some(x=>x.crossing_coverage===null||x.crossing_coverage<QUALITY_GATE)?"below_illustrative_coverage_gate":"synthetic_comparison_only";
+ return {schema_version:1,build:"VehiLink crossing simulator",data_type:"synthetic_not_field_evidence",
+  as_of_simulation_s:Number(t.toFixed(3)),complete,decision,assumptions:{posted_limit_kmh:LIMIT,schematic_spacing_m:DIST,driver_response_threshold_pct:Number($("response").value),
+   sensor_misses_enabled:$("misses").checked,site_condition:site,illustrative_coverage_gate:QUALITY_GATE,radio_requested:$("radio").checked,
+   radio_active:wireless,radio_fault:wireless?$("fault").value:null,hazard_ttl_s:TTL,expected_full_duration_s:END},counts};
+}
+let perspective="god";
+for(const v of traffic){const o=document.createElement("option");o.value=v.id;o.textContent="Car "+String(v.id).padStart(2,"0");$("vehicle").append(o);}
+function driverState(v, armed, equipped, t, radio, site){
+ const elapsed=t-v.at, travel=(elapsed<0 ? elapsed*v.a/3.6 : t>v.arrived ? DIST+(t-v.arrived)*v.b/3.6 :
+  (elapsed*v.a+(v.b-v.a)*elapsed*elapsed/(2*v.dt))/3.6);
+ const active=t>=v.at-2.2&&t<=v.arrived+2.5;
+ const speed=active?(elapsed<0?v.a:t>=v.arrived?v.b:v.a+(v.b-v.a)*elapsed/v.dt):null;
+ const showBoard=active&&travel<25;
+ const showWarning=showBoard&&armed&&elapsed>=0&&elapsed<1.8;
+ const painted=site!=="battery"&&armed;
+ const sign=!showBoard?"Not in view":!painted?"Static 40 · display off":showWarning&&v.warned?"SLOW · "+v.a+" km/h":showWarning&&v.generic?"SLOW DOWN · no speed":"Posted limit 40";
+ const hazard=equipped&&active&&radio.b;
+ const phase=!active?(elapsed<0?"Waiting for this vehicle’s trip":"This vehicle has left the demo road"):elapsed<0?"Approaching the public speed sign":Math.abs(travel-DIST)<=6?"At the marked village crossing":travel<DIST?"Between the public sign and village crossing":"Past the village crossing";
+ return {active,speed,showBoard,sign,hazard,warning:showWarning&&(v.warned||v.generic),phase,travel,painted};
+
+}
+
+
+// Canvas map. Ground coordinates are schematic. Only longitudinal travel drives events.
+let t=2.65,running=true,arm=1,stage=0,live=false,focus=1,traces=[],until=END,loop=true,prevTime=null;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), {sin,cos,PI,abs}=Math;
+const pad=n=>String(n).padStart(2,'0'), txt=(id,value)=>{const e=$(id);if(e.textContent!==String(value))e.textContent=value};
+const hide=(id,state)=>{if($(id).hidden!==state)$(id).hidden=state};
+const road=x=>-19*Math.sin((x-63)/33)+4*Math.sin((x-28)/20);
+const upper=x=>-76+12*sin((x-16)/29),lower=x=>67+18*sin((x-4)/29);
+const river=y=>50-y*.43+5*sin(y*.075),rw=y=>12+1.6*cos(y*.1);
+const slope=(f,x)=>(f(x+.1)-f(x-.1))*5;
+const cvs=$('scene'),ctx=cvs.getContext('2d',{alpha:false}),back=document.createElement('canvas'),bg=back.getContext('2d');
+let c=ctx,W=0,H=0,Hmap=0,topY=0,dpr=1,cy=0,sx=1,sy=1,cx=0,zoom=1,panX=0,panY=0,dirty=true;
+const X=x=>cx+x*sx,Y=y=>cy+y*sy;
+function poly(a,fill,stroke,w=.12){
+ c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+function line(a,col,w=1){
+ c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.strokeStyle=col;c.lineWidth=w;c.stroke()
+}
+function box(x,y,w,h,col,r=0){c.fillStyle=col;if(r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}else c.fillRect(x,y,w,h)}
+function oval(x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*PI);c.fill()}
+function label(text,x,y,size,col,wt=700,align='center'){c.font=wt+' '+size+'px Inter,-apple-system,"Segoe UI",system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(text,x,y)}
+function shade(s,n){const m=parseInt(s.slice(1),16);return 'rgb('+[m>>16,(m>>8)&255,m&255].map(v=>clamp(v+n,0,255)).join(',')+')'}
+let seed=89;
+function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const pick=a=>a[Math.floor(a.length*rnd())];
+function land(x,y,g=13){return abs(x-river(y))>rw(y)+2&&[road,upper,lower].every(f=>abs(y-f(x))>g*Math.hypot(1,slope(f,x)))}
+function fields(){
+ box(-500,-440,1150,950,'#b6d578');
+ for(let j=-12;j<=12;j++)for(let i=-10;i<=13;i++){
+ const x=i*34+j*8,y=j*32-i*5,pt=(a,b)=>[x+34*a+8*b,y+32*b-5*a],m=pt(.15+.7*rnd(),.2+.6*rnd());
+ const base=pick(['#b7d572','#c8db80','#bcd77c','#bbd77b','#c3db79','#afcd66','#cbdc7f','#b1d372']);
+ const p=[pt(0,0),pt(1,0),pt(1,1),pt(0,1)];
+ for(let k=0;k<4;k++)poly([...p[k],...p[(k+1)%4],...m],shade(base,Math.floor(rnd()*14-6)));
+ if(rnd()<.23){const col=pick(['#daca65','#94bd5d','#cbd361','#dcd873']);poly([...pt(.03,.05),...pt(.95,.05),...pt(.95,.94),...pt(.03,.94)],col);for(let b=.08;b<.93;b+=.085)line([...pt(.04,b),...pt(.94,b)],'#ffffff2b',.8)}
+ }
+ for(let i=0;i<7000;i++){
+ const x=rnd()*560-220,y=rnd()*470-235,d=.12+rnd()*.78;
+ poly([x,y,x+2*d,y-.2,x+d,y-d],i%2?'#ffffff29':'#5c842124');
+ }
+}
+function water(){
+ const banks=[];for(let y=-460;y<=460;y+=5)banks.push([river(y),y,rw(y),rnd()*2]);
+ function strip(g,col){let a=[],b=[];for(const [x,y,w,n] of banks){a.push(x-w-g-n,y);b.unshift(x+w+g+n,y)}poly(a.concat(b),col)}
+ strip(4,'#98bb58');strip(2.7,'#c6a369');strip(1.5,'#e9d48b');strip(.25,'#84dad0');strip(-.5,'#43c5c4');strip(-2,'#32bbbf');strip(-5,'#2db6bb');
+ for(let i=0;i<600;i++){const y=rnd()*560-280,x=river(y)+(rnd()-.5)*16,l=rnd()*3+1;
+ poly([x,y,x+(river(y+l)-river(y))*.4-.25,y+l*.45,x+river(y+l)-river(y),y+l],i%2?'#d6fff5ad':'#76e5d890')}
+ for(let i=0;i<190;i++){let y=rnd()*420-210,x=river(y)+(rw(y)+rnd()*2.8)*(i%2?1:-1),d=rnd()*1.1+.25;oval(x+.3,y+.4,d,d*.77,'#795e405c');poly([x-d,y,x-d*.6,y-d*.7,x+d*.5,y-d*.7,x+d,y,x+d*.4,y+d*.7,x-d*.8,y+d*.5],pick(['#efdcac','#b5b29a','#adae96']))}
+}
+function roadStrip(f,half){
+ const pts=[];
+ for(let x=-410;x<=550;x+=1.25){const z=f(x),a=Math.atan(slope(f,x)),h=abs(x-river(z))<rw(z)+6;
+ pts.push({x,z,a,h});}
+ function trace(o,col,w,dash=[],start=0,end=pts.length,dy=0){
+  let a=[];for(let i=start;i<end;i++){const p=pts[i];a.push(p.x-o*sin(p.a),p.z+o*cos(p.a)+dy)}c.setLineDash(dash);line(a,col,w);c.setLineDash([]);
+ }
+ trace(0,'#29411a3b',half*2+4.1,[],0,pts.length,1.5);
+ trace(0,'#c0ac81',half*2+3.1);
+ trace(0,'#f0dfb2',half*2+1.3);
+ trace(0,'#696b64',half*2+.15);trace(0,'#42484c',half*2-.5);
+ trace(0,'#373f43',half*2-2.1);trace(0,'#44494c',half*2-2.7);
+ for(let dir of [-1,1]){
+  trace((half-.96)*dir,'#fff4d8',.26);
+  trace((half+.14)*dir,'#555853',.75,[1.8,1.8]);
+  trace((half+.14)*dir,'#fcf1db',.75,[1.8,1.8],1);
+  for(let k of [.27,.66])trace(half*dir*k,'#242b301f',.7);
+ }
+ trace(0,'#fbefc9',.24,[3.6,3.6]);
+ for(let i=1;i<pts.length;i++){
+  const {x,z,a,h}=pts[i];if(!h&&i%6)continue;
+  if(h&&i%2)continue;
+  for(const dir of [-1,1]){
+   const ox=x-dir*sin(a)*(half+.29),oy=z+dir*cos(a)*(half+.29);
+   box(ox-.27,oy-.46,.66,1.15,'#22293070');
+   box(ox-.28,oy-1.36,.58,1.64,'#62635b');box(ox-.28,oy-1.36,.58,.93,'#faf2d6');box(ox-.26,oy-.95,.54,.35,'#3d4542');
+   if(h){let p=pts[i-2];const line2=[p.x-dir*sin(p.a)*(half+.29),p.z+dir*cos(p.a)*(half+.29)-1.22,ox,oy-1.22];line(line2,'#77796e',.9);line(line2,'#f6f4dc',.52)}
+  }
+ }
+}
+function crossing(){
+ c.save();c.translate(120,road(120));c.rotate(Math.atan(slope(road,120)));
+ for(let z=-6.8;z<=6.7;z+=1.79)box(-2.2,z,4.4,1.02,'#fffcde');
+ box(-4.6,-7,.42,6.95,'#fff4d7');box(4.3,.1,.42,6.9,'#fff4d7');
+ for(let i of [-1,1]){box(-3,i*9-1,6,2,'#f8d855');for(let j=-2;j<=2;j++)box(j,i*9-.8,.19,1.6,'#d4ab36')}
+ c.restore();
+ for(let x of [-28,25,82,147]){c.save();c.translate(x,road(x));c.rotate(Math.atan(slope(road,x)));for(let d of [1,-1]){c.rotate(PI);poly([-2.2,-4.15,.3,-4.15,.3,-5.05,2.7,-3.8,.3,-2.55,.3,-3.48,-2.2,-3.48],'#fff7ddcb')}c.restore()}
+}
+function tree(x,y,r){
+ const base=pick(['#34814a','#397844','#288365','#338750','#548f39','#459344','#569842','#246e50']);
+ oval(x+r*.67,y+r*.43,r*1.02,r*.89,'#3050264a');
+ box(x-r*.13,y-r,r*.26,r,'#73533c');
+ function crown(x,y,r,color){
+  let p=[];for(let i=0;i<8;i++){const a=i*.7854+.15,v=r*(.84+.22*rnd());p.push([x+cos(a)*v,y+sin(a)*v])}
+  const mid=[x-r*.18,y-r*.27];poly(p.flat(),color);
+  for(let i=0;i<8;i++)poly([...p[i],...p[(i+1)%8],...mid],shade(color,[-16,-21,-9,8,24,21,7,-4][i]));
+  poly([x-.72*r,y-.24*r,x-.27*r,y-.7*r,x+.38*r,y-.44*r,x+.36*r,y+.1*r,x-.22*r,y+.26*r],shade(color,14));
+ }
+ crown(x,y-r*.73,r,base);if(r>2.35&&rnd()>.4)crown(x-r*.47,y-r*1.1,r*.64,'#509946');
+}
+function house(x,y,w,d,a,style){
+ c.save();c.translate(x,y);c.rotate(a);let h=4.4+rnd()*2.7;const o=w*.5,l=d*.5,roof=pick(['#d46b43','#dc7544','#b64e32','#397b86','#b04f2b','#d97b45']),wall=pick(['#f4e5c0','#e4b675','#f6d699','#eeb58c','#a0d6d0']);
+ poly([-o,-l,o,-l,o+3.7,-l+3.9,o+3.7,l+3.9,-o+3.7,l+3.9,-o,l],'#38452142');
+ box(-o-1,-l-1,w+2,d+2,'#e8d6af');box(-o,-l-h,w,d+h,wall);box(-o,l-h,w,h,shade(wall,-25));
+ box(-o,l-.6,w,.6,'#947b5b');
+ for(let i=1;i<=4;i++){let u=-o+i*w/5;box(u-.88,l-h+.88,1.76,i===2?h-.88:h*.5,'#fff3ce');box(u-.68,l-h+1.02,1.36,i===2?h-1.04:h*.5-.3,'#365365');box(u-.6,l-h+1.1,.22,h*.38,'#88a7ad')}
+ if(style%3===0)for(let i=0;i<10;i++)box(-o+i*w/10,l-h+.35,w/10+.03,1.6,i%2?'#faf6dd':roof);
+ if(style%2){
+ box(-o-.4,-l-h-.5,w+.8,d+1,'#984228');box(-o-.4,-l-h-.5,w+.8,l+.65,shade(roof,25));box(-o-.4,-h,w+.8,l+.26,roof);
+ for(let i=-o;i<o+.4;i+=.96)box(i,-l-h,.15,d,'#ffffd02b');
+ poly([-o-.4,-l-h-.5,-o+2,-h,-o-.4,l-h+.25],shade(roof,10));poly([o+.4,-l-h-.5,o-2,-h,o+.4,l-h+.25],shade(roof,-25));
+ box(-o+1.9,-h-.28,w-3.8,.55,'#ffd5a0');
+ }else{
+ box(-o-.26,-l-h-.26,w+.52,d+.52,'#fff3d6');box(-o+.23,-l-h+.23,w-.46,d-.46,'#b8b1a1');
+ box(-o+1.15,-l-h+1.5,w*.48,d*.54,'#888a80');panel(-o+.8,-l-h+1,w*.48,d*.54);
+ const tx=o-2,ty=-h+.8;oval(tx+.57,ty+.64,1.3,.98,'#474e5040');box(tx-1,ty-1,2,1.45,'#384951');oval(tx,ty+.4,1,.58,'#34464e');oval(tx,ty-1,1,.67,'#617077');oval(tx,ty-1,.52,.33,'#879398');
+ }c.restore();
+}
+function panel(x,y,w,h){box(x,y,w,h,'#f2f2df');box(x+.18,y+.18,w-.36,h-.36,'#294c70');for(let k=1;k<4;k++)box(x+k*w/4,y+.1,.09,h-.2,'#7a9fbd');box(x+.1,y+h/2,w-.2,.1,'#9eacbe')}
+function post(x,dir){
+ const z=road(x)+dir*10;
+ c.save();c.translate(x,z);poly([-.6,0,1.2,0,6,4,3,4],'#0002');box(-.36,-6.6,.8,6.6,'#f5ecd4');box(.15,-6.6,.32,6.6,'#747872');box(-1.4,-4.2,2.8,2.4,'#494f51');box(-1.1,-4,2.2,1.5,'#8db6c3');box(-2.8,-7.1,5.7,3.4,'#5a5947');panel(-2.8,-7.6,5.7,3.45);
+ if(!x){box(-3.5,-3.4,7.1,2.7,'#1c262c',.32);}
+ c.restore();
+}
+function terrain(){
+ seed=887;c=bg;c.setTransform(dpr,0,0,dpr,0,0);c.translate(cx,cy);c.scale(sx,sy);
+ fields();water();
+ // Footpaths through the village.
+ for(const [x,y,dx,dy] of [[120,-112,0,245],[147,-99,-35,122],[-53,-68,23,131],[82,-35,24,106]]){
+  line([x,y,x+dx,y+dy],'#a6906188',5);line([x,y,x+dx,y+dy],'#e8d39a',4.4);
+ }
+ roadStrip(upper,6);roadStrip(lower,6);roadStrip(road,8);crossing();
+ const objects=[],lots=[];
+ const visible=(x,y)=>X(x)>-160&&X(x)<W+160&&Y(y)>-100&&Y(y)<H+130;
+ const homes=[[-37,-10],[-19,-10],[-5,-18],[12,-19],[21,-38],[84,-42],[103,-43],[135,-44],[154,-30],[171,-24],[97,7],[110,5],[132,6],[151,14],[87,27],[104,26],[141,31],[160,43],[7,47],[-10,43],[-29,34],[-50,29],[-69,13],[182,21],[193,36],[198,-10]];
+ for(let i=0;i<270;i++){const x=rnd()*510-200,y=rnd()*390-195;if(y<-91||y>99||x<-82||x>200)homes.push([x,y])}
+ for(let [x,y] of homes){
+  if(!land(x,y,16)||abs(x-river(y))<rw(y)+10||lots.some(([u,v])=>abs(u-x)<16&&abs(v-y)<16))continue;
+  const w=10+rnd()*4.5,d=7+rnd()*3,a=(rnd()-.5)*.57,s=Math.floor(rnd()*6);
+  lots.push([x,y]);objects.push([y,()=>house(x,y,w,d,a,s)]);
+  if(visible(x,y)){
+   c.save();c.translate(x,y);c.rotate(a);box(-w*.65,-d*.87,w*1.32,d*1.69,'#e0d39a99');
+   if(s%3==1){line([-w*.61,5.6,w*.6,5.6],'#b1925a',.52);for(let i=-w*.61;i<w*.61;i+=1.7)box(i,5.1,.43,1.26,'#ffefc0')}c.restore();
+  }
+ }
+ const trees=[];
+ for(let i=0;i<760;i++){let x=rnd()*560-210,y=rnd()*435-220;
+  for(let k=0,n=1+rnd()*4;k<n;k++){x+=rnd()*12-6;y+=rnd()*13-6;const r=1.35+rnd()*2.36;
+   if(!land(x,y,12)||abs(x-120)<3||abs(x)<5&&abs(y-road(0))<20||lots.some(([u,v])=>abs(x-u)<9&&abs(y-v+2)<9)||trees.some(([u,v])=>abs(u-x)<4&&abs(v-y)<4))continue;
+   const u=x,v=y;trees.push([x,y]);const treeSeed=seed;objects.push([v,()=>{if(visible(u,v)){const old=seed;seed=treeSeed;tree(u,v,r);seed=old}}])
+  }
+ }
+ objects.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());post(0,-1);post(120,1);
+ c=ctx;dirty=false;
+}
+
+
+const colors=['#ff663e','#6eb8ff','#fff4d9','#f4b737','#69d9c8','#e4e9f0','#368ad9','#ff7852','#fcbe3b','#83cbd6','#f7efe1','#ed5137'];
+function drawCar(x,f,side,col,type=0,selected=false,scale=1){
+ const angle=Math.atan(slope(f,x)),y=f(x),lx=x-side*sin(angle),ly=y+side*cos(angle);
+ if(X(lx)<-90||X(lx)>W+90||Y(ly)<-90||Y(ly)>H+90)return;
+ c.save();c.translate(lx,ly);c.rotate(angle+(side>0?PI:0));c.scale(scale,scale);
+ const len=type===1?7:type===2?11.5:9.7,w=type===2?5:4.5,h=w/2,l=len/2;
+ if(selected){box(-l-1,-h-1,len+2,w+2,'#baf563',1.7);box(-l-.54,-h-.54,len+1.08,w+1.08,'#202d22',1.2)}
+ box(-l+.14,-h+.3,len+.66,w+.9,'#0006',1.25);
+ for(const dir of [-1,1]){
+  box(dir*l*.66-1,-h-.32,1.98,.88,'#181e21',.19);box(dir*l*.66-1,h-.58,1.98,.88,'#181e21',.2);
+  box(1.75,dir*h-.44,.55,.9,'#1a252e',.2)
+ }
+ box(-l,-h,len,w,'#202a2c',.94);box(-l+.12,-h+.04,len-.3,w-.46,col,.76);
+ box(-l+.65,-h+.26,len-1.5,.34,'#ffffff7a',.16);box(-l+.7,h-.8,len-1.4,.42,'#0003',.12);
+ box(-l+.12,-h+.4,.52,1.06,'#ff3429',.12);box(-l+.12,h-1.94,.52,1.06,'#ff3429',.14);
+ box(l-.58,-h+.29,.48,.99,'#fffab0',.14);box(l-.58,h-1.8,.48,.99,'#fffab0',.14);
+ if(type===2){box(-l+.36,-h+.18,len*.61,w-.72,'#dddcd1',.4);box(-l+.68,-h+.3,len*.55,w-1.06,'#fffdf4',.38);box(l-2.05,-h+.4,1.2,w-1.18,'#193344',.31)}
+ else{
+  box(-l*.73,-h+.38,l*1.36,w-1.16,'#182634',.55);
+  box(-l*.47,-h+.86,l*.76,w-2.08,type===1?'#353a32':col,.34);
+  poly([l*.33,-h+.82,l*.55,-h+.52,l*.55,h-.94,l*.31,h-1.28],'#2b455a');
+  poly([l*.33,-h+.82,l*.55,-h+.52,l*.49,-.12,l*.37,.2],'#ffffff38');
+  box(-l*.42,-h+.87,l*.62,.28,'#ffffff66',.12);
+  box(-l*.15,-h+.32,.28,.57,col);box(-l*.15,h-1.26,.28,.57,col);
+ }
+ c.restore();return [X(lx),Y(ly)];
+}
+function measure(){
+ W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+ const b=$('stage').getBoundingClientRect();topY=b.top;Hmap=b.height;
+ const compare=perspective==='compare',bottom=$('dock').offsetHeight+18;
+ const free=Math.max(105,Hmap-bottom);
+ const S=Math.min(W/(W<620?177:212),Math.max(3,free/(compare?94:61)));
+ sx=S*(compare?1:zoom);sy=Math.min(sx*(W<620?.97:.8),free/(compare?143:77)*(compare?1:zoom));
+ cx=W*.5+((compare?0:panX)-60)*sx;cy=topY+free*(compare?.29:.53)+(3+(compare?0:panY))*sy;
+ if(cvs.width!==Math.round(W*dpr)||cvs.height!==Math.round(H*dpr)){
+  cvs.width=back.width=Math.round(W*dpr);cvs.height=back.height=Math.round(H*dpr);
+ }
+ dirty=true;
+}
+function roadData(i){
+ let a=null,b=null,vs=[],on,offB;
+ if(live){a=lastA;b=lastB;vs=cars.map(v=>({x:v.x-80,speed:v.v*3.6,id:v.id,type:v.type}));on=$('powered').checked;offB=!$('sensing').checked}
+ else{
+  on=i===1&&$('site').value!=='battery';offB=$('site').value==='downstream';
+  for(const v of traces[i]){
+   if(v.at<=t)a=v;
+   if(v.arrived<=t&&(!b||v.arrived>b.arrived))b=v;
+   const d=driverState(v,!!i,false,t,{},$('site').value);
+   if(d.travel>-340&&d.travel<470)vs.push({id:v.id,x:d.travel,speed:d.speed??(t<v.at?v.a:v.b),type:0});
+  }
+ }
+ const hot=a&&t-a.at<(live?2.1:1.8),bhot=b&&t-b.arrived<2.4;
+ const sign=!on?'Display off':hot&&a.warned?'SLOW · '+Math.round(a.a):hot&&a.generic?'SLOW DOWN':'Limit 40';
+ const cross=offB?'Offline':bhot?(b.bRead?Math.round(b.b)+' km/h':'Missed read'):'Radar ready';
+ return {a,b,vs,sign,cross,on,hot,bhot,offB};
+}
+function roadFrame(i,compact){
+ const state=roadData(i);
+ c.save();c.translate(cx,cy);c.scale(sx,sy);
+ if(state.on){
+  const h=road(0)-10;
+  for(let j=0;j<3;j++)line([-2+j*1.6,h-2.9,-1.3+j*1.6,h-2.1,-2+j*1.6,h-1.28],state.hot?'#ffbc53':'#dab362',.35)
+ }
+ for(let x of [0,120]){
+  const k=x?1:-1,color=x?'#9ce5ff':'#c2ff66',hot=x?state.bhot:state.hot,offline=x&&state.offB;
+  if(offline)continue;
+  c.save();c.translate(x,road(x));c.rotate(Math.atan(slope(road,x)));
+  poly([0,k*8.25,-6.5,-k*7,1.7,-k*7],color+(hot?'5b':'30'));
+  line([0,k*8.25,-6.5+(t*1.1%1)*8,-k*7],color,.22);
+  line([0,7,0,-7],color,.21);
+  c.restore();
+ }
+ for(let j=0;j<16;j++){
+  const z=330-((t*12.2+48*j+5)%768);
+  drawCar(z,road,3.69,colors[(j*5+2)%12],j%4===0?2:0);
+  for(let k=0;k<2;k++){const x=(t*(k?11:-12)+j*51+870)%816-360;drawCar(x,k?lower:upper,k?-2.8:2.8,colors[(j+5*k)%12],j%7===1?2:0)}
+ }
+ let spot=null;
+ for(const v of state.vs){
+  const sel=!live&&focus===v.id&&!compact;
+  let slot=0;
+  if(!live)for(const w of state.vs){if(w===v)continue;const dist=abs(w.x-v.x);if(dist<16)slot=(w.id<v.id?1:-1)*Math.max(abs(slot),clamp((16-dist)/7,0,1))}
+  const p=drawCar(v.x,road,-3.75+1.72*slot,v.type===1?'#ffc233':colors[(v.id-1)%12],v.type,sel,1-.36*abs(slot));
+  if(sel&&p)spot={p,v};
+ }
+ c.restore();
+ if(compact){
+  for(const x of [0,120]){
+   const xx=X(x),yy=Y(road(x))+(x?1:-1)*(9*sy+10);
+   box(xx-11,yy-10,22,20,'#13191c',6);label(x?'B':'A',xx,yy-1,12,x?'#a9dcff':'#bef96b')
+  }
+ }else{
+  if(!live&&stage===2&&activeRadio()&&t>=SEND&&t<SEND+TTL)drawRelay(state);
+  if(spot){
+   const {p:[x,y],v}=spot, yy=y+(x>X(0)+65||x<X(0)-65?-1:1)*(3.1*sy+15),size=W<560?10:12,bw=W<560?64:78;
+   if((x<X(120)-62||x>X(120)+62)&&x>bw*.5&&x<W-bw*.5&&yy<topY+Hmap-34&&yy>topY+28){
+    box(x-bw/2,yy-11,bw,22,'#141b1df5',7);label(Math.round(v.speed)+' km/h',x,yy-1,size,'#d2ff8a',730);
+   }
+  }
+  txt('signText',state.sign);txt('bText',state.cross);
+  for(const x of [0,120]){
+   const el=$(x?'pinB':'pinA'),s=x?1:-1;
+   let u=X(x),v=Y(road(x)+s*10)-topY+s*(15+(x?1:7.6)*sy);
+   const narrow=W<620;
+   if(narrow&&x)u-=3;
+   const pw=el.offsetWidth/2||50;el.hidden=X(x)<-12||X(x)>W+12||v<-50||v>Hmap+50;
+   if(el.hidden)continue;
+   el.style.left=clamp(u,pw+6,W-pw-6)+'px';el.style.top=clamp(v,x?6:52,Hmap-(x?53:6))+'px';
+  }
+ }
+}
+function drawMap(m){
+ if(dirty)terrain();
+ c.setTransform(1,0,0,1,0,0);c.drawImage(back,0,0);c.setTransform(dpr,0,0,dpr,0,0);
+ if(perspective==='god'){roadFrame(arm,false);return}
+ const span=(Hmap-$('dock').offsetHeight-18)*.5;
+ const divider=topY+span+17;
+ c.save();c.beginPath();c.rect(0,0,W,divider);c.clip();roadFrame(0,true);c.restore();
+ c.save();c.beginPath();c.rect(0,divider,W,H-divider);c.clip();c.drawImage(back,0,span,W,H);c.translate(0,span);roadFrame(1,true);c.restore();
+ box(0,divider-2,W,4,'#13191c');
+ const badges=$('compareHUD').children;
+ for(let i=0;i<2;i++){
+  const z=m[i],e=badges[i];e.style.cssText='position:absolute;left:12px;top:'+(span*(i+1)-(i?37:24))+'px';
+  const s='<b>Sign '+(i?'on':'off')+'</b>'+(z.known?z.above+' / '+z.known:'—')+' over 40 <span> · '+z.missed+' missed</span>';
+  if(e.innerHTML!==s)e.innerHTML=s;
+ }
+}
+
+function drawRelay(state){
+ const r=relay(t,true,$('fault').value);
+ const cv=v=>[X(v.x),Y(road(v.x)-4)];
+ const a=cv(state.vs[2]),b=cv(state.vs[3]),origin=[X(0),Y(road(0)-12)];
+ const send=(p,q,key,color,ok,side)=>{
+  const h=Math.min(76,Math.max(31,abs(p[0]-q[0])*.38)),mid=[(q[0]+p[0])/2,Math.min(q[1],p[1])-h*side];
+  c.save();c.beginPath();c.moveTo(...p);c.quadraticCurveTo(...mid,...q);
+  c.strokeStyle='#17272b8a';c.lineWidth=4.7;c.stroke();c.setLineDash([6,4]);
+  c.strokeStyle=ok||r.link===key?color:'#ff946b';c.lineWidth=2.5;c.stroke();c.setLineDash([]);
+  const u=r.progress;const pt=p.map((z,k)=>z*(1-u)*(1-u)+2*u*(1-u)*mid[k]+u*u*q[k]);
+  if(r.link===key){oval(...pt,7,7,'#151e25');oval(...pt,4.5,4.5,color)}
+  if(ok){const z=10+12*(t*1.5%1);c.beginPath();c.arc(...q,z,0,PI*2);c.strokeStyle=color;c.stroke()}
+  c.restore()
+ };
+ send(origin,a,'lora','#ccff7b',r.a,1);
+ if(r.link==='esp'||r.b||r.state.includes('ESP-NOW packet'))send(a,b,'esp','#92eaff',r.b,-1);
+}
+
+
+function driverFrame(d){
+ c.setTransform(dpr,0,0,dpr,0,0);
+ const endY=topY+Hmap,base=endY-$('dock').offsetHeight-21,room=base-topY,hor=topY+room*.415,travel=clamp(d.travel,-52,159);
+ const sky=c.createLinearGradient(0,topY,0,hor);sky.addColorStop(0,'#6ac5ef');sky.addColorStop(1,'#ffefca');
+ box(0,0,W,H,sky);oval(W*.76,hor-room*.227,room*.084,room*.084,'#fff6d9');
+ for(let i=0;i<6;i++){
+  let x=W*(.16+i*.16),y=topY+room*(.14+sin(i*7)*.08);
+  oval(x,y,43,5,'#ffffff91');oval(x-12,y-6,19,8,'#ffffffa8');oval(x+11,y-3,18,7,'#ffffff82');
+ }
+ for(let j=0;j<3;j++){
+  let uplast=0;
+  for(let x=-80,i=0;x<W+100;x+=80,i++){
+   const h=room*(.14+.08*sin(i*4+j)+.03*cos(i*3)-j*.037),y=hor-h;
+   poly([x-80,hor+1,x-80,uplast||hor,x,y,x,hor+1],['#9ebdc5','#7aa19b','#729756'][j]);
+   poly([x-80,hor,x,y,x-29,hor],['#8db1bd','#709c93','#65904d'][j]);uplast=y;
+  }
+ }
+ box(0,hor,W,H-hor,'#b3ce64');
+ const f=Math.min(.91*W,room*1.65),vp=W*.5,scale=z=>f/(z+2.25);
+ function point(z,l=0,h=0){const k=scale(z),r=road(travel+z)-road(travel)-z*slope(road,travel);
+  return [vp+(l+clamp(r*.23,-z*.27,z*.27))*k,hor+(1.62-h)*k]}
+ function quad(z1,z2,l1,l2,col){poly([...point(z1,l1),...point(z1,l2),...point(z2,l2),...point(z2,l1)],col)}
+ const start=Math.floor(travel);
+ function ribbon(l,r,col,from=-.7,to=206){
+  if(to<from)return;
+  const left=[],right=[];
+  for(let p=from;p<to;p+=1){left.push(...point(p,l));right.unshift(...point(p,r))}
+  poly([...left,...point(to,l),...point(to,r),...right],col);
+ }
+ ribbon(-80,80,'#40bdc4',Math.max(-.65,32-travel),68-travel);
+ ribbon(-2.35,5.91,'#c5ac79');ribbon(-2.15,5.75,'#e2c99a');ribbon(-1.96,5.54,'#484f53');
+ for(const l of [-1.73,5.2])ribbon(l,l+.11,'#fff4cf');
+ for(const l of [-.87,.68,2.73,4.27])ribbon(l,l+.31,'#40464b');
+ for(let u=start+205;u>=start-1;u--){
+  const z=u-travel,b=z+1;if(b<-.5)continue;
+  if((u+600)%7<3)quad(Math.max(-.68,z),b+.02,1.74,1.86,'#fff1bf');
+  if(u>=119&&u<=121)for(let l=-1.57;l<5.2;l+=.84)quad(z,b,l,l+.48,'#fff6dc');
+  if(u===116)quad(z,z+.23,-1.7,1.7,'#fffaeb');
+  if(u>31&&u<68){
+   for(const l of [-2.23,5.7]){poly([...point(z,l,.86),...point(b,l,.86),...point(b,l,.69),...point(z,l,.69)],'#c2c7c1');if(u%3===0)line([...point(z,l,.92),...point(z,l)],'#a8b3b0',scale(z)*.12)}
+  }
+ }
+ const items=[];
+ for(let u=start;u<=start+175;u++){
+  const z=u-travel;if(z<.2||u>29&&u<69)continue;
+  for(let dir of [-1,1]){
+   if((u+dir*2)%7!==0)continue;
+   const l=1.8+dir*(7+abs(sin(u))*3.5+(dir<0&&u>-29&&u<30?5.5:0)),home=cos(u*3.31+dir)>.36,k=scale(z),[x,y]=point(z,l);
+   if(x<-5*k||x>W+5*k)continue;
+   items.push([z,()=>{
+    c.save();c.translate(x,y);c.scale(k,k);
+    if(home){
+     const wall=['#eeb978','#f1d5a2','#fce4be','#9ccbc5'][abs(u)%4];
+     poly([-3.2,0,3.2,0,5.3,.46,-1.1,.46],'#536c3b59');
+     c.save();c.scale(-dir,1);
+     poly([3.14,0,3.14,-3.7,4.52,-3.24,4.52,-.4],shade(wall,-40));
+     poly([3.14,-3.6,1.8,-5.18,3.34,-4.31,4.62,-3.18],'#973f28');
+     c.restore();
+     box(-3.2,-3.7,6.4,3.7,wall);box(-2.35,-2.51,1.2,1.2,'#315269');box(1.1,-2.51,1.2,1.2,'#315269');box(-.61,-2.57,1.22,2.57,'#664737');
+     poly([-3.65,-3.6,-1.8,-5.18,1.8,-5.18,3.65,-3.6],'#bb5532');box(-3.55,-3.67,7.1,.23,'#8e3b26');
+     box(-3.2,-.31,6.4,.31,'#8c7655');box(-3.2,-3.45,6.4,.28,'#60452838');
+     box(-.78,-.12,1.56,.16,'#ddccaa');oval(.36,-1.22,.07,.07,'#dace8c');
+     for(let wx of [-2.35,1.1]){box(wx-.12,-1.36,1.44,.16,'#fff1d8');box(wx+.57,-2.5,.08,1.17,'#c6e3e2');box(wx,-2.1,1.2,.06,'#cce7e2');poly([wx,-2.5,wx+.55,-2.5,wx,-1.72],'#73909d')}
+     for(let k=0;k<11;k++)poly([-3.16+.57*k,-2.78,-2.59+.57*k,-2.78,-2.83+.52*k,-3.14,-3.35+.52*k,-3.14],k%2?'#fff4d2':dir>0?'#26798a':'#e97641')
+     box(-3.15,-2.78,6.25,.15,'#65473137')
+    }else{
+     oval(.7,.03,1.9,.24,'#4d6b3755');box(-.25,-4,.5,4,'#876345');box(.03,-4,.22,4,'#664631');
+     const h=4.5+sin(u);poly([-2,-h,-1.4,-h-1.6,.2,-h-2.3,2,-h-1,2.3,-h+.5,.9,-h+1.8,-1.1,-h+1.6],'#327747');
+     poly([-2,-h,-1.4,-h-1.6,.2,-h-2.3,1,-h-.47,-.7,-h+.3],'#59a646');
+     poly([-1,-h+.3,1,-h-.47,2,-h-1,2.3,-h+.5,.9,-h+1.8],'#418945');
+    }c.restore();
+   }]);
+  }
+ }
+ for(let u=start+1;u<start+122;u++)if(u%6===0){
+  const z=u-travel,k=scale(z);
+  items.push([z,()=>{for(let l of [-2.35,5.95]){const [x,y]=point(z,l);box(x-.08*k,y-.87*k,.16*k,.86*k,'#fdf3d9');box(x-.08*k,y-.66*k,.16*k,.33*k,'#232b31')}}])
+ }
+ const signZ=27-travel;
+ if(d.showBoard&&signZ>0){
+  items.push([.01,()=>{
+   const k=Math.min(scale(signZ),room*.092,W*.112),x=clamp(point(signZ,-3.55)[0],W*.083+1.5*k,vp-1.53*k),y=hor+1.62*k;
+   c.save();c.translate(x,y);c.scale(k,k);
+   box(-.092,-4.44,.184,4.44,'#818e94');oval(0,-4.1,.74,.74,'#dc4135');oval(0,-4.1,.59,.59,'#fff8dc');label('40',0,-4.16,.65,'#1a2122',840);
+   if(d.painted){
+    box(-1.47,-3.32,2.94,1.72,'#141c22',.12);box(-1.38,-3.22,2.76,1.52,'#252b29',.05);
+    label(d.warning?(d.sign.includes('DOWN')?'SLOW':d.sign.match(/[0-9]+/)[0]):'40',0,-2.78,.72,'#ffd159',840);
+    label(d.warning?'SLOW DOWN':'VILLAGE',0,-2.1,.335,'#ffb647',790)
+   } c.restore()
+  }]);
+ }
+ for(let j=0;j<16;j++){
+  const z=330-((t*12.2+48*j+5)%768)-travel;if(z<1||z>135)continue;
+  const [x,y]=point(z,3.58),k=scale(z);
+  items.push([z,()=>{
+   c.save();c.translate(x,y);c.scale(k,k);const col=colors[(j*5+2)%12];
+   oval(.13,.01,1.1,.15,'#0003');
+   for(const a of [-.82,.56])box(a,-.56,.26,.56,'#232628');
+   poly([-.89,-.5,-.65,-1.38,.6,-1.38,.94,-.5],col);poly([-.75,-.81,-.57,-1.31,.54,-1.31,.74,-.81],'#2b4351');
+   box(-.94,-.8,1.88,.62,col,.09);box(-.41,-.56,.82,.26,'#293235');for(let l of [-.83,.5])box(l,-.59,.33,.17,'#fff6bf',.04);c.restore()
+  }]);
+ }
+ items.sort((a,b)=>b[0]-a[0]);for(const item of items)item[1]();
+ // Windshield pillars, fascia and instrument binnacle.
+ for(let dir of [-1,1]){
+  const left=dir<0?0:W;poly([left,topY,left-dir*W*.028,topY,left-dir*W*.09,base,left,base],'#21292e');
+  line([left-dir*W*.028,topY,left-dir*W*.09,base],'#58666b',3)
+ }
+ const dashY=base-room*.15,r=Math.min(W*.24,room*.35);
+ c.fillStyle='#1e252b';c.beginPath();c.moveTo(0,dashY);c.quadraticCurveTo(W*.5,dashY-room*.09,W,dashY);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ box(0,dashY+room*.045,W,room*.023,'#4b5456');
+ oval(vp,base,r*1.28,r*.75,'#333b3e');oval(vp,base+2,r*1.22,r*.7,'#10171a');
+ const rr=r*1.2;c.beginPath();c.arc(vp,base+r*.47,rr,PI+.16,2*PI-.16);c.strokeStyle='#343c40';c.lineWidth=r*.155;c.stroke();c.strokeStyle='#151c1f';c.lineWidth=r*.11;c.stroke();
+ label(d.speed===null?'—':Math.round(d.speed),vp,base-r*.34,r*.41,'#f8fbfa',750);
+ label('km/h',vp,base-r*.102,Math.max(10,r*.115),'#bec6c7',620);
+ for(let dir of [-1,1])for(let j=0;j<19;j++){
+  const x=vp+dir*r*(.45+j*.028);box(x,base-r*(.3+.064*sin(j*.18)),r*.015,r*.073,j<Math.round((d.speed||0)/4)?'#bcfa67':'#54605c')
+ }
+}
+
+
+const A=80,B=200,END_X=300,LIM=40,STEP=.025;
+const kinds=[{name:'Car',brake:2},{name:'Auto',brake:1.75},{name:'Van',brake:1.8}];
+let cars=[],q=[],crossings=[],historyLog=[],n=0,warns=0,sim=0,acc=0,nextAuto=0,misses=0,lastA=null,lastB=null;
+function clearLive(){cars=[];q=[];crossings=[];historyLog=[];n=warns=sim=acc=nextAuto=misses=0;lastA=lastB=null}
+function event(message){historyLog.unshift(sim.toFixed(1)+' s · '+message);historyLog.length=Math.min(8,historyLog.length)}
+function queue(type,speed){if(q.length<8)q.push({type,speed})}
+function enter(){
+ if(!q.length||cars.some(x=>x.x<16))return;
+ const {type,speed}=q.shift();
+ const id=++n, rank=((id*37+13)%100)/100, k=kinds[type];
+ cars.push({id,type,x:0,v:speed/3.6,free:speed/3.6,a:null,b:null,slowAt:Infinity,rank,warning:false,brake:k.brake});
+ event(k.name+" "+id+" entered at "+speed+" km/h.");
+}
+function step(dt){
+ sim+=dt;
+ if($("auto").checked&&sim>=nextAuto){const i=n+q.length;queue(i%3, [52,38,67,47,63,35][i%6]);nextAuto=sim+3.8;}
+ enter();
+ const powered=$("powered").checked, sensing=$("sensing").checked;
+ let lead=null;
+ for(const v of cars.slice().sort((a,b)=>b.x-a.x)){
+  const before=v.x;
+  const target=sim>=v.slowAt?39/3.6:v.free;
+  const desired=v.v>target?Math.max(target,v.v-v.brake*dt):Math.min(target,v.v+1.15*dt);
+  const unconstrained=Math.max(0,desired*dt);
+  const dx=lead?Math.max(0,Math.min(unconstrained,lead.x-before-12)):unconstrained;
+  v.x+=dx; v.v=dx/dt; lead=v;
+  if(before<A&&v.x>=A){
+   const speed=v.v*3.6;v.a=speed;
+   v.warning=powered&&speed>LIM+.001;
+   if(v.warning){
+    warns++;const reacts=v.rank<Number($("liveResponse").value)/100;
+    if(reacts)v.slowAt=sim+1.1;
+    lastA={a:speed,at:sim,warned:true};
+    event("A warned "+kinds[v.type].name.toLowerCase()+" "+v.id+" at "+Math.round(speed)+" km/h. "+(reacts?"Modeled driver reacts.":"Modeled driver does not react."));
+   }else event("A read "+Math.round(speed)+" km/h"+(!powered?"; electronic sign off.":"."));
+  }
+  if(before<B&&v.x>=B){
+   const speed=v.v*3.6;v.b=sensing?speed:null;
+   lastB={b:v.b,bRead:sensing,arrived:sim};
+   crossings.push({id:v.id,type:v.type,time:sim,a:v.a,warned:v.warning,b:v.b});
+   if(!sensing){misses++;event("B missed vehicle "+v.id+": crossing radar offline.");}
+   else event("B read "+Math.round(speed)+" km/h for vehicle "+v.id+(speed>LIM+.001?" (above limit).":"."));
+  }
+ }
+ cars=cars.filter(v=>v.x<END_X);
+}
+function liveStats(){const valid=crossings.filter(v=>v.b!==null);return {valid:valid.length,above:valid.filter(v=>v.b>40.001).length}}
+function updateLive(){
+ const m=liveStats();txt('entered',n);txt('warned',warns);txt('missed',misses);txt('over',m.valid?m.above+' / '+m.valid:'—');
+ txt('event',q.length?q.length+' queued'+(running?'':' · Press play to resume'):historyLog[0]||'Ready for traffic');$('add').disabled=q.length>=8;
+}
+function exportLive(){
+ const rows=['data_type,synthetic_vehicle,type,crossing_sim_s,approach_radar_kmh,sign_warned,crossing_radar_kmh,crossing_read_status'];
+ for(const v of crossings)rows.push(['synthetic',v.id,kinds[v.type].name,v.time.toFixed(2),v.a.toFixed(1),v.warned,v.b==null?'':v.b.toFixed(1),v.b==null?'missed':'valid'].join(','));
+ saveFile(rows.join('\r\n')+'\r\n','text/csv;charset=utf-8','VehiLink_live_observations.csv')
+}
+$("audit").onclick=()=>saveFile(JSON.stringify(auditSnapshot(),null,2)+"\n","application/json","VehiLink_synthetic_run_summary.json");
+$("csv").onclick=()=>{if(live)return exportLive();
+ const rows=["arm,synthetic_vehicle,a_time_s,simulated_entry_kmh,a_radar_seen,sign_warned,b_time_s,simulated_crossing_kmh,b_radar_seen,assumed_response_pct,misses_enabled,site_condition,generic_slow_down,individually_matchable,a_observed_kmh,b_observed_kmh"];
+ traces.forEach((trace,i)=>trace.forEach(v=>rows.push([i?"sign_on":"sign_off",v.id,v.at.toFixed(2),v.a,v.aRead,v.warned,v.arrived.toFixed(2),v.b,v.bRead,$("response").value,$("misses").checked,$("site").value,v.generic,v.aRead&&v.bRead&&!v.ambiguous,v.aRead&&!v.ambiguous?v.a:"",v.bRead?v.b:""].join(","))));
+ saveFile(rows.join("\r\n")+"\r\n","text/csv;charset=utf-8","VehiLink_synthetic_comparison.csv");
+};
+
+
+const names=['Warn on approach','Recheck at the crossing','Relay a hazard','Lose the crossing radar'];
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+const pressed=(id,b)=>$(id).setAttribute('aria-pressed',String(b));
+function recalc(){
+ const p=+$('response').value/100;
+ traces=[false,true].map(b=>runs(b,p,$('misses').checked,$('site').value));
+ txt('percent',$('response').value+'%');txt('condition',siteText[$('site').value]);
+ $('fault').disabled=!$('radio').checked;$('equip').disabled=!$('radio').checked;
+}
+const activeRadio=()=>$('radio').checked&&$('site').value!=='battery';
+let locked=false;
+function updatePanel(m,r,d){
+ const driver=perspective==='driver',cmp=perspective==='compare',site=$('site').value,wire=stage===2&&$('radio').checked;
+ let title=names[stage],caption='';
+ if(!wire&&!locked&&!driver&&(t>traces[arm][focus-1].arrived+1||t<traces[arm][focus-1].at-2.2)){
+  const v=traces[arm].find(v=>v.at>t-1&&v.at<=t+2.2)||traces[arm].find(v=>v.arrived>t);if(v)focus=v.id;
+ }
+ if(driver){
+  title='Car '+pad(focus)+' · '+d.phase;
+  caption='Public sign · '+d.sign+(d.active?'':'  ·  Select Approach to replay.');
+  txt('advisory',d.hazard?'Debris reported ahead':$('equip').checked&&$('radio').checked?'No fresh radio data':'Not equipped');
+  $('receiver').classList.toggle('alert',d.hazard);
+ }else if(cmp){
+  title=site==='downstream'?'Crossing radar offline':site==='battery'?'Feedback unavailable':'Recheck at the crossing';
+  caption=site==='downstream'?'Radar A can still warn drivers. Every missed crossing stays visible in Results.':site==='battery'?'Both runs use the static limit. There is no powered sign to compare.':t>=END?explain(m):'The same 12 drivers approach both signs. Each count shows vehicles above 40 km/h among valid crossing reads.';
+ }else if(wire){
+  title='Relay a hazard';
+  caption=(site==='battery'?'Low power · Radio unavailable':r.state+(r.b?' · Debris reported ahead':''))+'  ·  Speed feedback stays local.';
+ }else if(site!=='normal'){
+  title={battery:'Low solar battery',crowd:'Closely spaced traffic',intermittent:'Intermittent crossing radar',downstream:'Crossing radar offline'}[site];
+  caption=siteText[site].split(': ').slice(1).join(': ');caption=caption[0].toUpperCase()+caption.slice(1);
+ }else if(t>=END){title='Run complete';caption=explain(m)}
+ else{
+  title=arm?'Warn on approach':'Feedback switched off';
+  caption=arm?'Radar A triggers the public sign above 40 km/h. Radar B checks speed again at the crossing. No receiver is needed.':'The posted 40 km/h limit stays in place. Both radars keep measuring with electronic feedback off.';
+ }
+ txt('heading',title);txt('caption',caption);
+ txt('chapter',(stage+1)+' / 4');txt('vehicleLabel','Car '+pad(focus));$('vehicle').value=focus;
+ hide('path',driver||cmp||!wire);hide('arms',cmp);hide('compareActions',!cmp);
+ hide('driverActions',!driver);hide('carActions',driver||wire&&!cmp);hide('replayActions',!wire||driver||cmp);
+ if(wire){for(const [id,key] of [['dotL','lora'],['dotE','esp']]){hide(id,r.link!==key);$(id).style.left=(r.progress*96)+'%'}
+ $('rx').classList.toggle('hot',r.a);$('peer').classList.toggle('hot',r.b);$('rsu').classList.toggle('hot',activeRadio()&&t>=SEND&&t<SEND+TTL)}
+ pressed('off',!arm);pressed('on',!!arm);
+}
+function render(){
+ const driver=perspective==='driver',cmp=perspective==='compare';
+ const m=traces.map(a=>metrics(a,t)),r=relay(t,activeRadio(),$('fault').value);
+ const d=driverState(traces[arm][focus-1],!!arm,$('equip').checked,t,r,$('site').value);
+ if(!live)updatePanel(m,r,d);else updateLive();
+ if(driver)driverFrame(d);else drawMap(m);
+ txt('clock',pad(Math.floor(t/60))+':'+pad(Math.floor(t%60)));
+ txt('count',live?n:traffic.filter(a=>a.at<=t).length+' / 12');txt('simTag',running?'SIM':'PAUSED');
+ $('status').classList.toggle('paused',!running);
+ $('time').value=t;$('time').style.setProperty('--p',t/END*100+'%');txt('elapsed',t.toFixed(1)+' s');
+ if($('play').dataset.state!==String(running)){
+  $('play').dataset.state=running;$('play').innerHTML=icon(running?'pause':'play');
+  $('play').title=running?'Pause':'Play';$('play').setAttribute('aria-label',$('play').title)
+ }
+}
+function layout(){
+ const driver=perspective==='driver',compare=perspective==='compare';
+ for(const id of ['god','driver','compare'])pressed(id,perspective===id);
+ $('stage').classList.toggle('driving',driver);
+ $('compare').disabled=live;$('driver').disabled=live;
+ for(const id of ['driver','compare'])$(id).title=live?'Switch to Judge demo to use this view':id==='driver'?'Driver view':'Compare sign off and on';
+ for(const id of ['prev','chapter','next','bar','scrub','demo'])hide(id,live);
+ for(const id of ['plus','minus','center','labels'])hide(id,driver||compare);
+ hide('live',!live);hide('receiver',!driver);hide('compareHUD',!compare);
+ txt('trayTitle',live?'Live traffic':driver?'Driver view':compare?'Sign comparison':'Village crossing');
+ $('trayIcon').innerHTML=icon(driver?'wheel':compare?'compare':'radio');
+ txt('modeLabel',live?'Live traffic':'Judge demo');
+ $('mode').selectedIndex=live?1:0;
+ $('reset').title=live?'Clear live run':'Restart';
+ $('reset').setAttribute('aria-label',$('reset').title);
+ $('status').querySelector('.count').hidden=driver;
+ $('status').querySelector('.divider').hidden=driver;
+ measure();render();
+}
+function view(s){perspective=s;layout()}
+function pause(){running=false;prevTime=null;loop=false;until=END}
+function seek(v){pause();t=clamp(v,0,END);render()}
+function play(stop=END){if(!live&&t>=END){t=0;focus=1;locked=false}until=stop;prevTime=null;running=true;loop=false;render()}
+function toggle(){if(running){pause();render()}else if(perspective==='driver'&&t<traces[arm][focus-1].arrived+1.65)play(traces[arm][focus-1].arrived+1.65);else play()}
+function tick(now){
+ if(running&&!$('modal').open&&!document.hidden){
+  const dt=prevTime==null?0:Math.min(.125,(now-prevTime)/1000)*Number($('rate').value);
+  prevTime=now;
+  if(live){advanceLive(dt)}
+  else{
+   t=Math.min(until,t+dt);
+   if(t>=until){if(loop){t=0;focus=1}else pause()}
+  }
+  render()
+ }else prevTime=null;
+ requestAnimationFrame(tick)
+}
+function advanceLive(dt){acc+=dt;while(acc+1e-10>=STEP){step(STEP);acc-=STEP}t=sim}
+let savedDemo=null,savedPlaying=true;
+function mode(b){
+ if(b===live)return;
+ if(b){savedDemo={t,running,perspective,until,loop};perspective='god';t=sim;running=savedPlaying}
+ else{savedPlaying=running;({t,running,perspective,until,loop}=savedDemo)}
+ live=b;prevTime=null;fit();layout()
+}
+function go(i){
+ if(live)mode(false);stage=(i+4)%4;arm=1;focus=stage===2?4:1;locked=false;
+ $('site').value=stage===3?'downstream':'normal';$('misses').checked=true;$('response').value=30;
+ $('radio').checked=$('equip').checked=stage===2;$('fault').value='none';
+ pause();fit();recalc();fold(false);t=[3.1,45,9.25,45][stage];
+ view(stage===1||stage===3?'compare':'god');if(stage===2)play(11.45)
+}
+function sendAgain(){
+ $('radio').checked=true;$('equip').checked=true;recalc();
+ stage=2;focus=4;locked=true;arm=1;t=9.25;fit();if(perspective==='compare')perspective='god';
+ layout();play(11.45)
+}
+function drivePass(enter){
+ pause();locked=true;t=traces[arm][focus-1].at-2.1;
+ if(enter){view('driver');play(traces[arm][focus-1].arrived+1.65)}
+ else{if(perspective!=='driver')fit();layout()}
+}
+function fold(b){$('tray').classList.toggle('fold',b);$('collapse').setAttribute('aria-expanded',String(!b));measure();render()}
+function fit(){zoom=1;panX=panY=0;dirty=true}
+function zoomBy(z,x=W/2,y=topY+Hmap*.48){
+ if(perspective!=='god')return;
+ const u=(x-cx)/sx,v=(y-cy)/sy;
+ zoom=clamp(zoom*z,.73,2.65);measure();
+ panX=clamp(panX+(x-X(u))/sx,-112,112);panY=clamp(panY+(y-Y(v))/sy,-83,83);measure();render()
+}
+function locate(x){zoom=1.8;panX=60-x;panY=-road(x)-3;measure();render()}
+let drag=null;
+cvs.onpointerdown=e=>{if(perspective!=='god')return;drag={x:e.clientX,y:e.clientY,px:panX,py:panY};cvs.setPointerCapture(e.pointerId)};
+cvs.onpointermove=e=>{if(!drag)return;panX=clamp(drag.px+(e.clientX-drag.x)/sx,-112,112);panY=clamp(drag.py+(e.clientY-drag.y)/sy,-83,83);measure();render()};
+cvs.onpointerup=cvs.onpointercancel=()=>drag=null;
+cvs.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY>0?.88:1.14,e.clientX,e.clientY)};
+function explain(m){
+ const a=m[0],b=m[1],site=$('site').value;
+ if(site==='downstream')return 'Radar B is offline. The speeding rate is unavailable.';
+ if(site==='battery')return 'The feedback display lost power. Both runs use the static limit.';
+ if(t<END)return 'Playback is in progress. Finish the run before comparing both sets of drivers.';
+ if(m.some(v=>!v.passed||v.known/v.passed<QUALITY_GATE))return 'Coverage falls below the illustrative 80% threshold. Withhold the comparison.';
+ const diff=Math.round(1000*(a.above/a.known-b.above/b.known))/10;
+ return a.above+' of '+a.known+' over 40 with feedback off, '+b.above+' of '+b.known+' with it on. '+(diff?'With the sign on, the simulated share is '+abs(diff)+' percentage points '+(diff>0?'lower.':'higher.'):'No difference under these assumptions.')
+}
+function report(){
+ txt('asof',(live?'Live traffic':'Synthetic comparison')+' · '+t.toFixed(1)+' s');
+ hide('audit',live);hide('end',live||t>=END);
+ if(live){
+  const a=liveStats();$('table').innerHTML='<p>'+n+' entered · '+warns+' warnings · '+misses+' missed crossings</p><h3>Latest events</h3><ol>'+historyLog.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+  txt('decision',a.valid?a.above+' of '+a.valid+' valid readings above 40 km/h.':'No valid crossing reads yet.');
+  txt('fineprint','The CSV contains completed crossings only. All vehicles and sensor readings are synthetic.');return
+ }
+ const m=traces.map(a=>metrics(a,t));
+ const rows=[['Above 40 km/h at B',v=>v.known?v.above+' / '+v.known:'—'],['Warnings at A',v=>v.warned],['Generic cautions',v=>v.generic],['Missed reads at B',v=>v.missed],['Valid B readings',v=>v.passed?v.known+' / '+v.passed:'—'],['B coverage',v=>v.passed?Math.round(v.known/v.passed*100)+'%':'—'],['85th percentile at B',v=>v.p85==null?'—':v.p85+' km/h'],['Unmatched B readings',v=>v.unmatched]];
+ $('table').innerHTML='<table class="report"><tr><th>Measurement</th><th>Sign off</th><th>Sign on</th></tr>'+rows.map(([s,f])=>'<tr><td>'+s+'</td><td>'+f(m[0])+'</td><td>'+f(m[1])+'</td></tr>').join('')+'</table>';
+ txt('decision',explain(m));txt('fineprint',$('response').value+'% response threshold. Misses stay out of the speeding rate. '+siteAction[$('site').value].replace(/^Operator: (.)/,(_,s)=>s.toUpperCase())+' The CSV includes all 12 passes in both runs. JSON captures this moment. All results are simulated.')
+}
+function openModal(id){
+ if(id==='report')report();
+ hide('fixedSettings',live);hide('liveSettings',!live);
+ for(let el of ['config','guide','report'])hide(el,el!==id);
+ txt('modalTitle',{config:'Simulation settings',report:'Crossing results',guide:'VehiLink simulator guide'}[id]);
+ $('modal').showModal();$('modal').scrollTop=0;prevTime=null
+}
+function closeModal(){$('modal').close();prevTime=null;render()}
+function bind(id,cb){$(id).onclick=cb}
+bind('play',toggle);bind('reset',()=>{if(live){clearLive();$('auto').checked=false;t=0;render()}else{stage=0;focus=1;locked=false;seek(0)}});
+bind('step',()=>{pause();if(live)advanceLive(1);else t=Math.min(t+1,END);render()});
+bind('collapse',()=>fold(!$('tray').classList.contains('fold')));
+bind('center',()=>{fit();measure();render()});bind('plus',()=>zoomBy(1.26));bind('minus',()=>zoomBy(1/1.26));
+bind('pinA',()=>locate(0));bind('pinB',()=>locate(120));
+bind('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{fold(!$('tray').classList.contains('fold'))}});
+for(const k of ['god','compare','driver'])bind(k,()=>{if(k==='driver'){loop=false;if(running&&t<traces[arm][focus-1].arrived+1.65)until=Math.min(until,traces[arm][focus-1].arrived+1.65)}else if(stage!==2)until=END;view(k)});
+bind('prev',()=>go(stage-1));bind('next',()=>go(stage+1));
+bind('on',()=>{arm=1;render()});bind('off',()=>{arm=0;render()});
+bind('drive',()=>drivePass(true));bind('approach',()=>drivePass(false));bind('mapBack',()=>view('god'));
+bind('warn',()=>{focus=1;stage=0;seek(3.1)});bind('finish',()=>{seek(END);openModal('report')});
+bind('replayRadio',sendAgain);bind('faults',()=>openModal('config'));
+bind('chapter',()=>openModal('guide'));bind('help',()=>openModal('guide'));bind('results',()=>openModal('report'));bind('settings',()=>openModal('config'));
+for(const id of ['apply','close','liveApply'])bind(id,closeModal);
+bind('end',()=>{seek(END);report()});bind('jumpRelay',()=>{closeModal();sendAgain()});
+$('modal').onclick=e=>{if(e.target===$('modal')){let b=$('modal').getBoundingClientRect();if(e.clientX<b.x||e.clientX>b.right||e.clientY<b.y||e.clientY>b.bottom)closeModal()}};
+$('mode').onchange=()=>mode($('mode').selectedIndex===1);
+$('rate').onchange=()=>txt('rateLabel',$('rate').selectedOptions[0].textContent);
+$('time').oninput=()=>seek(+$('time').value);
+$('vehicle').onchange=()=>{focus=+$('vehicle').value;drivePass(false)};
+$('speed').oninput=()=>txt('speedOut',$('speed').value+' km/h');
+$('liveResponse').oninput=()=>txt('livePercent',$('liveResponse').value+'%');
+$('auto').onchange=()=>{nextAuto=sim;render()};
+$('powered').onchange=()=>{lastA=null;render()};$('sensing').onchange=()=>{lastB=null;render()};
+bind('add',()=>{queue($('kind').selectedIndex,+$('speed').value);render()});
+for(const id of ['response','misses','radio','site','fault','equip'])$(id).oninput=()=>{if(!$('radio').checked){$('equip').checked=false;if(stage===2)stage=0}recalc();render()};
+for(const [i,name] of names.entries()){
+ const b=document.createElement('button');b.className='secondary';b.textContent=(i+1)+' · '+name;b.onclick=()=>{closeModal();go(i)};$('stops').append(b)
+}
+for(const [modeKey,name] of Object.entries({ok:'Valid alert',unplug:'LoRa RX off',repeat:'Duplicate ID',stale:'Expired alert'})){
+ const b=document.createElement('button');b.className='secondary';b.textContent=name;b.onclick=()=>{
+  for(const j of $('tests').children)j.setAttribute('aria-pressed',String(j===b));
+  const a=benchRun(modeKey);
+  $('benchLog').innerHTML='<b class="green">'+a.sent+' sent · '+a.shown+' displayed · '+a.suppressed+' suppressed</b><ol>'+a.log.map(v=>'<li>'+v+'</li>').join('')+'</ol>';
+  $('benchLog').scrollIntoView({block:'nearest'})
+ };$('tests').append(b)
+}
+document.addEventListener('keydown',e=>{if($('modal').open||['INPUT','SELECT','BUTTON','SUMMARY'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}});
+window.addEventListener('resize',()=>{measure();render()});
+if(innerHeight<490){$('tray').classList.add('fold');$('collapse').setAttribute('aria-expanded','false')}
+recalc();layout();
+const resize=new ResizeObserver(()=>{measure();render()});resize.observe($('stage'));resize.observe($('dock'));
+requestAnimationFrame(tick);
+</script></body></html>
