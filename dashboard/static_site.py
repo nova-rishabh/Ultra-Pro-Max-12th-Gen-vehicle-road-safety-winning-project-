@@ -193,7 +193,7 @@ SIM_SECTION = """<section class="sim" id="simulator"><div class="wrap">
 <p class="lede2">Switch the radar sign on and off, follow one car from the driver's seat, compare both runs side by side, knock out the crossing radar, or send a hazard alert over the retrofit link.</p>
 <div class="simframe"><iframe src="simulator/" title="VehiLink crossing simulator" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
 <div class="simlinks"><a href="simulator/" target="_blank" rel="noopener">Open full screen &#8599;</a></div>
-<p class="caption">Illustrative: 12 synthetic cars on a schematic road. The numbers in the sections below come from the SUMO simulation, not from this demo.</p>
+<p class="caption">Replays 16 vehicles from the SUMO simulation (one seed, placeholder traffic) on a road drawn shorter than the real 250 m. The full results, over 10 seeds, are in the sections below.</p>
 </div></section>"""
 
 FILM = ('<section class="film"><div class="wrap"><div class="player"><video src="simulation.mp4" autoplay muted playsinline '
@@ -307,7 +307,8 @@ def build(out: Path) -> Path:
             shutil.copy2(src, out / name)
     if SIMULATOR.exists():
         (out / "simulator").mkdir(exist_ok=True)
-        shutil.copy2(SIMULATOR, out / "simulator" / "index.html")
+        for f in SIMULATOR.parent.glob("*.*"):  # index.html and data.js
+            shutil.copy2(f, out / "simulator" / f.name)
     nav = ('<a class="l" href="#simulator">Simulator</a>' if SIMULATOR.exists() else "") + "".join(
         f'<a class="l" href="#{a}">{html.escape(label)}</a>' for a, label, _ in SECTIONS)
     charts = json.dumps(dict(sink.charts))

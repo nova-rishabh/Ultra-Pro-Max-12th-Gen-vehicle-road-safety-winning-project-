@@ -23,7 +23,7 @@ main{flex:1;position:relative;min-height:0;pointer-events:none;--gap:clamp(12px,
 #rail{position:absolute;right:var(--gap);top:50%;transform:translateY(-61%);display:flex;flex-direction:column;padding:4px;border-radius:15px}#rail button+button{border-top:1px solid #ffffff16;border-radius:0}#rail button:hover{border-radius:9px}
 #dock{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border-radius:20px;padding:6px 11px 4px;z-index:3}.playline{justify-content:center;gap:6px}#play{border:0;background:var(--green);color:#142009;border-radius:100%;width:46px;height:46px}#play:hover{background:#d9ff98}#play svg{width:22px;height:22px;fill:currentColor}#dock .divider{margin:0 5px;height:29px}
 .selectWrap{position:relative;gap:8px;border:1px solid transparent;min-height:39px;padding:0 6px;border-radius:10px;white-space:nowrap;font-weight:670}.selectWrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0}.selectWrap:hover{background:#ffffff12}.selectWrap:focus-within{outline:2px solid var(--green)}.selectWrap svg:last-of-type{width:17px;color:var(--soft)}
-#scrub{display:flex;gap:9px;align-items:center;padding:2px 6px 0}#scrub span{font-size:11px;color:#bac2c6;min-width:29px}#scrub span:last-child{text-align:right}input[type=range]{width:100%;min-width:40px;margin:0}#time{height:17px;appearance:none;background:transparent}#time::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--green) var(--p),#4c5558 var(--p));height:4px;border-radius:6px}#time::-webkit-slider-thumb{appearance:none;background:var(--green);height:11px;width:11px;border-radius:50%;margin-top:-3.5px}
+#scrub{display:flex;gap:9px;align-items:center;padding:2px 6px 0}#scrub span{font-size:11px;color:#bac2c6;min-width:38px;white-space:nowrap}#scrub span:last-child{text-align:right}input[type=range]{width:100%;min-width:40px;margin:0}#time{height:17px;appearance:none;background:transparent}#time::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--green) var(--p),#4c5558 var(--p));height:4px;border-radius:6px}#time::-webkit-slider-thumb{appearance:none;background:var(--green);height:11px;width:11px;border-radius:50%;margin-top:-3.5px}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.pin{position:absolute;transform:translate(-50%,-100%);padding:7px 11px;gap:7px;line-height:1.16;background:#141a1dee;border:1px solid #ffffff4d;box-shadow:0 4px 12px #0003;border-radius:11px;text-align:left;font-size:13px;min-height:35px}.pin:hover{background:#293035}.pin strong{padding:4px 6px;color:#172111;background:var(--green);border-radius:6px;line-height:1;font-size:14px}.pin:nth-child(2) strong{background:var(--blue)}.pin small{display:block;font-size:12px;margin-top:3px;color:var(--amber);font-weight:750}.pin:nth-child(2) small{color:var(--blue)}.pin.bottom{transform:translateX(-50%)}.pin:active{filter:brightness(1.2);transform:translate(-50%,-100%)}.pin.bottom:active{transform:translateX(-50%)}.pin:after,.pin:before{content:'';position:absolute;top:100%;left:50%;width:2px;height:14px;background:#192025}.pin:before{height:7px;width:7px;border-radius:50%;margin-left:-2.5px;margin-top:11px}.bottom:after,.bottom:before{top:auto;bottom:100%}.bottom:before{margin:0 0 11px -2.5px}
 #tray{flex:none;margin:0 8px 8px;border-radius:20px;overflow:hidden;max-height:48%;display:flex;flex-direction:column;position:relative} .trayHead{justify-content:space-between;min-height:46px;flex:none;padding:0 12px 0 20px;border-bottom:1px solid #ffffff1c}.trayHead .group{gap:12px}.trayHead h1{font-size:12px;letter-spacing:.105em;color:#dbe2e4;font-weight:770}.trayHead .ico{height:34px;width:34px;min-height:30px;color:#d5dbde}.trayHead .ico svg{width:19px}.trayHead small{font-weight:620}.guided{gap:5px}.guided small{min-width:32px;text-align:center}.guided .divider{margin:0 7px}#tray.fold .trayHead{border:none}#tray.fold>div:not(.trayHead){display:none}#tray.fold #collapse{transform:rotate(180deg)}
 .trayBody{padding:15px 20px 18px;overflow:auto;scrollbar-width:thin;scrollbar-color:#474f52 transparent}.split{justify-content:space-between;gap:28px}.copy{max-width:670px;flex:1}.copy h2{font-size:clamp(21px,2vw,28px);font-weight:720;letter-spacing:-.04em;line-height:1.18}.copy p{color:#c0c8cb;margin-top:7px;font-size:14px;max-width:65ch}.actions{flex-direction:column;gap:9px;width:clamp(335px,35%,480px)}.actions>div{width:100%;gap:9px;display:flex}.actions button,.actions .selectWrap{flex:1;min-height:41px;justify-content:center;font-size:14px}.actions .selectWrap{background:#21272a;border-color:#394043}.actions .selectWrap svg:first-child{color:var(--soft)}.actions .group>label:only-child{width:100%}#off[aria-pressed=true]{color:var(--amber);background:#3b3221;border-color:#83663a}.onoff button{background:#23292b;border:1px solid #3a4144;color:#c5cdd0}.onoff svg{width:18px;height:18px}
@@ -58,7 +58,7 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
 <div id="world"><canvas id="scene" aria-label="Illustrative village road simulation"></canvas></div>
 <header><div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M1 5h6q5 0 9 5l1 1-4 5-2-3q-2-2-5-2H1zm22 15 4-5 3 4q2 2 4 2h5v6h-6q-5 0-9-5zM1 21h5q3 0 5-3l7-9q4-5 10-5h10l-5 6h-5q-3 0-5 3l-7 9q-4 5-10 5H1z"/></svg>VehiLink</div>
 <nav aria-label="Perspective"><button id="god" title="God view" aria-label="God view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg><span>God view</span></button><button id="compare" title="Compare sign off and on" aria-label="Compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v16H4Q2 20 2 18V6Q2 4 4 4ZM15 4h5Q22 4 22 6v12q0 2-2 2h-5ZM12 3v18"/></svg><span>Compare</span></button><button id="driver" title="Driver view" aria-label="Driver view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 11Q12 6 22 11M3 13q7 0 7 8M21 13q-7 0-7 8M13.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span>Driver view</span></button></nav>
-<div class="tools"><button id="results" title="Results and export" aria-label="Results and export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15v-5m5 5V5m5 10V8"/></svg><span class="title">Results</span></button><button class="ico" id="help" title="Demo guide" aria-label="Demo guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/></svg></button></div></header>
+<div class="tools"><button id="radioBtn" title="Priorities and radio load" aria-label="Priorities and radio load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg><span class="title">Radio</span></button><button id="results" title="Results and export" aria-label="Results and export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15v-5m5 5V5m5 10V8"/></svg><span class="title">Results</span></button><button class="ico" id="help" title="Demo guide" aria-label="Demo guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/></svg></button></div></header>
 <main id="stage">
 <div id="labels"><button class="pin" id="pinA"><strong>A</strong><span>Public sign<small id="signText"></small></span></button><button class="pin bottom" id="pinB"><strong>B</strong><span>Crossing<small id="bText"></small></span></button></div>
 <div class="status glass" id="status"><span class="group light"><i class="dot"></i><span id="simTag">SIM</span></span><b id="clock">00:00</b><i class="divider"></i><span class="group count" title="Vehicles that passed A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-6l2-1 2-5h10l2 5 2 1v6h-2M8 17h8M5 10h14M8 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0M19 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0"/></svg><span id="count">0 / 12</span></span><i class="divider"></i><span class="limit" title="Posted limit 40 km/h">40</span></div>
@@ -69,7 +69,7 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
  <div class="playline"><label class="selectWrap"><i class="green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8M18 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6"/></svg></i><span id="modeLabel">Judge demo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="mode" aria-label="Simulation mode"><option>Judge demo</option><option>Live traffic</option></select></label><i class="divider"></i>
  <button class="ico" id="reset" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button><button id="play" class="ico" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6ZM14 5h4v14h-4Z"/></svg></button><button class="ico" id="step" title="Step 1 second" aria-label="Step 1 second"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7ZM19 5v14"/></svg></button>
  <label class="selectWrap"><span id="rateLabel">1×</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label><i class="divider"></i><button id="settings" class="ico" title="Simulation settings" aria-label="Simulation settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10m4 0h4M3 12h3m4 0h11M3 18h9m4 0h5M14 4v4M8 10v4m6 2v4"/></svg></button></div>
- <label id="scrub"><span id="elapsed"></span><input aria-label="Playback position" id="time" type="range" min="0" max="45" step=".05"><span>45 s</span></label>
+ <label id="scrub"><span id="elapsed"></span><input aria-label="Playback position" id="time" type="range" min="0" max="45" step=".05"><span id="endLabel">45 s</span></label>
 </div></main>
 <section id="tray"><div class="trayHead"><div class="group"><i class="green" id="trayIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg></i><h1 id="trayTitle">Village crossing</h1><i class="divider"></i><small>Schematic road · design spacing 250 m</small></div><div class="guided"><button class="ico" id="prev" title="Previous judge stop" aria-label="Previous judge stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="chapter" title="Choose a judge stop" aria-label="Choose a judge stop">1 / 4</button><button class="ico" id="next" title="Next judge stop" aria-label="Next judge stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><i class="divider" id="bar"></i><button class="ico" id="collapse" title="Toggle panel" aria-label="Toggle panel" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
 <div class="trayBody split" id="demo">
@@ -83,16 +83,16 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
  </div>
 </div>
 <div id="live" class="trayBody" hidden>
- <div class="flow liveFields"><select aria-label="Vehicle type" id="kind"><option>Car</option><option>Auto-rickshaw</option><option>Delivery van</option></select><label class="field">Entry speed<input type="range" id="speed" min="25" max="80" value="60"><output id="speedOut">60 km/h</output></label><button id="add" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add vehicle</button><label class="field"><input type="checkbox" id="auto" checked>Auto traffic</label><label class="field"><input type="checkbox" id="powered" checked>Sign on</label><label class="field"><input type="checkbox" id="sensing" checked>Radar B</label></div>
+ <div class="flow liveFields"><select aria-label="Vehicle type" id="kind"><option>Car</option><option>Auto-rickshaw</option><option>Delivery van</option><option>Motorcycle</option></select><label class="field">Entry speed<input type="range" id="speed" min="25" max="80" value="60"><output id="speedOut">60 km/h</output></label><button id="add" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add vehicle</button><label class="field"><input type="checkbox" id="auto" checked>Auto traffic</label><label class="field"><input type="checkbox" id="powered" checked>Sign on</label><label class="field"><input type="checkbox" id="sensing" checked>Radar B</label></div>
  <div class="kpis subline"><span>Entered <b id="entered"></b></span><span>Warnings <b id="warned"></b></span><span>Above 40 at B <b id="over"></b></span><span>Missed <b id="missed"></b></span><span id="event"></span></div>
 </div>
 </section></div>
 <dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="close" class="ico" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
 <div class="content" id="config">
  <div id="fixedSettings">
-  <label class="setting">Driver response<input type="range" id="response" min="0" max="100" step="10" value="30"><output id="percent">30%</output></label>
+  <label class="setting">Driver response (share of warned drivers who slow)<select id="response"><option value="20">20%</option><option value="30" selected>30% · repository assumption</option><option value="50">50%</option></select><output id="percent" hidden></output></label>
   <label class="setting">Simulate missed radar reads<input type="checkbox" checked id="misses"></label>
-  <label class="setting">Site condition<select id="site"><option value="normal">Normal pilot</option><option value="crowd">Closely spaced traffic</option><option value="battery">Low solar battery</option><option value="intermittent">Intermittent radar B</option><option value="downstream">Radar B offline</option></select></label>
+  <label class="setting">Site condition<select id="site"><option value="normal">Normal pilot</option><option value="crowd">Closely spaced traffic</option><option value="battery">Low solar battery</option><option value="intermittent">Intermittent radar B</option><option value="downstream">Radar B offline</option><option value="rain">Heavy rain</option></select></label>
   <p class="note" id="condition"></p>
   <label class="setting">Enable hazard relay<input type="checkbox" id="radio"></label>
   <label class="setting">Equipped driver (peer B)<input type="checkbox" id="equip"></label>
@@ -106,36 +106,52 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
   <p class="note">New warnings use this threshold. Turn off Radar B before a vehicle crosses to simulate a missed reading. Auto traffic adds a vehicle every 3.8 simulated seconds.</p><div class="foot"><button class="primary" id="liveApply">Back to traffic</button></div>
  </div>
 </div>
-<div id="report" class="content" hidden><h3 id="asof"></h3><div id="table"></div><p id="decision" class="note"></p><p id="fineprint"></p><div class="foot"><button class="secondary" id="csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Full CSV</button><button class="secondary" id="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Snapshot JSON</button><button class="primary" id="end">Finish run</button></div></div>
+<div id="radioLoad" class="content" hidden>
+ <p>Four priorities: <b>Highest</b> oncoming vehicle at a blind bend, <b>High</b> slow vehicle in fog or a hazard ahead, <b>Medium</b> speed advisory, <b>Low</b> statistics. An alert is 14 to 46 bytes; a stale one means no information, never all clear.</p>
+ <label class="setting">Traffic on the channel<select id="rlTraffic"><option value="short">Short event alerts only</option><option value="beacons">Plus 10 Hz position beacons</option></select></label>
+ <label class="setting">Setup<select id="rlSetup"><option value="0">One channel, no priorities</option><option value="1" selected>Priority queuing</option><option value="2">Priorities + 3 channels</option></select></label>
+ <label class="setting">Vehicles in radio range<select id="rlN"><option>50</option><option>100</option><option>200</option><option selected>500</option></select></label>
+ <table class="report"><tr><th>Highest-priority alerts (ESP-NOW)</th><th></th></tr><tr><td>Delivered before expiry</td><td id="rlDel"></td></tr><tr><td>95% arrive within</td><td id="rlP95"></td></tr></table>
+ <h3>LoRa between sign units</h3>
+ <label class="setting">Spreading factor (higher = longer range)<select id="rlSf"></select></label>
+ <p class="note" id="rlLora"></p>
+ <p>Radio model, 5 seeds of 30 s: everyone in range, no hidden vehicles, no capture; alert rates assumed. With channels, a vehicle hears only its own channel, so each channel must serve a local group. Source: results/radio_load.csv and lora_budget.csv.</p>
+</div>
+<div id="report" class="content" hidden><h3 id="asof"></h3><div id="table"></div><p id="decision" class="note"></p><div id="evidence" class="note"></div><p id="fineprint"></p><div class="foot"><button class="secondary" id="csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Full CSV</button><button class="secondary" id="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Snapshot JSON</button><button class="primary" id="end">Finish run</button></div></div>
 <div id="guide" class="content" hidden>
  <h3>Four stops for the judges</h3>
  <p>Jump to a stop below or use the arrows on the village panel. Each stop restores its demo settings.</p>
  <div class="foot" id="stops"></div>
  <h3>Explore the road</h3><p>Drag the map, zoom with the wheel, or select a radar to focus. Choose a car to jump to its approach. Drive pass follows that car from the start of its pass. The top view buttons keep the same clock. Use <kbd>Space</kbd> to pause, and the slider to rewind.</p>
- <h3>Two experiments</h3><p>Judge demo compares the same 12 synthetic approaches with feedback off and on. Driver response is a threshold on fixed ranks, so 30% does not guarantee that exactly 30% of drivers respond. 30% matches the repository assumption (from NHTSA DOT HS 813 170-A); change it to 0% to test it. Live traffic lets you queue cars, auto-rickshaws and vans and switch sensors during a run.</p>
- <h3>What the simulation represents</h3><p>In the judge demo, each pass has its own speed profile over 120 schematic metres (the design spaces the radars 250 m apart, as in the repository simulation). Car sizes and the road are schematic. Closely spaced independent traces are drawn side by side for visibility. Opposing traffic is scenery and never enters the counts. The driver sees their own speed, the public sign and any fresh advisory. The two viewing angles are schematic.</p>
+ <h3>Two experiments</h3><p>Judge demo replays 16 vehicles from the SUMO simulation of the NH-503 village road (seed 1, placeholder traffic) with feedback off and on: the same traffic, measured by both radars, including the reads they missed. Driver response picks the SUMO run with 20%, 30% (the repository assumption, from NHTSA DOT HS 813 170-A) or 50% of warned drivers slowing down. Live traffic lets you queue cars, auto-rickshaws and vans and switch sensors during a run.</p>
+ <h3>What the simulation represents</h3><p>In the judge demo, speeds and times are SUMO's; the 250 m between the radars is drawn shorter, and each pass is drawn as a smooth change from its speed at A to its speed at B. Car sizes and the road are schematic. Closely spaced independent traces are drawn side by side for visibility. Opposing traffic is scenery and never enters the counts. The driver sees their own speed, the public sign and any fresh advisory. The two viewing angles are schematic.</p>
  <h3>Optional connected layer</h3><p>A synthetic debris alert (High priority) leaves at 9.5 s and expires 5 s later, as in the repository model. The hops are slowed down so you can watch them: 0.8 s for LoRa, 0.3 s processing and 0.45 s for ESP-NOW. Real airtime is about 51 ms for a 16-byte LoRa alert at SF7 and under 1 ms for an ESP-NOW frame. No message gives no assurance of safety.</p>
  <p class="note"><strong>VehiLink · crossing simulator</strong><br>All inputs and observations are simulated. This offline demonstration cannot establish real driver response, sensor accuracy, radio range or crash reduction.</p>
 </div></dialog>
+<script src="data.js"></script>
 <script>
 "use strict";
 const icons={"radio":"M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0","compare":"M4 4h5v16H4Q2 20 2 18V6Q2 4 4 4ZM15 4h5Q22 4 22 6v12q0 2-2 2h-5ZM12 3v18","wheel":"M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 11Q12 6 22 11M3 13q7 0 7 8M21 13q-7 0-7 8M13.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0","chart":"M4 3v17h17M9 15v-5m5 5V5m5 10V8","help":"M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1","car":"M5 17H3v-6l2-1 2-5h10l2 5 2 1v6h-2M8 17h8M5 10h14M8 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0M19 17a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0","focus":"M20 12a8 8 0 1 0-16 0 8 8 0 1 0 16 0M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0M1 12h5m12 0h5M12 1v5m0 12v5","full":"M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4M3 15v4q0 2 2 2h4m6 0h4q2 0 2-2v-4","plus":"M5 12h14M12 5v14","minus":"M5 12h14","route":"M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8M18 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6","down":"M6 9l6 6 6-6","reset":"M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7","pause":"M6 5h4v14H6ZM14 5h4v14h-4Z","play":"M6 4l13 8-13 8Z","step":"M5 5l10 7-10 7ZM19 5v14","settings":"M3 6h10m4 0h4M3 12h3m4 0h11M3 18h9m4 0h5M14 4v4M8 10v4m6 2v4","left":"M15 5l-7 7 7 7","right":"M9 5l7 7-7 7","off":"M4 4L20 20M8 4h12v11M16 16H3V7M12 16v5m-4 0h8","sign":"M3 4h18v12H3ZM12 16v5M8 21h8M7 10h10M14 7l3 3-3 3","close":"M6 6l12 12M6 18L18 6","download":"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"};
-const LIMIT=40, DIST=120, BEGIN=2.4, GAP=2.55, SEND=9.5, TTL=5, LORA=0.8, ESP=0.45, RECEIVER_HOLD=0.3, END=45, QUALITY_GATE=.8;
-const traffic=[
- [58,55,.15],[44,43,.39],[37,38,.34],[62,57,.68],[49,46,.21],[36,36,.41],
- [54,51,.55],[43,45,.71],[66,62,.24],[39,41,.93],[46,42,.47],[56,51,.87]
-].map(([a,b,rank],i)=>({id:i+1,a,b,rank,at:BEGIN+i*GAP,missA:i===8,missB:i===4||i===9}));
-/** Synthetic profile. B timing uses mean of endpoints over the schematic 120m. A warning is only relevant when the sensor observed an above-limit pass. */
+// Every vehicle, speed and missed read comes from the SUMO simulation (simulator/data.js, made by
+// sim/simulator_data.py): the same traffic with the posted limit only and with the sign at each driver response.
+const D=window.VDATA, LIMIT=D.limit_kmh, DIST=120, DIST_REAL=D.gap_m, K=DIST/DIST_REAL;  // the road is drawn 120 m long
+const TYPES={car:0,auto:1,truck:2,bus:2,motorcycle:3}, CLASS_NAME={car:'Car',auto:'Auto',truck:'Truck',bus:'Bus',motorcycle:'Motorcycle'};
+const traffic=D.arms.never.map((v,i)=>({id:i+1,at:v.at,cls:v.cls,type:TYPES[v.cls]??0}));
+const TTL=5, LORA=0.8, ESP=0.45, RECEIVER_HOLD=0.3, QUALITY_GATE=.8;  // hops slowed down to be watchable (see the guide)
+const END=Math.ceil(Math.max(...Object.values(D.arms).flat().map(v=>v.arrived))+3), SEND=traffic[3].at-.55;
+const vname=id=>CLASS_NAME[traffic[id-1].cls]+' '+String(id).padStart(2,'0');
+const RAIN_DROP_A=i=>i%5===2, RAIN_DROP_B=i=>i%5===4;  // heavy rain: two in five reads lost
+/** One arm from SUMO, then the site condition chosen in settings applied on top. */
 function runs(enabled,response,misses,site="normal") {
- return traffic.map(v=>{
-  const aRead=!misses||!v.missA, bRead=site!=="downstream"&&(site!=="intermittent"||![1,4,7,11].includes(v.id))&&(!misses||!v.missB);
-  const ambiguous=site==="crowd"&&[2,7,8,11].includes(v.id);
-  const isPowered=site!=="battery";
-  const warned=enabled&&isPowered&&aRead&&!ambiguous&&v.a>LIMIT;
-  const generic=enabled&&isPowered&&aRead&&ambiguous&&v.a>LIMIT;
-  const b=warned&&v.rank<response ? Math.min(v.b,38+v.id%3) : v.b;
-  const dt=DIST*3.6/((v.a+b)/2);
-  return {...v,aRead,bRead,ambiguous,warned,generic,b,arrived:v.at+dt,dt};
+ const powered=site!=="battery", src=enabled&&powered?(D.arms[String(response)]||D.arms[String(D.central_response)]):D.arms.never;
+ return src.map((r,i)=>{
+  const aRead=(misses?r.aRead:true)&&!(site==="rain"&&RAIN_DROP_A(i));
+  const bRead=site!=="downstream"&&(site!=="intermittent"||i%4!==1)&&(misses?r.bRead:true)&&!(site==="rain"&&RAIN_DROP_B(i));
+  const ambiguous=site==="crowd"&&i%4===1;
+  const warned=enabled&&powered&&aRead&&!ambiguous&&r.warned;
+  const generic=enabled&&powered&&aRead&&ambiguous&&r.a>LIMIT;
+  const b=enabled&&powered&&r.warned&&!warned?D.arms.never[i].b:r.b;  // no warning seen, so no slowdown
+  return {...traffic[i],a:r.a,b,aRead,bRead,ambiguous,warned,generic,arrived:r.arrived,dt:r.arrived-r.at};
  });
 }
 function metrics(trace,t) {
@@ -183,14 +199,18 @@ const siteText={
  crowd:"Close groups: when radar cannot associate a speed with one vehicle, show SLOW DOWN without a speed. Exclude those passes from individual matching; keep valid crossing readings.",
  battery:"Conservation example: the electronic feedback display and roadside radio are off. The static 40 sign stays visible. The model assumes enough reserve to keep monitoring; verify that power budget at the site.",
  intermittent:"Intermittent B: extra crossing readings are deliberately removed in both arms. The data-quality gate blocks interpretation even when some speeds are available.",
- downstream:"Crossing sensor offline: approach warning still works. No crossing-speed result is available."
+ downstream:"Crossing sensor offline: approach warning still works. No crossing-speed result is available.",
+ rain:"Heavy rain: here two in five radar reads are lost, so fewer drivers are warned and fewer crossings are read. "+
+  "In the 10-seed SUMO runs at an 80% detection rate, "+Math.round(100*D.summary.rain["0.8"].valid)+"% of vehicles got a crossing reading and "+
+  Math.round(100*D.summary.rain["0.8"].over)+"% of those were over the limit with the sign on."
 };
 const siteAction={
  normal:"Operator: review coverage in both arms before explaining any difference.",
  crowd:"Operator: keep the public caution generic. Use aggregate crossing readings, and do not assign individual changes to these groups.",
  battery:"Operator: verify the posted limit remains visible, check reserve power and log the outage before resuming the experiment.",
  intermittent:"Operator: inspect sensor alignment, power and logs. Pause the comparison until valid coverage recovers.",
- downstream:"Operator: keep the public warning running if healthy. Repair the crossing counter and exclude this outage from the comparison."
+ downstream:"Operator: keep the public warning running if healthy. Repair the crossing counter and exclude this outage from the comparison.",
+ rain:"Operator: report rain periods separately; the radar's real wet-weather detection rate still has to be measured."
 };
 function saveFile(contents,mime,name){
  const url=URL.createObjectURL(new Blob([contents],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
@@ -212,9 +232,9 @@ function auditSnapshot(){
    radio_active:wireless,radio_fault:wireless?$("fault").value:null,hazard_ttl_s:TTL,expected_full_duration_s:END},counts};
 }
 let perspective="god";
-for(const v of traffic){const o=document.createElement("option");o.value=v.id;o.textContent="Car "+String(v.id).padStart(2,"0");$("vehicle").append(o);}
+for(const v of traffic){const o=document.createElement("option");o.value=v.id;o.textContent=vname(v.id);$("vehicle").append(o);}
 function driverState(v, armed, equipped, t, radio, site){
- const elapsed=t-v.at, travel=(elapsed<0 ? elapsed*v.a/3.6 : t>v.arrived ? DIST+(t-v.arrived)*v.b/3.6 :
+ const elapsed=t-v.at, travel=K*(elapsed<0 ? elapsed*v.a/3.6 : t>v.arrived ? DIST_REAL+(t-v.arrived)*v.b/3.6 :
   (elapsed*v.a+(v.b-v.a)*elapsed*elapsed/(2*v.dt))/3.6);
  const active=t>=v.at-2.2&&t<=v.arrived+2.5;
  const speed=active?(elapsed<0?v.a:t>=v.arrived?v.b:v.a+(v.b-v.a)*elapsed/v.dt):null;
@@ -390,8 +410,12 @@ function drawCar(x,f,side,col,type=0,selected=false,scale=1){
  const angle=Math.atan(slope(f,x)),y=f(x),lx=x-side*sin(angle),ly=y+side*cos(angle);
  if(X(lx)<-90||X(lx)>W+90||Y(ly)<-90||Y(ly)>H+90)return;
  c.save();c.translate(lx,ly);c.rotate(angle+(side>0?PI:0));c.scale(scale,scale);
- const len=type===1?7:type===2?11.5:9.7,w=type===2?5:4.5,h=w/2,l=len/2;
+ const len=type===1?7:type===2?11.5:type===3?4.2:9.7,w=type===2?5:type===3?1.9:4.5,h=w/2,l=len/2;
  if(selected){box(-l-1,-h-1,len+2,w+2,'#baf563',1.7);box(-l-.54,-h-.54,len+1.08,w+1.08,'#202d22',1.2)}
+ if(type===3){  // motorcycle and rider
+  box(-l+.1,-h+.2,len+.3,w+.4,'#0005',.8);box(-l,-.35,len,.7,'#22292b',.35);box(-l*.55,-h+.15,len*.55,w-.3,col,.6);oval(-l*.05,0,.62,.62,'#2f3a40');oval(-l*.05,0,.38,.38,'#d9dde0');
+  c.restore();return [X(lx),Y(ly)];
+ }
  box(-l+.14,-h+.3,len+.66,w+.9,'#0006',1.25);
  for(const dir of [-1,1]){
   box(dir*l*.66-1,-h-.32,1.98,.88,'#181e21',.19);box(dir*l*.66-1,h-.58,1.98,.88,'#181e21',.2);
@@ -434,7 +458,7 @@ function roadData(i){
    if(v.at<=t)a=v;
    if(v.arrived<=t&&(!b||v.arrived>b.arrived))b=v;
    const d=driverState(v,!!i,false,t,{},$('site').value);
-   if(d.travel>-340&&d.travel<470)vs.push({id:v.id,x:d.travel,speed:d.speed??(t<v.at?v.a:v.b),type:0});
+   if(d.travel>-340&&d.travel<470)vs.push({id:v.id,x:d.travel,speed:d.speed??(t<v.at?v.a:v.b),type:v.type});
   }
  }
  const hot=a&&t-a.at<(live?2.1:1.8),bhot=b&&t-b.arrived<2.4;
@@ -470,6 +494,9 @@ function roadFrame(i,compact){
   if(!live)for(const w of state.vs){if(w===v)continue;const dist=abs(w.x-v.x);if(dist<16)slot=(w.id<v.id?1:-1)*Math.max(abs(slot),clamp((16-dist)/7,0,1))}
   const p=drawCar(v.x,road,-3.75+1.72*slot,v.type===1?'#ffc233':colors[(v.id-1)%12],v.type,sel,1-.36*abs(slot));
   if(sel&&p)spot={p,v};
+ }
+ for(const [dx,side,col] of [[-1.3,-1,'#e0533d'],[1.6,1,'#3b6fd8']]){  // people waiting to cross
+  const px=120+dx,py=road(120)+side*10.6;oval(px+.3,py+.45,.95,.45,'#0003');box(px-.55,py-1.65,1.1,1.75,col,.45);oval(px,py-2.15,.55,.55,'#7a4a32');
  }
  c.restore();
  if(compact){
@@ -655,7 +682,7 @@ function driverFrame(d){
 
 
 const A=80,B=200,END_X=300,LIM=40,STEP=.025;
-const kinds=[{name:'Car',brake:2},{name:'Auto',brake:1.75},{name:'Van',brake:1.8}];
+const kinds=[{name:'Car',brake:2},{name:'Auto',brake:1.75},{name:'Van',brake:1.8},{name:'Motorcycle',brake:2.4}];
 let cars=[],q=[],crossings=[],historyLog=[],n=0,warns=0,sim=0,acc=0,nextAuto=0,misses=0,lastA=null,lastB=null;
 function clearLive(){cars=[];q=[];crossings=[];historyLog=[];n=warns=sim=acc=nextAuto=misses=0;lastA=lastB=null}
 function event(message){historyLog.unshift(sim.toFixed(1)+' s · '+message);historyLog.length=Math.min(8,historyLog.length)}
@@ -669,7 +696,7 @@ function enter(){
 }
 function step(dt){
  sim+=dt;
- if($("auto").checked&&sim>=nextAuto){const i=n+q.length;queue(i%3, [52,38,67,47,63,35][i%6]);nextAuto=sim+3.8;}
+ if($("auto").checked&&sim>=nextAuto){const i=n+q.length;queue(i%4, [52,38,67,47,63,35][i%6]);nextAuto=sim+3.8;}
  enter();
  const powered=$("powered").checked, sensing=$("sensing").checked;
  let lead=null;
@@ -736,18 +763,18 @@ function updatePanel(m,r,d){
   const v=traces[arm].find(v=>v.at>t-1&&v.at<=t+2.2)||traces[arm].find(v=>v.arrived>t);if(v)focus=v.id;
  }
  if(driver){
-  title='Car '+pad(focus)+' · '+d.phase;
+  title=vname(focus)+' · '+d.phase;
   caption='Public sign · '+d.sign+(d.active?'':'  ·  Select Approach to replay.');
   txt('advisory',d.hazard?'Debris reported ahead':$('equip').checked&&$('radio').checked?'No fresh radio data':'Not equipped');
   $('receiver').classList.toggle('alert',d.hazard);
  }else if(cmp){
   title=site==='downstream'?'Crossing radar offline':site==='battery'?'Feedback unavailable':'Recheck at the crossing';
-  caption=site==='downstream'?'Radar A can still warn drivers. Every missed crossing stays visible in Results.':site==='battery'?'Both runs use the static limit. There is no powered sign to compare.':t>=END?explain(m):'The same 12 drivers approach both signs. Each count shows vehicles above 40 km/h among valid crossing reads.';
+  caption=site==='downstream'?'Radar A can still warn drivers. Every missed crossing stays visible in Results.':site==='battery'?'Both runs use the static limit. There is no powered sign to compare.':t>=END?explain(m):'The same '+traffic.length+' SUMO vehicles approach both signs. Each count shows vehicles above 40 km/h among valid crossing reads.';
  }else if(wire){
   title='Relay a hazard';
   caption=(site==='battery'?'Low power · Radio unavailable':r.state+(r.b?' · Debris reported ahead':''))+'  ·  Speed feedback stays local.';
  }else if(site!=='normal'){
-  title={battery:'Low solar battery',crowd:'Closely spaced traffic',intermittent:'Intermittent crossing radar',downstream:'Crossing radar offline'}[site];
+  title={battery:'Low solar battery',crowd:'Closely spaced traffic',intermittent:'Intermittent crossing radar',downstream:'Crossing radar offline',rain:'Heavy rain'}[site];
   caption=siteText[site].split(': ').slice(1).join(': ');caption=caption[0].toUpperCase()+caption.slice(1);
  }else if(t>=END){title='Run complete';caption=explain(m)}
  else{
@@ -755,7 +782,7 @@ function updatePanel(m,r,d){
   caption=arm?'Radar A triggers the public sign above 40 km/h. Radar B checks speed again at the crossing. No receiver is needed.':'The posted 40 km/h limit stays in place. Both radars keep measuring with electronic feedback off.';
  }
  txt('heading',title);txt('caption',caption);
- txt('chapter',(stage+1)+' / 4');txt('vehicleLabel','Car '+pad(focus));$('vehicle').value=focus;
+ txt('chapter',(stage+1)+' / 4');txt('vehicleLabel',vname(focus));$('vehicle').value=focus;
  hide('path',driver||cmp||!wire);hide('arms',cmp);hide('compareActions',!cmp);
  hide('driverActions',!driver);hide('carActions',driver||wire&&!cmp);hide('replayActions',!wire||driver||cmp);
  if(wire){for(const [id,key] of [['dotL','lora'],['dotE','esp']]){hide(id,r.link!==key);$(id).style.left=(r.progress*96)+'%'}
@@ -769,7 +796,7 @@ function render(){
  if(!live)updatePanel(m,r,d);else updateLive();
  if(driver)driverFrame(d);else drawMap(m);
  txt('clock',pad(Math.floor(t/60))+':'+pad(Math.floor(t%60)));
- txt('count',live?n:traffic.filter(a=>a.at<=t).length+' / 12');txt('simTag',running?'SIM':'PAUSED');
+ txt('count',live?n:traffic.filter(a=>a.at<=t).length+' / '+traffic.length);txt('simTag',running?'SIM':'PAUSED');
  $('status').classList.toggle('paused',!running);
  $('time').value=t;$('time').style.setProperty('--p',t/END*100+'%');txt('elapsed',t.toFixed(1)+' s');
  if($('play').dataset.state!==String(running)){
@@ -826,13 +853,13 @@ function go(i){
  if(live)mode(false);stage=(i+4)%4;arm=1;focus=stage===2?4:1;locked=false;
  $('site').value=stage===3?'downstream':'normal';$('misses').checked=true;$('response').value=30;
  $('radio').checked=$('equip').checked=stage===2;$('fault').value='none';
- pause();fit();recalc();fold(false);t=[3.1,45,9.25,45][stage];
- view(stage===1||stage===3?'compare':'god');if(stage===2)play(11.45)
+ pause();fit();recalc();fold(false);t=[traffic[0].at+.7,END,SEND-.25,END][stage];
+ view(stage===1||stage===3?'compare':'god');if(stage===2)play(SEND+1.95)
 }
 function sendAgain(){
  $('radio').checked=true;$('equip').checked=true;recalc();
- stage=2;focus=4;locked=true;arm=1;t=9.25;fit();if(perspective==='compare')perspective='god';
- layout();play(11.45)
+ stage=2;focus=4;locked=true;arm=1;t=SEND-.25;fit();if(perspective==='compare')perspective='god';
+ layout();play(SEND+1.95)
 }
 function drivePass(enter){
  pause();locked=true;t=traces[arm][focus-1].at-2.1;
@@ -860,7 +887,16 @@ function explain(m){
  if(t<END)return 'Playback is in progress. Finish the run before comparing both sets of drivers.';
  if(m.some(v=>!v.passed||v.known/v.passed<QUALITY_GATE))return 'Coverage falls below the illustrative 80% threshold. Withhold the comparison.';
  const diff=Math.round(1000*(a.above/a.known-b.above/b.known))/10;
- return a.above+' of '+a.known+' over 40 with feedback off, '+b.above+' of '+b.known+' with it on. '+(diff?'With the sign on, the simulated share is '+abs(diff)+' percentage points '+(diff>0?'lower.':'higher.'):'No difference under these assumptions.')
+ return a.above+' of '+a.known+' over 40 with feedback off, '+b.above+' of '+b.known+' with it on. '+(diff?'With the sign on, the simulated share is '+abs(diff)+' percentage points '+(diff>0?'lower.':'higher.'):'No difference under these assumptions.')+' A sample of '+traffic.length+' vehicles swings widely; see the '+D.summary.crossing.seeds+'-seed result in Results.'
+}
+function evidence(){
+ const S=D.summary,p=x=>Math.round(100*x)+'%',on=S.crossing.on,rs=Object.keys(on).sort();
+ return '<strong>Full experiments ('+S.crossing.seeds+' SUMO seeds × 60 min)</strong><br>Above the limit at the crossing: '+p(S.crossing.off)+
+  ' with the posted limit only, '+p(on[String(D.central_response)])+' with the sign ('+rs.map(k=>p(on[k])+' at '+p(+k)+' response').join(', ')+').<br>'+
+  'Recheck by sign-on and sign-off windows in one run: '+p(S.recheck.on)+' against '+p(S.recheck.off)+'. Individual matching is weak: '+
+  p(S.recheck.wrong)+' of confident matches join two different vehicles, so the result counts all vehicles.<br>'+
+  'Blind bend (separate case): '+Object.entries(S.bend).map(([m,v])=>p(v)+' at '+Math.round(+m)+' m').join(', ')+' of drivers warned in time, by radar range.<br>'+
+  'Night is untested.';
 }
 function report(){
  txt('asof',(live?'Live traffic':'Synthetic comparison')+' · '+t.toFixed(1)+' s');
@@ -873,13 +909,26 @@ function report(){
  const m=traces.map(a=>metrics(a,t));
  const rows=[['Above 40 km/h at B',v=>v.known?v.above+' / '+v.known:'—'],['Warnings at A',v=>v.warned],['Generic cautions',v=>v.generic],['Missed reads at B',v=>v.missed],['Valid B readings',v=>v.passed?v.known+' / '+v.passed:'—'],['B coverage',v=>v.passed?Math.round(v.known/v.passed*100)+'%':'—'],['85th percentile at B',v=>v.p85==null?'—':v.p85+' km/h'],['Unmatched B readings',v=>v.unmatched]];
  $('table').innerHTML='<table class="report"><tr><th>Measurement</th><th>Sign off</th><th>Sign on</th></tr>'+rows.map(([s,f])=>'<tr><td>'+s+'</td><td>'+f(m[0])+'</td><td>'+f(m[1])+'</td></tr>').join('')+'</table>';
- txt('decision',explain(m));txt('fineprint',$('response').value+'% response threshold. Misses stay out of the speeding rate. '+siteAction[$('site').value].replace(/^Operator: (.)/,(_,s)=>s.toUpperCase())+' The CSV includes all 12 passes in both runs. JSON captures this moment. All results are simulated.')
+ $('evidence').innerHTML=evidence();
+ txt('decision',explain(m));txt('fineprint',$('response').value+'% response threshold. Misses stay out of the speeding rate. '+siteAction[$('site').value].replace(/^Operator: (.)/,(_,s)=>s.toUpperCase())+' The CSV includes all '+traffic.length+' passes in both runs. JSON captures this moment. All results are simulated.')
 }
+const RL_MODES={short:['one channel, first come first served','priorities','priorities + 3 channels'],
+ beacons:['position beacons 10 Hz, first come first served','position beacons 10 Hz + priorities','position beacons 10 Hz + priorities + 3 channels']};
+for(const l of D.summary.lora){const o=document.createElement('option');o.value=l.sf;o.textContent='SF'+l.sf;$('rlSf').append(o)}
+function radioLoad(){
+ const row=D.summary.radio[RL_MODES[$('rlTraffic').value][+$('rlSetup').value]][$('rlN').value];
+ txt('rlDel',((row.delivery>=.995&&row.delivery<1)||(row.delivery>0&&row.delivery<.095)?(100*row.delivery).toFixed(1):Math.round(100*row.delivery))+'%');
+ txt('rlP95',row.p95_ms>=1000?(row.p95_ms/1000).toFixed(1)+' s':Math.round(row.p95_ms)+' ms');
+ const l=D.summary.lora.find(x=>x.sf===+$('rlSf').value);
+ txt('rlLora','A 16-byte alert takes '+Math.round(l.airtime_ms)+' ms on air, so the '+Math.round(100*l.duty_cycle)+'% duty-cycle limit (DoT G.S.R. 853(E), 2021) allows '+l.per_hour+' alerts an hour per sign unit.');
+}
+for(const id of ['rlTraffic','rlSetup','rlN','rlSf'])$(id).onchange=radioLoad;
 function openModal(id){
  if(id==='report')report();
+ if(id==='radioLoad')radioLoad();
  hide('fixedSettings',live);hide('liveSettings',!live);
- for(let el of ['config','guide','report'])hide(el,el!==id);
- txt('modalTitle',{config:'Simulation settings',report:'Crossing results',guide:'VehiLink simulator guide'}[id]);
+ for(let el of ['config','guide','report','radioLoad'])hide(el,el!==id);
+ txt('modalTitle',{config:'Simulation settings',report:'Crossing results',guide:'VehiLink simulator guide',radioLoad:'Priorities and radio load'}[id]);
  $('modal').showModal();$('modal').scrollTop=0;prevTime=null
 }
 function closeModal(){$('modal').close();prevTime=null;render()}
@@ -894,9 +943,9 @@ for(const k of ['god','compare','driver'])bind(k,()=>{if(k==='driver'){loop=fals
 bind('prev',()=>go(stage-1));bind('next',()=>go(stage+1));
 bind('on',()=>{arm=1;render()});bind('off',()=>{arm=0;render()});
 bind('drive',()=>drivePass(true));bind('approach',()=>drivePass(false));bind('mapBack',()=>view('god'));
-bind('warn',()=>{focus=1;stage=0;seek(3.1)});bind('finish',()=>{seek(END);openModal('report')});
+bind('warn',()=>{focus=1;stage=0;seek(traffic[0].at+.7)});bind('finish',()=>{seek(END);openModal('report')});
 bind('replayRadio',sendAgain);bind('faults',()=>openModal('config'));
-bind('chapter',()=>openModal('guide'));bind('help',()=>openModal('guide'));bind('results',()=>openModal('report'));bind('settings',()=>openModal('config'));
+bind('chapter',()=>openModal('guide'));bind('help',()=>openModal('guide'));bind('results',()=>openModal('report'));bind('settings',()=>openModal('config'));bind('radioBtn',()=>openModal('radioLoad'));
 for(const id of ['apply','close','liveApply'])bind(id,closeModal);
 bind('end',()=>{seek(END);report()});bind('jumpRelay',()=>{closeModal();sendAgain()});
 $('modal').onclick=e=>{if(e.target===$('modal')){let b=$('modal').getBoundingClientRect();if(e.clientX<b.x||e.clientX>b.right||e.clientY<b.y||e.clientY>b.bottom)closeModal()}};
@@ -924,6 +973,7 @@ for(const [modeKey,name] of Object.entries({ok:'Valid alert',unplug:'LoRa RX off
 document.addEventListener('keydown',e=>{if($('modal').open||['INPUT','SELECT','BUTTON','SUMMARY'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}});
 window.addEventListener('resize',()=>{measure();render()});
 if(innerHeight<490){$('tray').classList.add('fold');$('collapse').setAttribute('aria-expanded','false')}
+$('time').max=END;txt('endLabel',END+' s');
 recalc();layout();
 const resize=new ResizeObserver(()=>{measure();render()});resize.observe($('stage'));resize.observe($('dock'));
 requestAnimationFrame(tick);
