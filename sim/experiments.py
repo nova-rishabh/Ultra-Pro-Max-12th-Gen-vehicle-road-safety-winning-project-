@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from sim import scoring  # noqa: E402
+from sim.chart_style import COLOURS, end_label, figure, finish  # noqa: E402
 from sim.run import OUT_ROOT, load_scenario, run, warn_placeholders  # noqa: E402
 from sim.traffic import load_traffic  # noqa: E402
 from velink.config import load_config  # noqa: E402
@@ -248,8 +249,7 @@ def exp_crossing_rain(opts: argparse.Namespace) -> list[dict]:
                  "warnings": warned, **scoring.score_crossing(r)}]
     out = collect("village", grid, opts, rows)
     write_csv(RESULTS / "crossing_rain.csv", out)
-    chart("crossing_rain", [r for r in out if r["sign"] == "always"], "p_detect", ["share_over", "valid_share"],
-          "Radar detection rate (rain lowers it)", "Share, radar sign on (mean, min to max)")
+    rain_chart(out)
     return out
 
 
@@ -261,8 +261,7 @@ def exp_bend(opts: argparse.Namespace) -> list[dict]:
         return [{"radar_range_m": settings["radar.range_m"], "seed": seed, **scoring.score_mix(r, 0.0, 0.0)}]
     out = collect("curve", grid, opts, rows)
     write_csv(RESULTS / "bend.csv", out)
-    chart("bend", out, "radar_range_m", ["share_units"], "Radar range (m)",
-          "Drivers in encounters warned in time (no in-car receivers)")
+    bend_chart(out)
     return out
 
 
@@ -307,99 +306,145 @@ def _series(rows: list[dict], x: str, y: str) -> tuple[list[float], list[float],
 
 
 def chart(name: str, rows: list[dict], x: str, ys: list[str], xlabel: str, ylabel: str) -> None:
-    """Mean over seeds, with the min-to-max range as error bars (TRD section 5)."""
-    import matplotlib  # noqa: PLC0415
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    fig, ax = plt.subplots(figsize=(6.4, 4.0))
-    for y in ys:
+    """Mean over seeds, with the min-to-max range as a band (TRD section 5). Earlier experiments use it."""
+    fig, ax = figure(width=9.0, height=5.4)
+    palette = [COLOURS[c] for c in ("blue", "orange", "green", "purple", "red")]
+    for y, colour in zip(ys, palette):
         xs, mean, low, high = _series(rows, x, y)
         if xs:
-            ax.errorbar(xs, mean, yerr=[low, high], marker="o", capsize=3, label=y)
-    if rows and rows[0].get("placeholder"):
-        ax.set_title("PLACEHOLDER road or traffic: not for the README", color="#b00020")
+            ax.fill_between(xs, [m - lo for m, lo in zip(mean, low)], [m + h for m, h in zip(mean, high)],
+                            color=colour, alpha=0.12, linewidth=0)
+            ax.plot(xs, mean, marker="o", color=colour)
+            end_label(ax, xs[-1], mean[-1], y.replace("_", " "), colour)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.grid(alpha=0.3)
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(RESULTS / f"{name}.png", dpi=150)
-    plt.close(fig)
+    flag = "PLACEHOLDER traffic. " if rows and rows[0].get("placeholder") else ""
+    finish(fig, RESULTS / f"{name}.png", name.replace("_", " ").capitalize(), ylabel,
+           f"{flag}Simulation; mean of seeds, band = lowest to highest seed.", right=0.82)
 
 
-SIGN_COLOURS = {"never": "#7a7a7a", "always": "#d97706", False: "#7a7a7a", True: "#d97706"}  # grey off, amber on
+SIGN_COLOURS = {"never": COLOURS["off"], "always": COLOURS["blue"], False: COLOURS["off"], True: COLOURS["blue"]}
 SIGN_NAMES = {"never": "Posted limit only", "always": "Radar sign on", False: "Sign-off windows",
               True: "Sign-on windows"}
 
 
-def _footer(fig: Any, rows: list[dict]) -> None:
-    traffic = "PLACEHOLDER traffic (not measured)" if rows and rows[0].get("placeholder") else "measured traffic"
-    fig.text(0.01, 0.01, f"Simulation, NH-503 village road, {traffic}. {driver_label()}.",
-             fontsize=6.5, color="#444444", wrap=True)
+def _note(rows: list[dict]) -> str:
+    traffic = "placeholder traffic (not measured)" if rows and rows[0].get("placeholder") else "measured traffic"
+    return f"Simulation, NH-503 village road, {traffic}. {driver_label()}."
+
+
+def _mean(vals: list[float]) -> float:
+    return sum(vals) / len(vals) if vals else math.nan
+
+
+def _strip(ax: Any, groups: list[tuple[str, list[float], str]], fmt: str, ylim: tuple[float, float]) -> None:
+    """One dot per seed, a short bar at the mean, and the mean written large above each group."""
+    import numpy as np  # noqa: PLC0415
+    rng = np.random.default_rng(0)
+    for i, (label, vals, colour) in enumerate(groups):
+        if not vals:
+            continue
+        ax.scatter(i + rng.uniform(-0.12, 0.12, len(vals)), vals, s=30, color=colour, alpha=0.55, linewidths=0)
+        m = _mean(vals)
+        ax.hlines(m, i - 0.26, i + 0.26, color=colour, linewidth=3, capstyle="round")
+        ax.text(i, max(vals) + (ylim[1] - ylim[0]) * 0.05, fmt.format(m), ha="center", va="bottom",
+                fontsize=22, fontweight="bold", color=colour if colour != COLOURS["off"] else COLOURS["secondary"])
+    ax.set_xticks(range(len(groups)), [g[0] for g in groups])
+    ax.set_xlim(-0.6, len(groups) - 0.4)
+    ax.set_ylim(*ylim)
 
 
 def crossing_chart(rows: list[dict], speeds: list[dict]) -> None:
-    import matplotlib  # noqa: PLC0415
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
     limit = load_config()["rules"]["limit_kmh"]
-    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.4), gridspec_kw={"width_ratios": [3, 2]})
-    bins = list(range(10, 95, 5))
+    fig, (left, right) = figure(cols=2, width=11.5, height=5.8, ratios=[1.75, 1])
+    bins = list(range(10, 94, 4))
     for mode in CROSSING_MODES:
         vals = [s["speed_kmh"] for s in speeds if s["sign"] == mode]
-        left.hist(vals, bins=bins, histtype="step", linewidth=2, color=SIGN_COLOURS[mode],
-                  label=f"{SIGN_NAMES[mode]} ({len(vals)} readings)")
-    left.axvline(limit, color="#b00020", linestyle="--", linewidth=1)
-    left.text(limit + 1, left.get_ylim()[1] * 0.92, f"limit {limit:.0f}", color="#b00020", fontsize=8)
-    left.set_xlabel("Speed at the crossing, recheck sensor (km/h)")
+        colour = SIGN_COLOURS[mode]
+        left.hist(vals, bins=bins, histtype="stepfilled", color=colour, alpha=0.18)
+        left.hist(vals, bins=bins, histtype="step", color=colour, linewidth=2)
+    top = left.get_ylim()[1]
+    left.axvline(limit, color=COLOURS["red"], linestyle=(0, (4, 3)), linewidth=1.4)
+    left.text(limit + 1.2, top * 0.97, f"Limit {limit:.0f} km/h", color=COLOURS["red"], fontsize=9,
+              fontweight="bold", va="top")
+    left.text(0.98, 0.93, "Radar sign on", transform=left.transAxes, ha="right", color=COLOURS["blue"],
+              fontsize=10, fontweight="bold")
+    left.text(0.98, 0.85, "Posted limit only", transform=left.transAxes, ha="right", color=COLOURS["secondary"],
+              fontsize=10, fontweight="bold")
+    left.set_title("Speed at the crossing")
+    left.set_xlabel("km/h, measured by the recheck sensor")
     left.set_ylabel("Vehicles, all seeds")
-    left.legend(fontsize=8, frameon=False)
-    for i, mode in enumerate(CROSSING_MODES):
-        vals = [100 * r["share_over"] for r in rows if r["sign"] == mode and not math.isnan(r["share_over"])]
-        right.scatter([i] * len(vals), vals, color=SIGN_COLOURS[mode], alpha=0.6, s=18)
-        if vals:
-            right.hlines(sum(vals) / len(vals), i - 0.25, i + 0.25, color=SIGN_COLOURS[mode], linewidth=3)
-    right.set_xticks(range(len(CROSSING_MODES)), [SIGN_NAMES[m] for m in CROSSING_MODES], fontsize=8)
-    right.set_xlim(-0.6, len(CROSSING_MODES) - 0.4)
-    right.set_ylim(bottom=0)
-    right.set_ylabel("Share above the limit at the crossing (%)\none dot per seed, bar = mean")
-    for ax in (left, right):
-        ax.grid(alpha=0.3)
-        ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Same traffic, sign off then on: crossing speeds with the radar sign and zero in-car receivers",
-                 fontsize=10)
-    _footer(fig, rows)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
-    fig.savefig(RESULTS / "crossing.png", dpi=150)
-    plt.close(fig)
+    shares = {m: [100 * r["share_over"] for r in rows if r["sign"] == m and not math.isnan(r["share_over"])]
+              for m in CROSSING_MODES}
+    _strip(right, [(SIGN_NAMES[m], shares[m], SIGN_COLOURS[m]) for m in CROSSING_MODES], "{:.0f}%", (0, 100))
+    right.set_title("Above the limit, per seed")
+    right.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    off, on = _mean(shares["never"]), _mean(shares["always"])
+    finish(fig, RESULTS / "crossing.png", f"With the radar sign, vehicles above the limit fall from {off:.0f}% to {on:.0f}%",
+           "The same traffic, replayed twice per seed: posted limit only, then the radar sign on. No equipment in any car.",
+           _note(rows))
 
 
 def recheck_chart(rows: list[dict]) -> None:
-    import matplotlib  # noqa: PLC0415
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
+    fig, (left, right) = figure(cols=2, width=11.0, height=5.6)
+    groups = lambda key, scale: [(SIGN_NAMES[s], [scale * r[key] for r in rows  # noqa: E731
+                                                  if r["sign_on"] is s and not math.isnan(r[key])], SIGN_COLOURS[s])
+                                 for s in (False, True)]
+    share = groups("share_over", 100)
+    _strip(left, share, "{:.0f}%", (0, 100))
+    left.set_title("Above the limit")
+    left.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    speed = groups("mean_kmh", 1)
+    lo = min(min(g[1]) for g in speed if g[1]) - 2
+    _strip(right, speed, "{:.1f}", (lo, lo + 9))
+    right.set_title("Mean crossing speed, km/h")
+    finish(fig, RESULTS / "recheck.png",
+           f"Recheck: {_mean(share[1][1]):.0f}% above the limit with the sign on, {_mean(share[0][1]):.0f}% with it off",
+           "One run per seed; the sign switches on and off every 10 minutes. All vehicles at the crossing are counted.",
+           _note(rows))
 
-    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.2))
-    for ax, key, label in ((left, "share_over", "Share above the limit (%)"),
-                           (right, "mean_kmh", "Mean crossing speed (km/h)")):
-        for i, state in enumerate((False, True)):
-            scale = 100 if key == "share_over" else 1
-            vals = [scale * r[key] for r in rows if r["sign_on"] is state and not math.isnan(r[key])]
-            ax.scatter([i] * len(vals), vals, color=SIGN_COLOURS[state], alpha=0.6, s=18)
-            if vals:
-                ax.hlines(sum(vals) / len(vals), i - 0.25, i + 0.25, color=SIGN_COLOURS[state], linewidth=3)
-        ax.set_xticks([0, 1], [SIGN_NAMES[False], SIGN_NAMES[True]], fontsize=8)
-        ax.set_xlim(-0.6, 1.6)
-        ax.set_ylabel(f"{label}\none dot per seed, bar = mean")
-        ax.grid(alpha=0.3)
-        ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Recheck at the crossing, all vehicles: sign-on windows against sign-off windows", fontsize=10)
-    _footer(fig, rows)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
-    fig.savefig(RESULTS / "recheck.png", dpi=150)
-    plt.close(fig)
+
+def rain_chart(rows: list[dict]) -> None:
+    fig, ax = figure(width=9.5, height=5.6)
+    levels = sorted({r["p_detect"] for r in rows})
+    xs = list(range(len(levels)))
+    on = [r for r in rows if r["sign"] == "always"]
+    lines = (("share_over", "Above the limit, sign on", COLOURS["blue"]),
+             ("valid_share", "Vehicles with a reading", COLOURS["secondary"]))
+    for (key, label, colour), dy in zip(lines, (11, -18)):  # labels above one line, below the other
+        ys = [100 * _mean([r[key] for r in on if r["p_detect"] == p]) for p in levels]
+        ax.plot(xs, ys, marker="o", color=colour, markersize=7)
+        for x, y in zip(xs, ys):
+            ax.annotate(f"{y:.0f}%", (x, y), xytext=(0, dy), textcoords="offset points", ha="center",
+                        va="center", fontsize=9, color=colour, fontweight="bold")
+        end_label(ax, xs[-1] + 0.05, ys[-1], label, colour)
+    ax.set_xticks(xs, [f"{100 * p:.0f}%" for p in levels])
+    ax.set_xlabel("Radar detection rate (heavy rain about 80%, worst case 60%)")
+    ax.set_ylim(0, 105)
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    finish(fig, RESULTS / "crossing_rain.png", "Rain: fewer readings, and more vehicles over the limit",
+           "Crossing with the radar sign on, as the radar misses more vehicles.", _note(rows), right=0.78)
+
+
+def bend_chart(rows: list[dict]) -> None:
+    fig, ax = figure(width=9.5, height=5.6)
+    xs, mean, low, high = _series(rows, "radar_range_m", "share_units")
+    pct = [100 * m for m in mean]
+    ax.fill_between(xs, [100 * (m - lo) for m, lo in zip(mean, low)], [100 * (m + h) for m, h in zip(mean, high)],
+                    color=COLOURS["blue"], alpha=0.12, linewidth=0)
+    ax.plot(xs, pct, marker="o", color=COLOURS["blue"], markersize=7)
+    for x, y in zip(xs, pct):
+        ax.annotate(f"{y:.0f}%", (x, y), xytext=(0, 10), textcoords="offset points", ha="center", fontsize=11,
+                    color=COLOURS["blue"], fontweight="bold")
+    ax.set_xticks(xs, [f"{x:.0f} m" for x in xs])
+    ax.set_xlabel("Radar range")
+    ax.set_ylabel("Drivers in an encounter warned in time")
+    ax.set_ylim(0, 105)
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    flag = "placeholder traffic (not measured)" if rows and rows[0].get("placeholder") else "measured traffic"
+    finish(fig, RESULTS / "bend.png", "Blind bend: a longer radar range warns more drivers in time",
+           "NH-5 at Kharaban. Roadside units only, no in-car receivers. Band = lowest to highest seed.",
+           f"Simulation, {flag}. 70 m is users' reported range for the HLK-LD2451, not our measurement.")
 
 
 def main(argv: list[str] | None = None) -> int:

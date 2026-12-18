@@ -1,28 +1,29 @@
-# Dashboard look. Colours carry road-sign meaning: blue = information, amber = caution, red = prohibition.
-# Overpass descends from the US highway sign alphabet (SIL Open Font License, docs/SOURCES.md).
+# Dashboard look: light, Apple-style. System blue for information, greys for everything else.
+# Inter (SIL Open Font License) stands in for SF Pro, which may not be shipped.
 
 [theme]
 base = "light"
-primaryColor = "#1D4F91"
+primaryColor = "#0071E3"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F3F5"
-textColor = "#1E2328"
-linkColor = "#1D4F91"
-redColor = "#C8102E"
-yellowColor = "#B88600"
-blueColor = "#1D4F91"
-borderColor = "#D5D9DD"
-font = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap, sans-serif"
-headingFont = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap, sans-serif"
-headingFontWeights = [800, 700]
-baseRadius = "6px"
-showWidgetBorder = true
+secondaryBackgroundColor = "#F5F5F7"
+textColor = "#1D1D1F"
+linkColor = "#0066CC"
+redColor = "#FF3B30"
+yellowColor = "#FF9500"
+blueColor = "#0071E3"
+greenColor = "#34C759"
+borderColor = "#E8E8ED"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap, sans-serif"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap, sans-serif"
+headingFontWeights = [700, 600]
+baseRadius = "12px"
+showWidgetBorder = false
 
 [theme.sidebar]
-backgroundColor = "#2B3035"
-secondaryBackgroundColor = "#363C42"
-textColor = "#F4F4EF"
-borderColor = "#4A5157"
+backgroundColor = "#F5F5F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1D1D1F"
+borderColor = "#E8E8ED"
 
 [client]
 toolbarMode = "viewer"

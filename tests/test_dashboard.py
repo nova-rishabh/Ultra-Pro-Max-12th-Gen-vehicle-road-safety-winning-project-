@@ -215,12 +215,12 @@ def test_pages_render_with_data(filled: tuple[Path, Path], page: str) -> None:
     assert not at.exception
 
 
-def test_placeholder_results_get_a_red_banner(filled: tuple[Path, Path]) -> None:
+def test_placeholder_results_are_labelled(filled: tuple[Path, Path]) -> None:
     _, results = filled
     pd.DataFrame({"sign": ["never", "always"], "driver_response": [0.0, 0.3], "share_over": [0.8, 0.5],
                   "placeholder": [True, True]}).to_csv(results / "crossing.csv", index=False)
     at = _page("Crossing replay")
-    assert len([e for e in at.error if "PLACEHOLDER" in e.value]) == 1
+    assert any("PLACEHOLDER" in m.value for m in at.markdown)
     assert any("radar sign on, 50%" in m.value for m in at.markdown)
 
 
@@ -238,3 +238,24 @@ def test_recheck_answer_compares_windows(dirs: tuple[Path, Path]) -> None:
     rows = pd.DataFrame({"sign_on": [True, False, True, False], "share_over": [0.5, 0.8, 0.6, 0.7]})
     assert data.recheck_answer(rows) == (
         "At the crossing, 55% of vehicles were above the limit in sign-on windows and 75% in sign-off windows.")
+
+
+def test_result_pages_render_with_their_csvs(dirs: tuple[Path, Path]) -> None:
+    _, results = dirs
+    results.mkdir(parents=True)
+    modes = ["one channel, first come first served", "priorities", "priorities + 3 channels",
+             "position beacons 10 Hz, first come first served", "position beacons 10 Hz + priorities",
+             "position beacons 10 Hz + priorities + 3 channels"]
+    pd.DataFrame([{"vehicles": n, "mode": m, "seed": 1, "priority": p, "sent": 10, "delivered": 9, "delivery": 0.9,
+                   "median_delay_ms": 3.0, "p95_delay_ms": 9.0}
+                  for n in (50, 500) for m in modes for p in ("highest", "low")]).to_csv(results / "radio_load.csv", index=False)
+    pd.DataFrame({"sf": [7, 8], "bw_khz": [125, 125], "payload_bytes": [16, 16], "airtime_ms": [51.5, 92.7],
+                  "duty_cycle": [0.01, 0.01], "alerts_per_hour": [699, 388]}).to_csv(results / "lora_budget.csv", index=False)
+    pd.DataFrame({"seed": [1, 1], "sign_on": [True, False], "share_over": [0.5, 0.8], "mean_kmh": [43.0, 47.0],
+                  "confident": [10, 12], "ambiguous": [5, 4], "unmatched": [2, 1], "wrong_matches": [3, 1],
+                  "placeholder": [True, True]}).to_csv(results / "recheck.csv", index=False)
+    pd.DataFrame({"radar_range_m": [70.0, 150.0], "seed": [1, 1], "share_units": [0.6, 0.9],
+                  "placeholder": [True, True]}).to_csv(results / "bend.csv", index=False)
+    for page in ("Radio load", "Recheck", "Blind bend"):
+        at = _page(page)
+        assert not at.exception, page

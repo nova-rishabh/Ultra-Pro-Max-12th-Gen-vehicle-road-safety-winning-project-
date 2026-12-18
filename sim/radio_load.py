@@ -185,46 +185,52 @@ def lora_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
             for sf in cfg["lora_sfs"]]
 
 
-def chart(rows: list[dict[str, Any]], lora: list[dict[str, Any]]) -> None:
-    import matplotlib  # noqa: PLC0415
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
+def _mean_of(rows: list[dict[str, Any]], mode: str, level: str, key: str, n: int) -> float:
+    vals = [r[key] for r in rows if r["mode"] == mode and r["priority"] == level and r["vehicles"] == n
+            and not (isinstance(r[key], float) and math.isnan(r[key]))]
+    return float(np.mean(vals)) if vals else math.nan
 
-    colours = ["#7a7a7a", "#d97706", "#2563eb", "#059669", "#7c3aed", "#b00020", "#e11d48", "#0f766e"]
-    styles = ["-"] * 5 + ["--"] * 3  # dashed = with continuous position beacons
-    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.8), gridspec_kw={"width_ratios": [1, 1, 0.8]})
+
+def chart(rows: list[dict[str, Any]], lora: list[dict[str, Any]]) -> None:
+    from matplotlib.ticker import NullLocator  # noqa: PLC0415
+
+    from sim.chart_style import COLOURS, end_label, figure, finish  # noqa: PLC0415
+
+    fig, (a, b, c) = figure(cols=3, width=13.5, height=5.8, ratios=[1, 1, 0.85])
     xs = sorted({r["vehicles"] for r in rows})
-    panels = ((axes[0], "highest", "p95_delay_ms", 1, "Highest priority: 95th-percentile delay (ms)"),
-              (axes[1], "low", "delivery", 100, "Low priority: delivered before expiry (%)"))
-    for ax, level, key, scale, title in panels:
-        for (label, *_), colour, style in zip(MODES, colours, styles):
-            ys = [scale * np.nanmean([r[key] for r in rows
-                                      if r["mode"] == label and r["priority"] == level and r["vehicles"] == x])
-                  for x in xs]
-            ax.plot(xs, ys, marker="o", color=colour, linestyle=style, label=label)
-        ax.set_title(title, fontsize=9)
+    trio = ((COLOURS["off"], "No priorities"), (COLOURS["blue"], "Priorities"), (COLOURS["green"], "+ 3 channels"))
+    panels = ((a, ("one channel, first come first served", "priorities", "priorities + 3 channels"),
+               "p95_delay_ms", 1, "Short alerts: 95% arrive within (ms)"),
+              (b, ("position beacons 10 Hz, first come first served", "position beacons 10 Hz + priorities",
+                   "position beacons 10 Hz + priorities + 3 channels"),
+               "delivery", 100, "With 10 Hz position beacons: delivered"))
+    for ax, modes, key, scale, title in panels:
+        for mode, (colour, label) in zip(modes, trio):
+            ys = [scale * _mean_of(rows, mode, "highest", key, x) for x in xs]
+            ax.plot(xs, ys, marker="o", color=colour, markersize=6)
+            end_label(ax, xs[-1], ys[-1], label, colour, size=8.5)
+        ax.set_title(title)
         ax.set_xlabel("Vehicles in radio range")
-        ax.grid(alpha=0.3)
-        ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_yscale("log")
-    axes[1].set_ylim(0, 102)
-    fig.legend(*axes[0].get_legend_handles_labels(), fontsize=7, frameon=False, loc="lower center", ncol=4,
-               bbox_to_anchor=(0.4, 0.04))
-    ax = axes[2]
-    bars = ax.bar([str(r["sf"]) for r in lora], [r["alerts_per_hour"] for r in lora], color="#d97706")
-    ax.bar_label(bars, fontsize=7)
-    ax.set_xlabel("LoRa spreading factor (125 kHz)")
-    ax.set_ylabel(f"Alerts per hour per sign unit\nat {lora[0]['duty_cycle']:.0%} duty cycle")
-    ax.set_title(f"{lora[0]['payload_bytes']}-byte alert between sign units", fontsize=9)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Short event alerts fit 500 vehicles on one ESP-NOW channel; 10 Hz position beacons swamp it "
-                 "(simulation model)", fontsize=10)
-    fig.text(0.01, 0.01, "Simulation: shared-channel model, everyone in range, equal-size broadcast alerts, "
-             "no capture, no hidden vehicles. Alert rates are assumptions (docs/ASSUMPTIONS.md).",
-             fontsize=6.5, color="#444444")
-    fig.tight_layout(rect=(0, 0.16, 1, 1))
-    fig.savefig(RESULTS / "radio_load.png", dpi=150)
-    plt.close(fig)
+        ax.set_xticks(xs)
+    a.set_yscale("log")
+    a.yaxis.set_major_formatter(lambda v, _: f"{v:g}")
+    a.yaxis.set_minor_locator(NullLocator())
+    b.set_ylim(0, 105)
+    b.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    sfs = [str(r["sf"]) for r in lora]
+    per_hour = [r["alerts_per_hour"] for r in lora]
+    bars = c.bar(sfs, per_hour, color=[COLOURS["blue"]] + [COLOURS["grid"]] * (len(lora) - 1), width=0.62)
+    c.bar_label(bars, padding=3, fontsize=8.5, color=COLOURS["secondary"])
+    c.set_title(f"LoRa: alerts per hour at {lora[0]['duty_cycle']:.0%} airtime")
+    c.set_xlabel("Spreading factor (longer range to the right)")
+    c.set_yticks([])
+    c.spines["bottom"].set_visible(True)
+    finish(fig, RESULTS / "radio_load.png",
+           "Short alerts fit 500 vehicles on one channel; 10 Hz position beacons do not",
+           "Highest-priority alerts on ESP-NOW, and the LoRa budget of one sign unit under India's 1% rule.",
+           "Simulation (radio model): everyone in range, no hidden vehicles, no capture; alert rates assumed; "
+           "5 seeds of 30 s. With channels, a vehicle hears only its own channel. Time-slot results are in the CSV.",
+           right=0.95, wspace=0.5)
 
 
 def main(argv: list[str] | None = None) -> int:

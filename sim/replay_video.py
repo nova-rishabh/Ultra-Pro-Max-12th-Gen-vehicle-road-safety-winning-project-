@@ -38,39 +38,41 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seconds", type=float, default=40.0, help="length of the video")
     a = p.parse_args(argv)
 
-    import matplotlib  # noqa: PLC0415
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
     from matplotlib.animation import FFMpegWriter  # noqa: PLC0415
+
+    from sim.chart_style import COLOURS, figure, tidy  # noqa: PLC0415
+    import matplotlib.pyplot as plt  # noqa: PLC0415
 
     limit = load_config()["rules"]["limit_kmh"]
     data = {mode: readings(a.seed, a.minutes, mode) for mode in ("never", "always")}
     end_s = a.minutes * 60
     frames = int(a.seconds * FPS)
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 7.2), dpi=150, sharey=True)
-    fig.subplots_adjust(left=0.07, right=0.98, top=0.83, bottom=0.14, wspace=0.08)
-    fig.suptitle("Crossing replay: the same traffic, posted limit only (left) and radar sign on (right)",
-                 fontsize=14, fontweight="bold")
-    fig.text(0.07, 0.02, f"Simulation, NH-503 village road, placeholder traffic, seed {a.seed}.\n{driver_label()}.",
-             fontsize=8, color="#444444")
+    fig, axes = figure(cols=2, width=12.8, height=7.2)
+    axes[1].sharey(axes[0])
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.78, bottom=0.15, wspace=0.08)
+    fig.text(0.05, 0.94, "Crossing replay", fontsize=24, fontweight="bold", color=COLOURS["ink"])
+    fig.text(0.05, 0.885, "The same traffic twice: posted limit only, then the radar sign on. Each dot is one vehicle "
+             "at the crossing.", fontsize=12, color=COLOURS["secondary"])
+    fig.text(0.05, 0.025, f"Simulation, NH-503 village road, placeholder traffic, seed {a.seed}.\n{driver_label()}.",
+             fontsize=8.5, color=COLOURS["secondary"])
     scatters, labels = {}, {}
     for ax, mode in zip(axes, data):
-        ax.axhline(limit, color="#b00020", linestyle="--", linewidth=1.2)
-        ax.text(0.3, limit + 1, f"limit {limit:.0f} km/h", color="#b00020", fontsize=10)
+        tidy(ax)
+        ax.axhline(limit, color=COLOURS["red"], linestyle=(0, (4, 3)), linewidth=1.4)
+        ax.text(0.3, limit + 1, f"Limit {limit:.0f} km/h", color=COLOURS["red"], fontsize=10, fontweight="bold")
         ax.set_xlim(0, a.minutes)
         ax.set_ylim(10, 90)
         ax.set_xlabel("Minutes")
-        ax.set_title(SIGN_NAMES[mode], fontsize=12, color=SIGN_COLOURS[mode], fontweight="bold")
-        ax.grid(alpha=0.3)
-        ax.spines[["top", "right"]].set_visible(False)
-        scatters[mode] = ax.scatter([], [], s=14, color=SIGN_COLOURS[mode], alpha=0.75)
-        labels[mode] = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top", fontsize=13, fontweight="bold")
+        ax.set_title(SIGN_NAMES[mode], fontsize=13, color=COLOURS["secondary"] if mode == "never" else COLOURS["blue"])
+        scatters[mode] = ax.scatter([], [], s=22, color=SIGN_COLOURS[mode], alpha=0.7, linewidths=0)
+        labels[mode] = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top", fontsize=15, fontweight="bold",
+                               color=COLOURS["ink"])
     axes[0].set_ylabel("Speed at the crossing, recheck sensor (km/h)")
 
-    writer = FFMpegWriter(fps=FPS, bitrate=4000)
+    writer = FFMpegWriter(fps=FPS, bitrate=5000)
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / "crossing_replay.mp4"
-    with writer.saving(fig, str(out), dpi=150):
+    with writer.saving(fig, str(out), dpi=150):  # 1920 x 1080
         for f in range(frames + FPS * 2):  # hold the last frame for 2 s
             now = min(f / frames, 1.0) * end_s
             for mode, rows in data.items():

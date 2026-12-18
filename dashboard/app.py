@@ -13,7 +13,6 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 import pydeck as pdk
@@ -24,7 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dashboard import charts, data  # noqa: E402
-from velink.config import load_config  # noqa: E402
+from dashboard.results_view import CSS, page_bench, page_bend, page_crossing, page_radio, page_recheck  # noqa: E402
 
 PLACEHOLDER_BANNER = (
     "PLACEHOLDER traffic. Simulation with traffic values we set, not measured on a road. "
@@ -381,68 +380,6 @@ def page_results() -> None:
         st.divider()
 
 
-# ---------------------------------------------------------------- one page per result (FINAL_PLAN S4)
-
-SIMULATION = "Simulation result"
-
-
-def result_page(name: str, title: str, label: str, command: str, sentence: Any = None,
-                charts: tuple[str, ...] = ()) -> None:
-    st.title(title)
-    df = data.load_result(name)
-    if df.empty:
-        hint(f"results/{name}.csv", command)
-        return
-    if sentence is not None:
-        answer(sentence(df))
-    st.caption(label)
-    placeholder_banner(data.is_placeholder(df), PLACEHOLDER_RESULT)
-    for chart in charts or (name,):
-        path = data.RESULTS_DIR / f"{chart}.png"
-        if path.exists():
-            st.image(str(path), width=900)
-    with st.expander(f"Table: results/{name}.csv"):
-        st.dataframe(df, hide_index=True)
-
-
-def page_crossing() -> None:
-    central = load_config()["crossing"]["compliance"]
-    result_page("crossing", "Crossing replay: the same traffic, sign off then on",
-                f"{SIMULATION}. NH-503 village road, zero in-car receivers. Driver response is an assumption.",
-                "python sim/experiments.py crossing", lambda df: data.crossing_answer(df, central))
-
-
-def page_recheck() -> None:
-    result_page("recheck", "Recheck at the crossing: sign-on against sign-off windows",
-                f"{SIMULATION}. All vehicles; individual matches only where confident.",
-                "python sim/experiments.py recheck", data.recheck_answer)
-
-
-def page_radio() -> None:
-    result_page("radio_load", "Radio load: 50 to 500 vehicles, priorities and duty cycle",
-                f"{SIMULATION}. Shared-channel model of ESP-NOW; LoRa airtime from the Semtech formula.",
-                "python sim/radio_load.py", data.radio_answer)
-
-
-def page_bench() -> None:
-    st.title("Bench test: two ESP32 boards, no router")
-    df = data.load_result("bench")
-    if df.empty:
-        answer("Not run: the firmware compiles, but no boards were built.")
-        st.caption("Bench test")
-        hint("bench results (needs two boards, see hardware/README.md)",
-             "python hardware/bench_log.py sender.log receiver.log")
-        return
-    st.caption("Bench test")
-    st.dataframe(df, hide_index=True)
-
-
-def page_bend() -> None:
-    result_page("bend", "Blind bend: drivers warned in time against radar range",
-                f"{SIMULATION}. NH-5 at Kharaban, a separate case from the crossing.",
-                "python sim/experiments.py bend")
-
-
 PAGES = {
     "Crossing replay": page_crossing,
     "Recheck": page_recheck,
@@ -456,9 +393,10 @@ PAGES = {
 
 def main() -> None:
     st.set_page_config(page_title="VehiLink dashboard", layout="wide")
-    st.markdown(STYLE, unsafe_allow_html=True)
-    st.sidebar.markdown("## VehiLink")
-    st.sidebar.caption("Radar sign, recheck and retrofit alerts, from the simulation.")
+    st.markdown(CSS + STYLE, unsafe_allow_html=True)
+    st.sidebar.markdown("### VehiLink")
+    st.sidebar.caption("A radar sign that warns every driver, a second sensor that checks, and an ESP32 box for "
+                       "offline alerts. Results from the simulation.")
     names = list(PAGES)
     asked = st.query_params.get("page")  # deep link, e.g. ?page=Recheck, for recordings
     start = names.index(asked) if asked in names else 0
