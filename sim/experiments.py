@@ -1,4 +1,4 @@
-"""Sweeps: python sim/experiments.py crossing|recheck|mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
+"""Sweeps: python sim/experiments.py crossing|recheck|crossing_rain|bend|mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
 Writes results/<name>.csv and .png (TRD section 6). T23.
 
 Every row carries `placeholder`: True while the road network or the traffic is a placeholder.
@@ -233,8 +233,41 @@ def exp_recheck(opts: argparse.Namespace) -> list[dict]:
     return out
 
 
+RAIN_P_DETECT = [0.6, 0.8, 0.95]  # worst case, heavy rain, clear (docs/ASSUMPTIONS.md)
+BEND_RADAR_RANGE = [70.0, 100.0, 150.0]  # FINAL_PLAN S5
+
+
+def exp_crossing_rain(opts: argparse.Namespace) -> list[dict]:
+    """Where the crossing fails: lower radar detection in rain means fewer warnings and fewer readings."""
+    grid = [{**crossing_base(), "crossing.sign": mode, "radar.p_detect": p}
+            for p in RAIN_P_DETECT for mode in CROSSING_MODES]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        warned = sum(1 for e in r["events"] if e["kind"] == "sign")
+        return [{"p_detect": settings["radar.p_detect"], "sign": settings["crossing.sign"], "seed": seed,
+                 "warnings": warned, **scoring.score_crossing(r)}]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "crossing_rain.csv", out)
+    chart("crossing_rain", [r for r in out if r["sign"] == "always"], "p_detect", ["share_over", "valid_share"],
+          "Radar detection rate (rain lowers it)", "Share, radar sign on (mean, min to max)")
+    return out
+
+
+def exp_bend(opts: argparse.Namespace) -> list[dict]:
+    """Blind bend, a separate case: drivers warned in time by the roadside units against radar range."""
+    grid = [{"radar.range_m": rng} for rng in BEND_RADAR_RANGE]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"radar_range_m": settings["radar.range_m"], "seed": seed, **scoring.score_mix(r, 0.0, 0.0)}]
+    out = collect("curve", grid, opts, rows)
+    write_csv(RESULTS / "bend.csv", out)
+    chart("bend", out, "radar_range_m", ["share_units"], "Radar range (m)",
+          "Drivers in encounters warned in time (no in-car receivers)")
+    return out
+
+
 EXPERIMENTS: dict[str, Callable[[argparse.Namespace], list[dict]]] = {
-    "crossing": exp_crossing, "recheck": exp_recheck,
+    "crossing": exp_crossing, "recheck": exp_recheck, "crossing_rain": exp_crossing_rain, "bend": exp_bend,
     "fines": exp_fines, "measure": exp_measure, "mix": exp_mix,
     "offline": exp_offline, "rain": exp_rain, "wrongway": exp_wrongway,
 }
