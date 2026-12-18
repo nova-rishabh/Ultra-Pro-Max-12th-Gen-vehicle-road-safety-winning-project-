@@ -16,7 +16,7 @@ Three parts. They measure and warn. They do not fine anyone, read FASTags or ide
 |---|---|---|
 | **A. Radar sign unit** | A 24 GHz radar measures each approaching vehicle 40 m before the sign. Over the limit, the sign lights at once with the driver's speed and "SLOW DOWN". | No. Works with zero equipped vehicles |
 | **B. Recheck unit** | A second radar 250 m on, at the crossing, measures speed again. It compares sign-on and sign-off periods over all vehicles to show whether the warning worked. | No |
-| **C. ESP32 retrofit box** | Vehicles without a V2V radio swap short hazard alerts over ESP-NOW: an oncoming vehicle at a blind bend, a slow vehicle in fog, a hazard ahead. No router, no SIM. | A box costing about ₹606 in parts |
+| **C. ESP32 retrofit box** | Vehicles without a V2V radio swap short hazard alerts over ESP-NOW: an oncoming vehicle at a blind bend, a slow vehicle in fog, a hazard ahead. No router, no SIM. The firmware receives and shows every alert type; so far only a manual "hazard ahead" button sends one. | A box costing about ₹606 in parts |
 
 India's draft rule (3 Aug 2026) fits V2V radios in newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz. Parts A and B help every vehicle on the road today. Part C covers the vehicles that will never get a factory radio.
 
@@ -44,7 +44,7 @@ Tested on Linux with Python 3.11. SUMO installs from pip (about 1.4 GB). Run eve
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                             # 201 tests
+pytest                             # 206 pass, 1 skipped
 ```
 
 Reproduce every result in section 6 (a few minutes on 12 threads):
@@ -85,7 +85,7 @@ Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹4,139; rechec
 
 ## 6. Results
 
-All results are **simulation results**. Ten seeds of 60 minutes each unless stated. Ranges are the lowest and highest seed. The traffic is a placeholder, so the numbers show what the system measures under the stated assumptions. They are not a forecast for NH-503.
+All results are **simulation results**. The traffic results use ten seeds of 60 minutes each. Ranges are the lowest and highest seed. The traffic is a placeholder, so the numbers show what the system measures under the stated assumptions. They are not a forecast for NH-503.
 
 **Crossing replay, same traffic twice** (`results/crossing.csv`, `crossing.png`). Each seed is run twice with identical arrivals, and the in-car receivers are set to zero:
 
@@ -96,13 +96,13 @@ All results are **simulation results**. Ten seeds of 60 minutes each unless stat
 | 85th-percentile speed | 56.4 km/h | 53.4 km/h |
 | Valid readings / eligible vehicles | 730 / 769 per run (95%) | 95% |
 
-The share with the sign on depends on the assumed driver response. With 20% of warned drivers slowing it is 62.3%; with 50% it is 39.8%. The recheck sensor's figure stays within 3 points of the true share in every case, so the measurement holds even when the response is uncertain.
+The share with the sign on depends on the assumed driver response. With 20% of warned drivers slowing it is 62.3%; with 50% it is 39.8%. The recheck sensor's figure stays within 4 points of the true share in every case, so the measurement holds even when the response is uncertain.
 
 ![Crossing replay](results/crossing.png)
 
 **Recheck by windows** (`results/recheck.csv`). One run per seed alternates the sign on and off. All vehicles: share above the limit 53.3% in sign-on windows (49.0 to 60.2) against 78.6% in sign-off windows (75.3 to 81.7). Mean speed 43.2 against 47.3 km/h. **Individual matching is weak**, which is why it is only the secondary result. In sign-on windows the units averaged 156 confident matches, 132 ambiguous and 42 unmatched per run. Of the confident matches, 57 (37%) joined two different vehicles: drivers who slow down arrive later than their first speed predicts. Off windows: 179 confident, 14% wrong.
 
-**Load, priorities and duty cycle** (`results/radio_load.csv`, `radio_load.png`; Angad sir's questions). Short event alerts fit easily. With 500 vehicles in range on one channel, 99.7% of Highest-priority alerts arrive in time without priorities (95th-percentile delay 104 ms). With priority queuing they all arrive, with a 95th-percentile delay of 20 ms; adding 3 channels brings it to 5 ms. Continuous 10 Hz position broadcasting breaks the channel. At 500 vehicles, first come first served, only 0.4% of Highest-priority alerts get through. With priorities that rises to 99.4% (95th-percentile delay 1.1 s), but only 10% of Low-priority messages arrive. Random time slots did worse than contention: 79% of Highest-priority alerts at 500 vehicles. Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour; at SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
+**Load, priorities and duty cycle** (`results/radio_load.csv`, `radio_load.png`; Angad sir's questions). Radio model, 5 seeds of 30 simulated seconds per setting. Short event alerts fit easily. With 500 vehicles in range on one channel, 99.9% of Highest-priority alerts arrive in time without priorities, with a 95th-percentile delay of 115 ms. With priority queuing they all arrive, 95% within 12 ms. Splitting vehicles over 3 channels brings that to 6 ms. The channel model has a catch: a vehicle hears only vehicles on its own channel, so this works only if each channel serves a local group, for example one direction of travel. Continuous 10 Hz position broadcasting breaks the channel. At 500 vehicles, first come first served, only 0.6% of Highest-priority alerts get through. Priorities raise that to 62% (95% within 1.6 s), and priorities plus 3 channels to 99.4%, but then only a third of Low-priority messages arrive. Our time-slot scheme gives each vehicle one random slot out of 200, and it did worse than contention: 79% of Highest-priority alerts at 500 vehicles. Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
 
 ![Radio load](results/radio_load.png)
 
@@ -123,4 +123,4 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 
 Team T1: **Rishabh** (lead, review, Unstop entry), **Shaurya** (code, simulation, results), **Aaryav** (deck, video edit). Guided by Angad sir.
 
-Credits: SUMO (Eclipse, EPL-2.0), OpenStreetMap contributors (ODbL), NumPy, Matplotlib, pandas, Streamlit, pydeck, pytest, PlatformIO, Arduino core for ESP32, Adafruit SSD1306 and GFX, RadioLib and TM1637Display. Versions and licences: [docs/SOURCES.md](docs/SOURCES.md). Code from earlier designs (FASTag chain, fines, toll reader, vehicle relay, phone demo) is still in the repository but is not part of this submission.
+Credits: SUMO (Eclipse, EPL-2.0), OpenStreetMap contributors (ODbL), NumPy, Matplotlib, pandas, Streamlit, pydeck, pytest, PlatformIO, Arduino core for ESP32, Adafruit SSD1306 and GFX, RadioLib and TM1637Display. Versions and licences: [docs/SOURCES.md](docs/SOURCES.md).

@@ -18,3 +18,6 @@ sim/out/
 .env
 .DS_Store
 road-video/out/
+
+# PlatformIO build output
+.pio/

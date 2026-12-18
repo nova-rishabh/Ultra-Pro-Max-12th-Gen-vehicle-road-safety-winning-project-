@@ -23,12 +23,20 @@ constexpr int8_t LORA_DBM = 14;            // below the rule's power limit (docs
 constexpr uint8_t PIN_PANEL = 26;          // MOSFET gate for the "SLOW DOWN" LED panel
 constexpr uint8_t PIN_DISP_CLK = 13, PIN_DISP_DIO = 14;  // TM1637 4-digit display (18, 19 are SPI)
 constexpr uint8_t PIN_RADAR_RX = 16, PIN_RADAR_TX = 17;
+// One warning per approach: re-arm only after the measure zone has been empty this long. The stand-in
+// text format has no target IDs, so a vehicle following within 3 s is missed; the LD2451 parser should use them.
+constexpr uint32_t REARM_MS = 3000;
+constexpr float DUTY_CYCLE = 0.01;         // DoT G.S.R. 853(E) Table I: at most 1% of the time on air
+constexpr uint32_t AIRTIME_WINDOW_MS = 3600000;  // judged over an hour
 // SX1262 on the VSPI bus: NSS, DIO1, RESET, BUSY
 SX1262 radio = new Module(5, 33, 32, 27);
 TM1637Display display(PIN_DISP_CLK, PIN_DISP_DIO);
 uint32_t unitId;
 uint16_t seq = 0;
 uint32_t signUntil = 0;
+uint32_t lastInZoneMs = 0;  // last radar reading inside the measure zone
+bool armed = true;          // false while a measured vehicle is still in the zone
+uint32_t airtimeUsedMs = 0, windowStartMs = 0;
 
 bool readRadar(float& speedKmh, float& distanceM) {
   if (!Serial2.available()) return false;
@@ -52,6 +60,14 @@ void sendAdvisory(float speedKmh) {
   a.payload[1] = uint8_t(LIMIT_KMH);
   uint8_t buf[alert::MAX_BYTES];
   size_t n = alert::encode(a, buf);
+  // Airtime budget: skip the LoRa advisory (the sign still lights) if it would pass 1% this hour.
+  if (millis() - windowStartMs > AIRTIME_WINDOW_MS) { windowStartMs = millis(); airtimeUsedMs = 0; }
+  uint32_t onAirMs = radio.getTimeOnAir(n) / 1000;
+  if (airtimeUsedMs + onAirMs > DUTY_CYCLE * AIRTIME_WINDOW_MS) {
+    Serial.printf("TX,%lu,%08lx,%u,%u,skipped-duty-cycle\n", (unsigned long)millis(), (unsigned long)unitId, a.seq, alert::MEDIUM);
+    return;
+  }
+  airtimeUsedMs += onAirMs;
   int state = radio.transmit(buf, n);
   Serial.printf("TX,%lu,%08lx,%u,%u,%s\n", (unsigned long)millis(), (unsigned long)unitId, a.seq,
                 alert::MEDIUM, state == RADIOLIB_ERR_NONE ? "ok" : "fail");
@@ -60,6 +76,7 @@ void sendAdvisory(float speedKmh) {
 void setup() {
   Serial.begin(115200);
   Serial2.begin(115200, SERIAL_8N1, PIN_RADAR_RX, PIN_RADAR_TX);
+  Serial2.setTimeout(20);  // never stall the loop on a partial line
   pinMode(PIN_PANEL, OUTPUT);
   display.setBrightness(7);
   unitId = esp_random();
@@ -70,11 +87,18 @@ void setup() {
 void loop() {
   float speed, distance;
   // Measure once per approach, at the measurement line; warn at once if over the limit.
-  if (readRadar(speed, distance) && distance <= MEASURE_M && speed > LIMIT_KMH) {
-    signUntil = millis() + SIGN_HOLD_MS;
-    display.showNumberDec(int(speed + 0.5f));
-    sendAdvisory(speed);
+  if (readRadar(speed, distance) && distance <= MEASURE_M) {
+    lastInZoneMs = millis();
+    if (armed) {
+      armed = false;
+      if (speed > LIMIT_KMH) {
+        signUntil = millis() + SIGN_HOLD_MS;
+        display.showNumberDec(int(speed + 0.5f));
+        sendAdvisory(speed);
+      }
+    }
   }
+  if (!armed && millis() - lastInZoneMs > REARM_MS) armed = true;
   bool lit = int32_t(signUntil - millis()) > 0;
   digitalWrite(PIN_PANEL, lit);
   if (!lit) display.clear();

@@ -113,7 +113,8 @@ def simulate(n: int, cfg: dict[str, Any], priority: bool, channels: int, slots: 
     queues, waiting = _Queues(n, priority), set()
     arrivals = _arrivals(n, cfg, beacons, rng)
     my_slot = rng.integers(0, max(tdma, 1), n).tolist()
-    stage = [0] * n  # backoff stage per vehicle
+    stage = [0] * n  # backoff stage of each vehicle's current head alert
+    stage_for: list[tuple[int, float, float] | None] = [None] * n  # the alert that stage belongs to
     delivered: list[tuple[int, float, float]] = []  # (priority, created, delay)
     nxt = 0
     for step in range(int(cfg["seconds"] / frame)):
@@ -128,7 +129,11 @@ def simulate(n: int, cfg: dict[str, Any], priority: bool, channels: int, slots: 
             head = queues.head(v, now)
             if head is None:
                 waiting.discard(v)
-            elif _sends(v, step, head[0], tdma, my_slot, stage, send_p, cfg, rng):
+            else:
+                if stage_for[v] != head:  # a new head alert starts with a fresh window
+                    stage_for[v], stage[v] = head, 0
+                if not _sends(v, step, head[0], tdma, my_slot, stage, send_p, cfg, rng):
+                    continue
                 senders.setdefault(v % channels, []).append(v)
         for group in senders.values():
             if len(group) == 1:
