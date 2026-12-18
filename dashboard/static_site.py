@@ -32,7 +32,8 @@ SECTIONS = [  # (anchor, nav label, page)
 ]
 VEGA = ("https://cdn.jsdelivr.net/npm/vega@6", "https://cdn.jsdelivr.net/npm/vega-lite@6",
         "https://cdn.jsdelivr.net/npm/vega-embed@7")
-MEDIA = ["crossing_replay.mp4"]  # copied from results/ when present
+MEDIA = {"crossing_replay.mp4": ROOT / "results" / "crossing_replay.mp4",       # copied when present
+         "simulation.mp4": ROOT / "animation" / "renders" / "vehilink_crossing_simulation.mp4"}
 
 
 class _Column:
@@ -143,6 +144,8 @@ details.data table { display: block; overflow: auto; max-height: 420px; }
 table.data { border-collapse: collapse; font-size: .8rem; margin-top: 12px; }
 table.data th, table.data td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 table.data th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: #fff; }
+section.film { padding: 0 0 40px; }
+video.film { display: block; width: 100%; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.12); background: #fff; }
 video.replay { display: block; width: 100%; border-radius: 22px; background: #fff; margin: 6px 0 4px; }
 footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 34px 24px 60px; color: var(--faint); font-size: .85rem; line-height: 1.6; }
 footer a { color: var(--blue); text-decoration: none; }
@@ -158,6 +161,10 @@ HERO = """<header class="hero">
 <div><b>B. Recheck</b><span>A second radar at the crossing compares sign-on and sign-off periods over all vehicles.</span></div>
 <div><b>C. ESP32 retrofit</b><span>Short hazard alerts over ESP-NOW with four priorities. No router, no SIM.</span></div>
 </div></header>"""
+
+FILM = ('<section class="film"><div class="wrap"><video class="film" src="simulation.mp4" autoplay muted loop playsinline '
+        'preload="metadata"></video><p class="caption">The crossing, animated from the simulation: every vehicle position comes '
+        'from SUMO, run twice with the same traffic. Placeholder traffic; driver response assumed.</p></div></section>')
 
 REPLAY = ('<video class="replay" src="crossing_replay.mp4" autoplay muted loop playsinline preload="metadata"></video>'
           '<p class="caption">Replay of one seed: every vehicle at the crossing, posted limit only (left) and radar '
@@ -185,9 +192,9 @@ def build(out: Path) -> Path:
     finally:
         results_view.st = real_st
     out.mkdir(parents=True, exist_ok=True)
-    for name in MEDIA:
-        if (ROOT / "results" / name).exists():
-            shutil.copy2(ROOT / "results" / name, out / name)
+    for name, src in MEDIA.items():
+        if src.exists():
+            shutil.copy2(src, out / name)
     nav = "".join(f'<a class="l" href="#{a}">{html.escape(label)}</a>' for a, label, _ in SECTIONS)
     charts = json.dumps(dict(sink.charts))
     scripts = "".join(f'<script src="{u}"></script>' for u in VEGA)
@@ -202,6 +209,7 @@ def build(out: Path) -> Path:
 <body>
 <nav class="top"><div class="in"><a class="brand" href="#">VehiLink</a>{nav}<a class="l" href="{REPO_URL}">GitHub</a></div></nav>
 {HERO}
+{FILM if MEDIA["simulation.mp4"].exists() else ""}
 {"".join(sections)}
 <footer><div class="wrap">Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT): Rishabh, Shaurya, Aaryav.
 Simulation with SUMO (Eclipse, EPL-2.0) on OpenStreetMap roads (&copy; OpenStreetMap contributors, ODbL). Charts: Vega-Lite via Altair. Font: Inter (SIL OFL).

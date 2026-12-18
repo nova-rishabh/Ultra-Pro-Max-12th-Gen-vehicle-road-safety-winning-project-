@@ -57,7 +57,7 @@ python sim/experiments.py bend            # results/bend.csv: blind bend against
 python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png
 ```
 
-One run you can look at: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set 'crossing.sign="always"'`. Dashboard: `streamlit run dashboard/app.py`.
+Rebuild the results site with `python dashboard/static_site.py` (writes `site/`). One run you can look at: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set 'crossing.sign="always"'`. Dashboard: `streamlit run dashboard/app.py`.
 
 Firmware (not yet compiled; needs the PlatformIO ESP32 toolchain): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org).
 
@@ -115,6 +115,8 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 
 ## 7. Demo and pitch links
 
+- Results site (static copy of the dashboard, with the crossing animation): https://vehilink.vercel.app
+- Crossing animation: `animation/` (HyperFrames). Rebuild with `python sim/animation_data.py`, then `npx hyperframes render` in `animation/`
 - 2-minute video: [TBD, link after the final cut on Sun 20 Dec]
 - Deck (10 slides): [TBD]
 - Design and plan: [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md), [docs/TRD.md](docs/TRD.md), [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md), [docs/SOURCES.md](docs/SOURCES.md)
