@@ -1,151 +1,126 @@
-# VE Link
+# VehiLink
 
-**An offline vehicle mesh for safer rural roads.** Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT). Theme 1: Safer speeds on rural roads and highways.
+**A radar sign that warns every driver at a rural crossing, a second sensor that checks whether they slowed, and a low-cost ESP32 box that passes hazard alerts between vehicles without mobile data.** Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT). Theme 1: Safer speeds on rural roads and highways.
 
-The idea presentation is the spec for this repository: [docs/VE_Link_Official_Idea_Presentation.pdf](docs/VE_Link_Official_Idea_Presentation.pdf).
+> **What is real and what is simulated.** Every result below comes from a SUMO simulation of a real road (NH-503 near Una, Himachal Pradesh, from OpenStreetMap) with **placeholder traffic**, or from a radio model. We filmed no road footage, and no hardware has been built: the ESP32 firmware compiles but is untested on boards. Driver response to the sign is an assumption taken from published studies, and every chart says so. The design we build to is [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md).
 
-> **Software prototype.** Everything here runs in simulation. No hardware has been built. Traffic in the SUMO runs is still a placeholder until our road video is processed, so this README quotes no result numbers. Plan: [docs/PLAN.md](docs/PLAN.md). Design: [docs/TRD.md](docs/TRD.md). AI agents: read [AGENTS.md](AGENTS.md) first.
+## 1. Theme and problem
 
-## 1. The problem
+India recorded 1,77,175 road deaths in 2024. Over-speeding was linked to 70.28% of them, and 70.8% happened in rural areas (MoRTH, *Road Accidents in India 2024*, Tables 3.1 and 7.1). At a village crossing, a car at 55 km/h leaves pedestrians and two-wheeler riders far less time than one at 40. Rural roads rarely have speed cameras. They also lack any record of how fast traffic really is at a given crossing. WHO publishes both reported and modelled road deaths for India (153,972 reported, 216,618 estimated, 2021). This project adds what neither figure has: site-level speed and warning data. Sources: [docs/SOURCES.md](docs/SOURCES.md).
 
-70.8% of India's road deaths in 2024 happened in rural areas (MoRTH, *Road Accidents in India 2024*, Table 7.1), and higher speeds raise both crash risk and injury severity (WHO). Fog and blind curves hide approaching traffic. At a village crossing, a fast car leaves pedestrians and two-wheeler riders less time to react. Sources: [docs/SOURCES.md](docs/SOURCES.md).
+## 2. Solution overview
 
-## 2. The idea
+Three parts. They measure and warn. They do not fine anyone, read FASTags or identify drivers.
 
-VehiLink, the in-car software, warns the driver about danger they cannot see yet, and it works without mobile data.
+| Part | What it does | Needs anything in the car? |
+|---|---|---|
+| **A. Radar sign unit** | A 24 GHz radar measures each approaching vehicle 40 m before the sign. Over the limit, the sign lights at once with the driver's speed and "SLOW DOWN". | No. Works with zero equipped vehicles |
+| **B. Recheck unit** | A second radar 250 m on, at the crossing, measures speed again. It compares sign-on and sign-off periods over all vehicles to show whether the warning worked. | No |
+| **C. ESP32 retrofit box** | Vehicles without a V2V radio swap short hazard alerts over ESP-NOW: an oncoming vehicle at a blind bend, a slow vehicle in fog, a hazard ahead. No router, no SIM. | A box costing about ₹606 in parts |
 
-- **Early warning.** Vehicles exchange short radio messages. At a blind curve, a driver is warned about an oncoming vehicle directly by V2V radio, or by a roadside sign when the direct link fails. In fog, a driver could be warned about slower traffic ahead (a proposed extension).
-- **Offline mesh.** The device checks the car's speed every 10 seconds. After three speed warnings in a row, it records an incident. Up to four other cars carry copies of the report to a toll reader, which counts it once. Where a roadside unit covers the road, the unit handles the case and sends a private receipt to that car only.
-- **Road safety data.** Speeds, warning times and incident IDs could show a road authority the crossings where drivers rarely slow down, without collecting driver identities.
+India's draft rule (3 Aug 2026) fits V2V radios in newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz. Parts A and B help every vehicle on the road today. Part C covers the vehicles that will never get a factory radio.
 
-### The parts and where they are in this repository
+## 3. How it works
 
-| Part | What it is for | In this repository | Status |
-|---|---|---|---|
-| VehiLink software | The main in-car product, running on the car's own unit | `velink/relay.py` (speed checks, report copies), `velink/fog.py`; cars marked `builtin` in `sim/deck.py` | Rules built and tested in simulation. A built-in unit needs a carmaker |
-| Phone app | Shows the software working, on a phone, for the demo | `phone/`: scripted drives from the deck, the fog example and a live GPS speed check | Built. A phone has no V2V radio, so copies, receipts and the reader stay in the simulation |
-| ESP32 retrofit | Runs the same software in vehicles without a compatible unit | Cars marked `addon` in `sim/deck.py` | Simulated. Hardware proposed (deck page 4), not built |
-| ProofSign | Roadside units that protect the road on their own, for every vehicle, radio or not | `velink/unit.py`, `velink/roadside.py`, `velink/lora.py`; the curve run and the village chain | Simulated. Hardware proposed, not built |
-| Toll reader | Collects incident reports and counts each one once | `sim/relay.py` (`TollLedger`) | Simulated |
+**Sign (A).** The sign unit's radar measures each vehicle once, at a line 40 m before the sign. The first reading over the limit lights the sign for 4 s; there is no three-strikes rule. The unit also sends a Medium-priority speed advisory to the next unit over LoRa (SX1262, 866 MHz). Code: `velink/unit.py` (stretch role), firmware `firmware/sign/`.
 
-## 3. What the code does, page by page
+**Recheck (B).** The recheck unit measures every vehicle at the crossing. The main result uses all vehicles: crossing-speed statistics in sign-on windows against sign-off windows, alternating every 10 minutes, with readings in the first 60 s after a switch left out. The share above the limit is vehicles above the limit divided by vehicles with a valid crossing reading. Readings missed by the radar are reported beside it. A second result tracks individual slowdown, but only for vehicles matched with confidence between the two units by arrival time. Ambiguous and unmatched vehicles are counted separately. Code: `velink/match.py` (`sign_windows`, `window_of`, `crossing_stats`), `sim/scoring.py` (`score_crossing`, `score_recheck`).
 
-| Deck page | What the presentation says | In this repository | Status |
-|---|---|---|---|
-| 2. Fog | Each car broadcasts position, speed, direction and time. The receiver checks the message is recent and the other car is ahead on the same road, compares gap and closing speed, and sounds "Slower vehicle ahead." at once | `velink/fog.py`, `tests/test_fog.py` (the 36 km/h behind 18 km/h, 40 m, 8 s example) | Rule built; not yet in the traffic simulation |
-| 3. Blind curve | Direct V2V alert when both cars have radios and are in range; otherwise a roadside unit sees the vehicle by radar, sends a LoRa message to the unit on the other side, and its sign lights. A missing message never means the bend is clear | Curve scenario in `sim/run.py`, units in `velink/unit.py`; `sim/scoring.py` counts each driver as warned in time, late or missed, by roadside units, V2V and both | Built |
-| 4. Hardware | ESP32 with ESP-NOW, u-blox MAX-M10S GNSS, OLED and buzzer in the car; radar, SX1262 LoRa radio and LED sign at the roadside; a test reader on a laptop | Radar and LoRa models in `sim/sensors.py` and `velink/lora.py`; parameters in `config/default.toml` | Proposed, not built |
-| 5. Speed demo | The device checks speed against a stored limit every 10 s. A reading at or below the limit clears the count; the third reading above it records an incident | `velink/relay.py` (`Onboard`) | Built |
-| 6. Offline mesh | Copies pass after 0.8 s of contact to at most four cars, can be forwarded, expire after 3 minutes; the reader counts each incident ID once | `velink/relay.py`, `sim/relay.py` (`RelayRun`, `TollLedger`) | Built |
-| 7. Roadside coverage | The roadside unit sends the warnings, the car confirms, and at the third the unit records the case and sends a receipt to that car only. Units exchange the zone limit; nobody else gets the case | `velink/roadside.py`, `sim/relay.py` | Built |
-| 8. Driver response | Slowing to 39 km/h resets the counter. A 4-minute cooldown follows the vehicle across zones; a new record needs a return to the limit and three fresh warnings | `velink/relay.py` | Built |
-| 9. Data | Totals by place and hour, each incident ID counted once, coverage checked against an independent count | Dashboard pages per sign and per run in `dashboard/` | Partly built: no per-hour totals yet |
-| 10. Field validation | Closed-course tests, then a warning-only trial at one village crossing; count late, missed and false alerts | Late and missed counts in the curve experiment | False alerts not counted yet |
-
-`sim/deck.py` replays the presentation's own runs (pages 5 to 8) on a straight road through the same code, and `tests/test_deck.py` checks every time the presentation gives: A-001 at 00:20, Car B's copy at 00:23, the reader's review at 00:50 with two duplicates ignored, the two-hop copy at 00:37 and delivery at 00:45, 3 minutes 20 seconds of cooldown left at 01:00, and A-002 at 04:20.
-
-**Baseline for vehicles without a radio.** Most vehicles on the road today have no VE Link radio. The village scenario keeps an earlier design as a comparison: a chain of four roadside units measures every vehicle by radar, recognises it at the next unit by a hashed FASTag read or by its expected arrival time (`velink/match.py`), and makes a record only after three units in a row. There is no live FASTag link and no fine anywhere in the code.
-
-## 4. How the code is laid out
+**Alerts (C and between signs).** Every alert has a type, a priority, a sender ID (random per trip, never a plate), a created time, an expiry time, a sequence number and a small payload. It encodes to 14 to 46 bytes ([docs/TRD.md](docs/TRD.md) section 13). Four priorities: **Highest** for an oncoming vehicle at a blind bend; **High** for a slower vehicle in fog or a hazard ahead; **Medium** for a speed advisory; **Low** for statistics. Receivers drop expired and repeated alerts. A missing or stale alert means "no information", never "all clear". Senders queue by priority. Code: `velink/messages.py` (`Alert`, `Receiver`, `TxQueue`), the same bytes in `firmware/common/alert.h`.
 
 ```
-velink/       What would run on a device or a roadside unit: speed checks and relay copies (relay.py),
-              roadside zones (roadside.py), fog check (fog.py), the roadside unit (unit.py), matching,
-              LoRa airtime, privacy. Pure Python; no SUMO, pandas, Streamlit or OpenCV (a test enforces it).
-sim/          SUMO simulation on two real roads (run.py), the presentation's runs (deck.py), the toll
-              reader and relay run (relay.py), scoring against what really happened, and experiments.
-  network/    The two roads from OpenStreetMap: NH-503 near Una (village) and NH-5 at Kharaban (curve).
-  scenarios/  Village, curve and placeholder traffic settings.
-phone/        Phone demo of the in-car software: the speed check and fog check copied to JavaScript (rules.js),
-              held to velink's own answers (cases.json, written by make_cases.py; tests in rules.test.mjs).
-road-video/   Measures vehicle speeds from our own road video; tests matching on two-camera footage.
-dashboard/    Streamlit app that replays finished runs and shows results/.
-config/       Every model parameter (default.toml); sources in docs/ASSUMPTIONS.md.
-tests/        pytest suite.
-docs/         The idea presentation, product and design specs, assumptions, sources, decisions, plan.
+  traffic ──►  [A] radar sign  ──── 250 m ────►  [B] recheck at the crossing
+               warns at once                    measures every vehicle
+                    │  LoRa 866 MHz, 1% duty cycle      │
+                    └─────────── speed advisory ────────┘
+  vehicles with the ESP32 box  ◄── ESP-NOW alerts (Highest / High / Medium / Low) ──►
 ```
 
-## 5. Setup
+## 4. Setup and run
 
-Tested on Linux with Python 3.11. SUMO installs from pip (Windows x64, Linux, macOS 15 or later on Apple Silicon). The install needs about 1.4 GB. Run every command from the repository root.
+Tested on Linux with Python 3.11. SUMO installs from pip (about 1.4 GB). Run every command from the repository root.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest
+pytest                             # 201 tests
 ```
 
-## 6. Running it
-
-The presentation's runs (no SUMO needed; writes `sim/out/deck/<name>.json`):
+Reproduce every result in section 6 (a few minutes on 12 threads):
 
 ```bash
-python sim/deck.py all
+python sim/experiments.py crossing        # results/crossing.csv, crossing.png: same traffic, sign off then on
+python sim/experiments.py recheck         # results/recheck.csv, recheck.png: sign-on vs sign-off windows
+python sim/experiments.py crossing_rain   # results/crossing_rain.csv: lower radar detection
+python sim/experiments.py bend            # results/bend.csv: blind bend against radar range
+python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png
 ```
 
-Traffic simulation on the real roads:
+One run you can look at: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set 'crossing.sign="always"'`. Dashboard: `streamlit run dashboard/app.py`.
 
-```bash
-python sim/run.py --scenario village --seed 1 --minutes 5 --relay   # offline mesh and toll reader, village road
-python sim/run.py --scenario curve --seed 1 --minutes 5             # blind curve: roadside units and V2V
-python sim/run.py --scenario village --seed 1 --minutes 5           # baseline roadside chain for vehicles without a radio
-python sim/experiments.py all --seeds 2 --minutes 20                # quick check of every experiment
-python sim/experiments.py all                                       # full sweep: results/<name>.csv and .png, about 4 minutes on 12 threads
-```
+Firmware (compile-only): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org).
 
-Change any parameter for one run with `--set section.key=value`, for example `--set relay.forwarding=false` or `--set v2v.share=0.5`.
+## 5. Data and components
 
-Phone demo (open http://localhost:8000 on this computer; live GPS needs https or localhost, so use it on a phone through GitHub Pages):
+**Data.** Road shape: OpenStreetMap, NH-503 south-east of Una (village crossing) and NH-5 at Kharaban (blind bend), ODbL. Traffic volumes and speeds: **placeholder values** in `sim/scenarios/traffic.toml`, not measured. Driver response: 30% of warned drivers slow to 90 to 100% of the limit, chosen so mean speed falls about 3 km/h, the low end of the 2 to 4 mph that speed feedback signs achieve in the NHTSA meta-analysis (DOT HS 813 170-A, 2021). Every assumption is in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md). `road-video/` holds the speed-from-video tool a pilot would use to replace the placeholder traffic. It has been tested only on synthetic video, never on real road footage.
 
-```bash
-python -m http.server 8000 -d phone
-python phone/make_cases.py      # after changing a rule or config/default.toml
-node --test phone/              # the phone's rules against velink's answers (also run by pytest)
-```
+**Components** (prices seen 18 Dec 2026; full list, wiring and the bench-test steps in [hardware/README.md](hardware/README.md)):
 
-Dashboard (run the simulation first; the street map needs the internet):
+| Part | Price (INR) | Source |
+|---|---|---|
+| ESP32 38-pin DevKit | 412 | Robocraze |
+| 0.96" SSD1306 OLED | 167 | Robocraze |
+| Active buzzer module | 27 | Robocraze |
+| NEO-6M GNSS (optional) | 286 | Robocraze |
+| HLK-LD2451 24 GHz radar | 876 incl. GST | Hubtronics |
+| Waveshare Core1262-HF, SX1262 LoRa | 775 (out of stock) | Robocraze |
+| P10 red LED panel 32 x 16 | 590 incl. GST | Hubtronics |
+| 5 W 12 V solar panel | 759 | Quartz Components |
+| 12 V 1.3 Ah battery | 727 | Robocraze |
 
-```bash
-streamlit run dashboard/app.py
-```
+Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹4,139; recheck unit ₹3,549. Enclosures, mounting, the charge controller, calibration and upkeep are not priced yet.
 
-Road video (optional; your own footage in `road-video/raw/`, described in `road-video/calibration.json`; raw video is never committed):
+**Radio rules.** We use 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021). As a non-specific short-range device (Table I), a unit may transmit at 25 mW e.r.p. for at most 1% of the time.
 
-```bash
-python road-video/speed_from_video.py <video>
-python road-video/check.py
-python road-video/match_real.py
-```
+## 6. Results
 
-## 7. Experiments
+All results are **simulation results**. Ten seeds of 60 minutes each unless stated. Ranges are the lowest and highest seed. The traffic is a placeholder, so the numbers show what the system measures under the stated assumptions. They are not a forecast for NH-503.
 
-`sim/experiments.py` sweeps each setting over several seeds and counts failures as well as successes:
+**Crossing replay, same traffic twice** (`results/crossing.csv`, `crossing.png`). Each seed is run twice with identical arrivals, and the in-car receivers are set to zero:
 
-- `mix` (curve): share of vehicles with V2V from 0 to 100%; each driver in an encounter warned in time, late or missed, by roadside units, V2V and both
-- `measure` (village baseline): how closely the measured share of warned drivers who slowed matches the true share
-- `fines` (village baseline): false and missed records as radar noise, FASTag read rate and traffic volume change
-- `wrongway` (village): wrong-way vehicles detected and false alarms
-- `offline` (village): records delivered over LoRa, and their delay, as packet loss rises to 20%
-- `rain` (both roads): `mix` and `fines` again with lower radar detection
+| | Posted limit only | Radar sign on |
+|---|---|---|
+| Share above the 40 km/h limit at the crossing | 77.3% (74.2 to 80.4) | 53.7% (50.0 to 58.7) |
+| Mean crossing speed | 46.9 km/h | 43.5 km/h |
+| 85th-percentile speed | 56.4 km/h | 53.4 km/h |
+| Valid readings / eligible vehicles | 730 / 769 per run (95%) | 95% |
 
-Results will be added here once real traffic from our road video replaces the placeholder values.
+The share with the sign on depends on the assumed driver response. With 20% of warned drivers slowing it is 62.3%; with 50% it is 39.8%. The recheck sensor's figure stays within 3 points of the true share in every case, so the measurement holds even when the response is uncertain.
 
-## 8. Bench prototype (from the presentation)
+![Crossing replay](results/crossing.png)
 
-About ₹20,000: ₹16,000 for eight test nodes and ₹4,000 for cables and power. Five nodes stand in for cars, two for roadside units and one for the reader. This covers radio tests with simulated sensor inputs; a road trial needs separate quotes for GNSS, radar, outdoor signs, installation and upkeep.
+**Recheck by windows** (`results/recheck.csv`). One run per seed alternates the sign on and off. All vehicles: share above the limit 53.3% in sign-on windows (49.0 to 60.2) against 78.6% in sign-off windows (75.3 to 81.7). Mean speed 43.2 against 47.3 km/h. **Individual matching is weak**, which is why it is only the secondary result. In sign-on windows the units averaged 156 confident matches, 132 ambiguous and 42 unmatched per run. Of the confident matches, 57 (37%) joined two different vehicles: drivers who slow down arrive later than their first speed predicts. Off windows: 179 confident, 14% wrong.
 
-## 9. Documents
+**Load, priorities and duty cycle** (`results/radio_load.csv`, `radio_load.png`; Angad sir's questions). Short event alerts fit easily. With 500 vehicles in range on one channel, 99.7% of Highest-priority alerts arrive in time without priorities (95th-percentile delay 104 ms). With priority queuing they all arrive, with a 95th-percentile delay of 20 ms; adding 3 channels brings it to 5 ms. Continuous 10 Hz position broadcasting breaks the channel. At 500 vehicles, first come first served, only 0.4% of Highest-priority alerts get through. With priorities that rises to 99.4% (95th-percentile delay 1.1 s), but only 10% of Low-priority messages arrive. Random time slots did worse than contention: 79% of Highest-priority alerts at 500 vehicles. Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour; at SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
 
-- [Idea presentation (PDF)](docs/VE_Link_Official_Idea_Presentation.pdf)
-- [Product requirements](docs/PRD.md), [technical design](docs/TRD.md), [test plan](docs/TEST_PLAN.md)
-- [Assumptions](docs/ASSUMPTIONS.md), [sources](docs/SOURCES.md), [prior art](docs/PRIOR_ART.md)
-- [Plan](docs/PLAN.md), [tasks](docs/TASKS.md), [decisions](docs/DECISIONS.md), [work log](docs/LOG.md)
+![Radio load](results/radio_load.png)
 
-## 10. Team
+**Where it fails.**
+- **Rain** (`results/crossing_rain.csv`). The radar's detection rate is an assumption: 95% in clear weather, 80% in heavy rain, 60% as a worst case. At 80% only 79% of vehicles get a crossing reading, and warnings fall from 577 to 483 per hour. The sign-on share above the limit rises from 53.7% to 57.2%. At 60%, readings fall to 60% and the share is 62.0%.
+- **Radar range at a blind bend** (`results/bend.csv`, a separate case). With no in-car receivers, 67% of drivers in an encounter are warned in time with a 70 m radar range, 79% at 100 m and 90% at 150 m. Our 70 m figure comes from users' reports for the HLK-LD2451, not our own measurement.
+- **Rural road layout.** NH-503 is divided, so the model has one direction of traffic and no overtaking, parked vehicles or cattle. Pedestrians are not modelled.
+- **Placeholder traffic and driver response.** Neither is measured. A real pilot must measure both (`road-video/`).
+- **Untested:** night (the radar does not need light, but no test was run), real radio range, real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format), and any crash effect. We claim no crash reduction: the demo measures warning delivery and crossing speeds.
 
-- Aaryav: concept and pitch
-- Shaurya: simulation and tests
-- Rishabh: review
+## 7. Demo and pitch links
 
-Credits and sources: [docs/SOURCES.md](docs/SOURCES.md). No licence: all rights reserved by the team.
+- 2-minute video: [TBD, link after the final cut on Sun 20 Dec]
+- Deck (10 slides): [TBD]
+- Design and plan: [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md), [docs/TRD.md](docs/TRD.md), [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md), [docs/SOURCES.md](docs/SOURCES.md)
+
+## 8. Team
+
+Team T1: **Rishabh** (lead, review, Unstop entry), **Shaurya** (code, simulation, results), **Aaryav** (deck, video edit). Guided by Angad sir.
+
+Credits: SUMO (Eclipse, EPL-2.0), OpenStreetMap contributors (ODbL), NumPy, Matplotlib, pandas, Streamlit, pydeck, pytest, PlatformIO, Arduino core for ESP32, Adafruit SSD1306 and GFX, RadioLib and TM1637Display. Versions and licences: [docs/SOURCES.md](docs/SOURCES.md). Code from earlier designs (FASTag chain, fines, toll reader, vehicle relay, phone demo) is still in the repository but is not part of this submission.
