@@ -38,40 +38,40 @@ India's draft rule (3 Aug 2026) fits V2V radios in newly made vehicles from 1 Oc
 
 ## 4. Setup and run
 
-**You need:** Git, Python 3.11 or newer (tested on 3.11), and about 2 GB of disk (SUMO is a 1.4 GB pip download). Optional: Node.js 18 or newer for the phone checks and the animation, PlatformIO for the firmware, FFmpeg for the replay video. Run every command from the repository root. Tested from a fresh clone on Linux (Arch, Python 3.11, 19 Dec) and Windows 11 (Python 3.11, Node 24, 18 Dec).
+**You need:** Git, Python 3.11 or newer (tested on 3.11; every pinned package has wheels for 3.11 to 3.14), and about 2 GB of disk (SUMO is a 1.4 GB pip download). Optional: Node.js 18 or newer for the phone checks and the animation, PlatformIO for the firmware, FFmpeg for the replay video. Run every command from the repository root. Tested from a fresh clone on Linux (Arch, Python 3.11, 19 Dec) and on Windows 11 (Python 3.11, Node 24, checked by Rishabh on 18 Dec).
 
 **1. Install** (about 3 minutes, mostly the SUMO download):
 
 ```bash
 git clone https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-.git vehilink
 cd vehilink
-python -m venv .venv
+python -m venv .venv                   # Windows: py -3.11 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate   (or call .venv\Scripts\python directly)
 pip install -r requirements.txt
 ```
 
-**2. Run everything** (about 3 minutes on 12 threads; longer on fewer cores):
+**2. Run everything** (4 minutes on a 12-thread laptop; longer on fewer cores):
 
 ```bash
 python scripts/reproduce.py
 ```
 
-This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. Expected: pytest `210 passed, 1 skipped`, node `22 pass` (skipped without Node), every experiment `PASS`, and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 30 s), or `--firmware` to compile the ESP32 firmware as well.
+This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. Expected: pytest `210 passed, 1 skipped`, node `22 pass` (skipped without Node), every experiment `PASS`, and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
 
 **Or step by step**, each writing the files named in section 6:
 
 ```bash
-pytest                                    # 210 passed, 1 skipped, about 15 s
+pytest                                    # 210 passed, 1 skipped, about 20 s
 node --test phone/rules.test.mjs          # 22 pass; give the file, Node 24 on Windows will not take a folder
-python sim/experiments.py crossing        # results/crossing.csv, crossing.png (about 20 s)
-python sim/experiments.py recheck         # results/recheck.csv, recheck.png (about 5 s)
-python sim/experiments.py crossing_rain   # results/crossing_rain.csv, crossing_rain.png (about 30 s)
+python sim/experiments.py crossing        # results/crossing.csv, crossing.png (about 25 s)
+python sim/experiments.py recheck         # results/recheck.csv, recheck.png (about 7 s)
+python sim/experiments.py crossing_rain   # results/crossing_rain.csv, crossing_rain.png (about 40 s)
 python sim/experiments.py bend            # results/bend.csv, bend.png (about 15 s)
-python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png (about 70 s)
+python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png (about 90 s)
 python dashboard/static_site.py           # site/index.html, the results site (open it in a browser)
 ```
 
-**Without SUMO** (for example an Intel Mac, which has no SUMO wheel): `pip install -r requirements-core.txt`, then `python scripts/reproduce.py`. The SUMO tests and experiments are reported as skipped (pytest `196 passed, 15 skipped`), the results site is built from the committed CSVs in `results/`, and the radio-load model still runs, since it needs no SUMO.
+**Without SUMO** (for example an Intel Mac, which has no SUMO wheel): `pip install -r requirements-core.txt`, then `python scripts/reproduce.py`. The SUMO tests and experiments are reported as skipped (pytest `196 passed, 15 skipped`), the results site is built from the committed CSVs in `results/`, and the radio-load model still runs, since it needs no SUMO. Under 2 minutes in all.
 
 **More to look at:**
 - One simulation run: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set crossing.sign=always` (under a second; output in `sim/out/`; the same command works in bash, PowerShell and cmd).
