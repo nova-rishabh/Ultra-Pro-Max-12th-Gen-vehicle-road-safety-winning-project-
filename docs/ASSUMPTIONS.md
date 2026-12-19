@@ -37,6 +37,12 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Wrong-way vehicles injected (synthetic radar tracks) | 0 per hour by default | 0 to 20 per hour | Assumption: SUMO can't drive against a one-way carriageway (TRD 5) |
 | Wrong-way minimum speed | 5 km/h | | Assumption |
 | Driver slow-down time | 4 s, to limit x U(0.9, 1.0) | | Assumption (only used to test our measurement) |
+| Driver keeps the lower speed after a warning | to the end of the road (central) | old maximum back after 8, 16, 20 or 23 s | Assumption (19 Dec review); NHTSA found downstream effects smaller than at the sign. `drivers.release_after_s`, results/rebound.csv |
+| Generic warning effect | same response as a warning with the driver's own speed | | Assumption, untested: 55% of central-run warnings show no number because another vehicle is in the zone |
+| Crossing location | B's measurement line, 210 m after the sign; B's pole 40 m past the crossing | | Design (19 Dec review): B measures where people cross |
+| Pass reports between sign and recheck unit | logged locally, compared offline, never sent by radio | | Design (19 Dec review). `crossing.reports_over_radio` |
+| Track still in the measurement zone | read within the last 0.5 s | | Design. `stretch.zone_stale_s` |
+| Hazard alert relevance | within 500 m, ahead and same direction within 45° | | Design. `alerts.relevance_radius_m`, `alerts.relevance_cone_deg` |
 | LoRa retries and backoff | 3 retries, 2 s apart | | Design choice |
 | LoRa duty-cycle limit | 1%, our own limit | 2.5% with Table II | DoT G.S.R. 853(E), 10 Dec 2021. Table I (non-specific SRDs) gives 25 mW e.r.p. and 1% but expects FHSS with ≤ 50 kHz over 58 or more hop channels, which our 125 kHz single-channel LoRa is not. Table II (tracking, tracing and data acquisition; covers traffic-light actuators) gives 500 mW e.r.p., ≤ 200 kHz and 2.5% (10% for network access points) but requires adaptive power control, which the firmware lacks. Both rows quoted in SOURCES.md. Used in sim/radio_load.py |
 | Traffic volume and mix | from our road video | volume x1 and x2 | Our own count |
@@ -83,7 +89,8 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | ESP-NOW frame | 192 us preamble + (30 + 43 bytes) at 1 Mbit/s = 0.776 ms | | 1 Mbit/s: Espressif docs. 43 bytes of MAC and ESP-NOW overhead: assumption |
 | Alert rates per vehicle | Highest 0.02/s, High 0.05/s, Medium 0.1/s, Low 0.5/s | + 10 Hz position beacons in the contrast case | Assumption; Angad sir's warning about continuous position broadcasting is the contrast case |
 | Alert lifetimes | Highest 2 s, High 5 s, Medium 10 s, Low 10 s | | Design |
-| Contention windows | 16 without priorities; 2, 4, 16, 32 with priorities; doubled after each collision up to 2^6, reset for each new head alert | | Design, like Wi-Fi EDCA and binary exponential backoff |
+| Contention windows | 16 without priorities; 2, 4, 16, 32 with priorities; never changed after a collision, which a broadcast sender cannot see | | Design, like Wi-Fi EDCA |
+| Copies of each ESP-NOW alert | 2, sent blindly; delivered if any copy goes out alone | | Design (19 Dec review): no acknowledgement on broadcast, so no retry after a collision |
 | Channels | 3 (2.4 GHz channels 1, 6, 11) | | Design: these do not overlap. Simplification: a vehicle hears only its own channel, so the model assumes each channel serves a local group (e.g. one direction); it measures channel capacity, not reach |
 | Time slots | 200 per frame, each vehicle draws its own at random, sends in it with probability 0.5 | | Design |
 | Vehicles in range | 50, 100, 200, 500 | | Angad sir: test with about 500 |

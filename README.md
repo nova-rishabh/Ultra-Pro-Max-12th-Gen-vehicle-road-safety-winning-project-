@@ -53,6 +53,7 @@ Reproduce every result in section 6 (a few minutes on 12 threads):
 ```bash
 python sim/experiments.py crossing        # results/crossing.csv, crossing.png: same traffic, sign off then on
 python sim/experiments.py recheck         # results/recheck.csv, recheck.png: sign-on vs sign-off windows
+python sim/experiments.py rebound         # results/rebound.csv: responders who speed up again
 python sim/experiments.py crossing_rain   # results/crossing_rain.csv: lower radar detection
 python sim/experiments.py bend            # results/bend.csv: blind bend against radar range
 python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png
@@ -89,7 +90,7 @@ Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹5,862; rechec
 - Table I, Non-Specific Short Range Devices, 865-868 MHz: "25 mW e.r.p." | "Duty cycle limit : 1%" | "FHSS; Maximum occupied bandwidth ≤ 50 kHz for 58 or more hop channels". Our LoRa does not hop and is wider than 50 kHz.
 - Table II, Tracking, Tracing and Data Acquisition Devices, 865-868 MHz: "500 mW e.r.p." | "Adaptive Power Control (APC) required and the following Duty Cycle restrictions: Duty cycle ≤ 10% for network access points; ≤ 2.5% otherwise" | "≤ 200 kHz". Its note covers "actuators (controlling devices such as street or traffic lights, etc.)", which fits a sign unit better, but it requires adaptive power control and our firmware has none.
 
-We keep 1% as our own limit (the stricter of the two) and transmit at 14 dBm. Which row applies, and adding adaptive power control, must be settled before a pilot.
+We keep 1% as our own limit (the stricter of the two) and transmit at 14 dBm. Which row applies, and adding adaptive power control, must be settled before a pilot. Equipment approval is a separate question: confirm with WPC whether the radar and LoRa units need type approval or can use self-declaration, and agree fixed roadside use with the road authority, before anything transmits or is installed.
 
 ## 6. Results
 
@@ -104,23 +105,45 @@ All results are **simulation results**. The traffic results use ten seeds of 60 
 | 85th-percentile speed | 56.4 km/h | 53.4 km/h |
 | Valid readings / eligible vehicles | 730 / 769 per run (95%) | 95% |
 
+**Where the crossing is.** The crossing in the model is B's measurement line, 210 m after the sign: the sign stands at 250 m, B measures at 460 m and B's pole stands 40 m past the crossing with its radar facing approaching traffic. So B measures speed where people cross. At a real site, map where people actually cross first, then place B's pole 40 m beyond that path ([docs/STUDY_PROTOCOL.md](docs/STUDY_PROTOCOL.md)).
+
+**Whose number is on the sign.** Drivers in both lanes see one board. The sign now shows a speed only when that vehicle is alone in the measurement zone and no other driver's number is still showing; otherwise it shows "Slow down" with no number (the firmware shows "----"). In the central runs 55% of warnings are generic for this reason (`generic_share` in `results/crossing.csv`). The model assumes a generic warning has the same effect as a number; that is untested.
+
 The share with the sign on depends on the assumed driver response. With 20% of warned drivers slowing it is 62.3%; with 50% it is 39.8%. The recheck sensor's figure stays within 4 points of the true share in every case, so the measurement holds even when the response is uncertain.
 
 **This drop is larger than published signs achieve.** The response rate is tuned to the published fall in mean speed (about 3 km/h), but in the model every driver who responds slows all the way to 90 to 100% of the limit. So the share above the limit falls by about 30% (77.3% to 53.7%), while Hallmark's 22 curve sites saw the share 5 mph or more over fall by 12 to 20% at the start of the curve and 20 to 28% at its centre (Iowa State, 2014). Read the sign-on share as optimistic.
+
+**What if drivers speed up again?** (`results/rebound.csv`, `python sim/experiments.py rebound`). In the central model a driver who responds keeps the lower speed to the end of the road. If instead their old maximum comes back some time after the warning, the effect at the crossing shrinks or disappears:
+
+| Sign | Share above 40 at the crossing | Mean | 85th percentile |
+|---|---|---|---|
+| Off | 77.3% | 46.9 km/h | 56.4 km/h |
+| On, lower speed kept (central) | 53.7% | 43.5 km/h | 53.4 km/h |
+| On, old speed back after 23 s | 66.5% | 44.5 km/h | 53.6 km/h |
+| On, old speed back after 20 s | 77.3% | 46.5 km/h | 55.0 km/h |
+| On, old speed back after 16 s | 77.3% | 46.9 km/h | 56.4 km/h |
+| On, old speed back after 8 s | 77.5% | 47.0 km/h | 56.6 km/h |
+
+A responder at 40 km/h needs 22.5 s for the 250 m to the crossing, so anyone who speeds up within about 20 s arrives at their old speed. NHTSA found the downstream effect of speed feedback signs smaller than at the sign. The release times are stress tests, not forecasts: the benefit at the crossing depends on how long drivers stay slow, which only a field study can measure.
 
 ![Crossing replay](results/crossing.png)
 
 **Recheck by windows** (`results/recheck.csv`). One run per seed alternates the sign on and off. All vehicles: share above the limit 53.3% in sign-on windows (49.0 to 60.2) against 78.6% in sign-off windows (75.3 to 81.7). Mean speed 43.2 against 47.3 km/h. **Individual matching is weak, so no impact claim uses it**; the result above counts all vehicles. Drivers who slow down arrive later than their first speed predicts, so the matcher now lets a warned vehicle arrive as late as a drive at 36 km/h would take (`match.warned_floor_kmh`); a slowed driver and the vehicle behind then tie and count as ambiguous instead of as a wrong pair. In sign-on windows the units averaged 99 confident matches, 225 ambiguous and 6 unmatched per run. Of the confident matches, 18 (17.8%) still joined two different vehicles, down from 36.7% with the old fixed window. Off windows: 179 confident, 13.9% wrong. The scorer checks a pair by the sign reading's time and speed, not by time alone.
 
-**Load, priorities and duty cycle** (`results/radio_load.csv`, `radio_load.png`; Angad sir's questions). Radio model, 5 seeds of 30 simulated seconds per setting. Short event alerts fit easily. With 500 vehicles in range on one channel, 99.9% of Highest-priority alerts arrive in time without priorities, with a 95th-percentile delay of 115 ms. With priority queuing they all arrive, 95% within 12 ms. Splitting vehicles over 3 channels brings that to 6 ms. The channel model has a catch: a vehicle hears only vehicles on its own channel, so this works only if each channel serves a local group, for example one direction of travel. Continuous 10 Hz position broadcasting breaks the channel. At 500 vehicles, first come first served, only 0.6% of Highest-priority alerts get through. Priorities raise that to 62% (95% within 1.6 s), and priorities plus 3 channels to 99.4%, but then only a third of Low-priority messages arrive. Our time-slot scheme gives each vehicle one random slot out of 200, and it did worse than contention: 79% of Highest-priority alerts at 500 vehicles. Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
+**What the radio carries.** The sign and the recheck unit log every pass locally; the logs are compared offline (`crossing.reports_over_radio = false`), so pass reports never use LoRa. LoRa carries only the 16-byte speed advisory, one per warning: 577 an hour in the central runs (`advisories_per_hour` in `results/crossing.csv`), inside the 699 an hour our 1% limit allows at SF7. At SF8 the budget is 388 an hour, so the firmware would skip advisories once the hour's airtime is used; the sign still lights.
+
+**Load, priorities and duty cycle** (`results/radio_load.csv`, `radio_load.png`; Angad sir's questions). Radio model, 5 seeds of 30 simulated seconds per setting. ESP-NOW broadcast has no acknowledgement, so a sender cannot know its alert collided and cannot retry it: each alert is sent twice, blindly, and counts as delivered if either copy went out alone. These are modelled transmissions, not measured receipts, and a delivered alert is not proof of a useful warning. With 500 vehicles in range on one channel, 84.0% of Highest-priority alerts get through without priorities (95% within 44 ms) and 84.8% with priority queuing (95% within 6 ms). Splitting vehicles over 3 channels raises that to 97.6%. A vehicle hears only its own channel, so channels work only if each serves a local group, for example one direction of travel. Continuous 10 Hz position broadcasting swamps the channel: at 500 vehicles under 0.1% of Highest-priority alerts get through, and 12.6% with priorities plus 3 channels. Our time-slot scheme (one random slot out of 200 per vehicle) delivered 77.2%. Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
 
 ![Radio load](results/radio_load.png)
 
+**How these numbers can mislead.** Wrong outcome measures, selective radar misses, time imbalance between sign states, mixed exposure, coverage gaps and small calibration offsets can all produce a reassuring result. The checks needed before trusting a field result, and a five-stage study from site diagnosis to persistence, are in [docs/STUDY_PROTOCOL.md](docs/STUDY_PROTOCOL.md).
+
 **Where it fails.**
 - **Rain** (`results/crossing_rain.csv`). The radar's detection rate is an assumption: 95% in clear weather, 80% in heavy rain, 60% as a worst case. At 80% only 79% of vehicles get a crossing reading, and warnings fall from 577 to 483 per hour. The sign-on share above the limit rises from 53.7% to 57.2%. At 60%, readings fall to 60% and the share is 62.0%.
-- **Radar range at a blind bend** (`results/bend.csv`, a separate case). With no in-car receivers, 67% of drivers in an encounter are warned in time with a 70 m radar range, 79% at 100 m and 90% at 150 m. Our 70 m figure comes from users' reports for the HLK-LD2451, not our own measurement.
+- **Radar range at a blind bend** (`results/bend.csv`, a separate case). The risk is a pair of opposing vehicles, so we count pairs: with a 70 m radar range both drivers are warned in time in 37.4% of encounters, only one in 60.0% and neither in 2.6%. At 100 m: 59.9%, 38.1% and 1.9%. At 150 m: 81.3%, 17.8% and 0.9% (10 runs, 5,750 pairs per range). Counted per driver, that is 67%, 79% and 90%. "In time" means the sign was lit 2.5 s before the driver entered the blind zone; at 50 km/h a 2.5 s reaction covers 34.7 m before any braking, so it may still be too late to stop. Hi-Link lists up to 100 m for the LD2451; 150 m needs a different sensor such as the K-MD7. The bend case stays out of the first public trial.
 - **Rural road layout.** NH-503 is divided, so the model has one direction of traffic and no overtaking, parked vehicles or cattle. Pedestrians are not modelled.
 - **Placeholder traffic and driver response.** Neither is measured. A real pilot must measure both (`road-video/`).
+- **Hazard alerts between cars (C) are not safe to trust yet.** Each location-bound alert now carries where it applies (position, heading, and whether position and time come from GNSS, `velink.messages.Place`), and a receiver sounds the buzzer only for an alert near, ahead and in its own direction of travel (`relevance`, 500 m and 45° by default). The retrofit box has no GNSS code yet, so every alert it shows is marked as an unverified report and never beeps. Still open: alerts are not authenticated (a random trip ID and sequence number prove nothing, and a stuck button or a fake sender looks the same), there is no replay protection or per-sender rate limit, and the ESP-NOW source address is visible. The ₹606 box has no LoRa receiver, so a sign's advisory cannot reach it without extra hardware, and India's proposed factory C-V2X radio is a third, incompatible path. Test C off public roads: time from hazard to display, which drivers it reached, nuisance alarms per hour.
 - **Radio rule not settled:** no adaptive power control yet (Table II requires it), and our LoRa does not hop as Table I expects. See Radio rules in section 5.
 - **Untested:** night (the radar does not need light, but no test was run), real radio range, real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format; its multi-target tracker is tested on a PC only), the 2 x 2 P10 display (the firmware drives a TM1637 stand-in), the units' real power draw, and any crash effect. We claim no crash reduction: the demo measures warning delivery and crossing speeds.
 

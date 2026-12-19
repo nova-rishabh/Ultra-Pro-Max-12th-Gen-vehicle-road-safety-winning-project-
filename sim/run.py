@@ -35,7 +35,7 @@ from sim.truth import CurveTruth, Labels, Truth, write_encounters  # noqa: E402
 from velink.config import load_config  # noqa: E402
 from velink.lora import Link  # noqa: E402
 from velink.match import Window, sign_windows  # noqa: E402
-from velink.messages import AuthorityRecord, Envelope, SignState, Violation  # noqa: E402
+from velink.messages import AuthorityRecord, Envelope, PassReport, SignState, Violation  # noqa: E402
 from velink.unit import RoadsideUnit  # noqa: E402
 
 SCENARIOS = ROOT / "sim" / "scenarios"
@@ -396,6 +396,14 @@ class Simulation:
                 self._to_authority(o)
 
     def _send(self, env: Envelope, t: float) -> None:
+        cross = self.config["crossing"]
+        if cross["enabled"] and not cross["reports_over_radio"] and isinstance(env.payload, PassReport):
+            # Logged at both units and compared offline: no airtime, no loss (FINAL_PLAN M3, 19 Dec review).
+            self.state.events.append({"t": t, "kind": "log", "unit": env.src, "msg_id": env.msg_id,
+                                      "src": env.src, "dst": env.dst, "payload": "PassReport"})
+            self.state.radio_seq += 1
+            heapq.heappush(self.state.radio, (t, self.state.radio_seq, env))
+            return
         delivered = self._link(env.src, env.dst).send(env, t)
         self.state.events.append({"t": t, "kind": "radio", "unit": env.src, "msg_id": env.msg_id,
                                   "src": env.src, "dst": env.dst, "payload": type(env.payload).__name__,
@@ -428,6 +436,9 @@ class Simulation:
         sumo.vehicle.slowDown(vid, target_ms, cmd.duration_s)
         # Cap the max speed only once the ramp is over, so the 4 s slow-down isn't cut short.
         self.state.speed_caps.append((t + cmd.duration_s, vid, target_ms))
+        release = self.config["drivers"]["release_after_s"]
+        if release > 0:  # rebound: the driver's old maximum comes back after `release` seconds
+            self.state.speed_caps.append((t + max(release, cmd.duration_s), vid, sumo.vehicle.getMaxSpeed(vid)))
 
     def _apply_speed_caps(self, sumo: Any, t: float) -> None:
         due = [c for c in self.state.speed_caps if c[0] <= t]

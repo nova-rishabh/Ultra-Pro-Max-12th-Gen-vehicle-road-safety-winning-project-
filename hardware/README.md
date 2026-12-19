@@ -25,7 +25,7 @@ Revised 19 Dec 2026 after a design review: the 5 W panel could not carry the rad
 |---|---|---|---|
 | ESP32 38-pin DevKit | 412 | Robocraze | |
 | HLK-LD2451 24 GHz radar | 876 incl. GST | Hubtronics | range 30 to 70 m from users' reports, not measured; no persistent target IDs, so the sign firmware tracks targets itself (see [Radar](#radar-one-count-per-vehicle)) |
-| Waveshare Core1262-HF (SX1262 LoRa, 868 MHz band) | 775 | Robocraze | out of stock on 18 Dec |
+| Waveshare Core1262-HF (SX1262 LoRa, 868 MHz band) | 775 | Robocraze | out of stock on 18 Dec; carries only the 16-byte speed advisory on a warning (passes are logged on an SD card or flash and compared offline) |
 | 4 x P10 red LED panel, 32 x 16, as a 2 x 2 array (64 x 32 pixels, 640 x 320 mm) | 2,360 (4 x 590) incl. GST | Hubtronics | sign unit only; 320 mm digits. The firmware still drives a TM1637 speed display as a bench stand-in; the P10 driver is open work |
 | 20 W, 12 V solar panel (Microtek) | 1,439 incl. taxes | Moglix | replaces the 5 W panel; final size after the 24-hour load measurement |
 | 12 V lead-acid battery, at least 10 Ah | not checked | | replaces the 1.3 Ah battery, which held about one day of radar alone; size up after the display is measured |
@@ -104,4 +104,4 @@ writes a row to `results/bench.csv` (sent, received, missed, duplicates, expired
 
 ## Safety
 
-5 V and 12 V only. The sign runs from its own solar panel and battery; the retrofit box from the car's 12 V socket through a fused adapter. LoRa transmit power is set to 14 dBm (25 mW conducted; antenna gain must keep e.r.p. within 25 mW), the limit for non-specific short-range devices in the DoT rule. That row (Table I) expects frequency hopping, and the better-fitting Table II needs adaptive power control, which the firmware does not have yet; see the README's radio rules and docs/SOURCES.md.
+5 V and 12 V only. The sign runs from its own solar panel and battery; the retrofit box from the car's 12 V socket through a fused adapter. LoRa transmit power is set to 14 dBm (25 mW conducted; antenna gain must keep e.r.p. within 25 mW), the limit for non-specific short-range devices in the DoT rule. That row (Table I) expects frequency hopping, and the better-fitting Table II needs adaptive power control, which the firmware does not have yet; see the README's radio rules and docs/SOURCES.md. Before anything transmits or is installed, confirm equipment approval (type approval or self-declaration) with WPC and fixed roadside use with the road authority. The study plan is in [docs/STUDY_PROTOCOL.md](../docs/STUDY_PROTOCOL.md).

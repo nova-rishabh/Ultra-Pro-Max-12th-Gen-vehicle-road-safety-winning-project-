@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
+import math
 import struct
 from dataclasses import dataclass
 from enum import IntEnum
@@ -249,3 +250,69 @@ class TxQueue:
 
     def __len__(self) -> int:
         return len(self._heap)
+
+
+# ---------------------------------------------------------------------- where an alert applies (19 Dec review)
+# Location-bound alerts (bend, fog, hazard) start their payload with a Place: without it a receiver
+# cannot tell whether the hazard is on its road, ahead of it, or in its direction of travel.
+
+_PLACE = struct.Struct("<iiHB")  # lat, lon in 1e-7 degrees; heading in 0.01 degrees; flags
+PLACE_BYTES = _PLACE.size        # 11
+FLAG_GNSS_POSITION = 1           # position and heading from GNSS, not typed in or guessed
+FLAG_GNSS_TIME = 2               # created time is GNSS time, so expiry is comparable across vehicles
+E7 = 1e7
+CENTI = 100
+EARTH_RADIUS_M = 6_371_000.0
+
+
+@dataclass(frozen=True)
+class Place:
+    lat: float
+    lon: float
+    heading_deg: float  # direction of travel of the reporting vehicle, clockwise from north
+    gnss_position: bool = True
+    gnss_time: bool = True
+
+
+def encode_place(p: Place) -> bytes:
+    flags = (FLAG_GNSS_POSITION if p.gnss_position else 0) | (FLAG_GNSS_TIME if p.gnss_time else 0)
+    return _PLACE.pack(round(p.lat * E7), round(p.lon * E7), round((p.heading_deg % 360) * CENTI), flags)
+
+
+def decode_place(payload: bytes) -> Place | None:
+    """The Place at the start of a payload, or None if the payload is too short to hold one."""
+    if len(payload) < PLACE_BYTES:
+        return None
+    lat, lon, heading, flags = _PLACE.unpack_from(payload)
+    return Place(lat / E7, lon / E7, heading / CENTI, bool(flags & FLAG_GNSS_POSITION), bool(flags & FLAG_GNSS_TIME))
+
+
+def _distance_bearing(a: Place, b: Place) -> tuple[float, float]:
+    """Metres and initial bearing (degrees) from a to b on a sphere."""
+    la1, la2 = math.radians(a.lat), math.radians(b.lat)
+    dla, dlo = la2 - la1, math.radians(b.lon - a.lon)
+    h = math.sin(dla / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin(dlo / 2) ** 2
+    dist = 2 * EARTH_RADIUS_M * math.asin(min(1.0, math.sqrt(h)))
+    y = math.sin(dlo) * math.cos(la2)
+    x = math.cos(la1) * math.sin(la2) - math.sin(la1) * math.cos(la2) * math.cos(dlo)
+    return dist, math.degrees(math.atan2(y, x)) % 360
+
+
+def _angle_between(a: float, b: float) -> float:
+    return abs((a - b + 180) % 360 - 180)
+
+
+def relevance(hazard: Place | None, me: Place | None, radius_m: float, cone_deg: float) -> str:
+    """Whether a location-bound alert concerns this vehicle: "relevant" (near, ahead and in the same
+    direction of travel), or why not: "unverified" (no GNSS position on either side, so it can be shown
+    only as an unverified report, never with the buzzer), "too_far", "behind" or "other_direction"."""
+    if hazard is None or me is None or not hazard.gnss_position or not me.gnss_position:
+        return "unverified"
+    dist, bearing = _distance_bearing(me, hazard)
+    if dist > radius_m:
+        return "too_far"
+    if _angle_between(hazard.heading_deg, me.heading_deg) > cone_deg:
+        return "other_direction"
+    if dist > 0 and _angle_between(bearing, me.heading_deg) > cone_deg:
+        return "behind"
+    return "relevant"

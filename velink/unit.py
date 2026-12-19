@@ -40,9 +40,14 @@ class _Pending:
     warned: bool
 
 
+GENERIC_WARNING = "Slow down"  # no number: it could belong to another vehicle
+
+
 @dataclass
 class _Track:
     measured: bool = False
+    distance_m: float = float("inf")
+    last_t: float = float("-inf")
     announced: bool = False
     wrong_way_count: int = 0
     wrong_way_sent: bool = False
@@ -99,6 +104,7 @@ class RoadsideUnit:
 
     def on_radar(self, r: RadarReading) -> list[Out]:
         track = self._state.tracks.setdefault(r.track_id, _Track())
+        track.distance_m, track.last_t = r.distance_m, r.t
         if self.role == "curve":
             return self._curve_radar(r, track)
         return self._stretch_radar(r, track) + self._wrong_way_radar(r, track)
@@ -174,10 +180,23 @@ class RoadsideUnit:
         self._state.pending.append(_Pending(r.track_id, r.t, r.speed_kmh, r.direction, over, warn))
         if not warn:
             return []
-        text = f"Your speed {r.speed_kmh:.0f} km/h. Slow down"
+        text = (f"Your speed {r.speed_kmh:.0f} km/h. Slow down" if self._number_is_theirs(r)
+                else GENERIC_WARNING)
         until = r.t + self.stretch_cfg["sign_hold_s"]
         self._state.sign = SignState(self.unit_id, r.t, text, until, f"speed:{r.track_id}")
         return [self._state.sign]
+
+    def _number_is_theirs(self, r: RadarReading) -> bool:
+        """A speed on the shared board only when it clearly belongs to one vehicle: it is alone in the
+        measurement zone, and no other driver's number is still showing (19 Dec review; the sign
+        firmware does the same and shows "----")."""
+        zone, fresh = self.stretch_cfg["measure_offset_m"], r.t - self.stretch_cfg["zone_stale_s"]
+        others = [tid for tid, tr in self._state.tracks.items()
+                  if tid != r.track_id and tr.last_t >= fresh and tr.distance_m <= zone]
+        current = self._state.sign
+        showing_other = (current is not None and current.until_t > r.t and current.text != GENERIC_WARNING
+                         and current.cause != f"speed:{r.track_id}")
+        return not others and not showing_other
 
     def _wrong_way_radar(self, r: RadarReading, track: _Track) -> list[Out]:
         if self.allowed_direction is None or track.wrong_way_sent:
