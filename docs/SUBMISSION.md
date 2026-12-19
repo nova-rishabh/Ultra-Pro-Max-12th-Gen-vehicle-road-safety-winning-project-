@@ -81,6 +81,7 @@ Status: **done** (in the repo now), **draft** (exists, not final), **missing** (
 | Credits for every dataset, model and library | docs/SOURCES.md (Tools and credits), README section 8, site footer | done |
 | No crash-reduction claim; simulation labelled | README banner and section 6; site banner and "Simulation" pills | done |
 | No fines or FASTag in the submission | README, site and results show none (old code kept, per FINAL_PLAN) | done |
+| Pilot readiness: approvals, site choice, metric, cost per site | docs/PILOT.md | done (proposal; installation, calibration, batteries and upkeep not priced) |
 
 ## C. Rubric self-score
 
@@ -93,11 +94,11 @@ Our own honest estimate, to show where to spend the last hours. Not a prediction
 | Novelty (10) | 6 | Built-in downstream recheck and an offline priority alert format; feedback signs and bend warnings already exist | Lead the deck and video with the recheck idea: "every sign measures its own effect" |
 | Technical soundness (10) | 8 | Message model with expiry and priorities, load model at 500 vehicles, radio rule quoted from the gazette, failure cases counted | Resolve the Table I / II question; LD2451 frame parser |
 | Problem and evidence (10) | 8 | MoRTH 2024 tables, NHTSA and Iowa State studies | A site photo or a count at a real crossing |
-| Feasibility and pilot readiness (10) | 6 | Priced parts, solar, no network; installed cost and pilot protocol not written | Write docs/PILOT.md (FINAL_PLAN C3): approval, windows, metric, installed cost per site |
+| Feasibility and pilot readiness (10) | 7 | Priced parts, solar, no network; pilot plan written ([PILOT.md](PILOT.md)): approvals, site choice, randomised blocks, primary metric, cost per site | Quote installation, calibration, batteries and upkeep; a letter of interest from a road owner |
 | Video (10) | ? | Draft in progress | Keep to 2:00 in the 20/70/30 order; show the simulator and the crossing chart; say "simulation" on screen |
-| Scale and cost (5) | 3.5 | About ₹7,688 in parts per crossing, against £40,000 to £45,000 for one UK fixed average-speed camera; installation unpriced | One line of installed cost per site |
+| Scale and cost (5) | 3.5 | About ₹7,688 in parts per crossing (₹9,364 before batteries after the 19 Dec design review, PILOT.md section 6), against £40,000 to £45,000 for one UK fixed average-speed camera; installation unpriced | Quotes for installation, calibration and upkeep per site |
 
-Weakest areas, in order: proof of concept (no hardware, no field data), feasibility (no pilot protocol or installed cost), impact (placeholder traffic). The cheapest fix with the largest effect is a two-board bench test with photos, if boards can be had by Sunday afternoon; otherwise a one-page PILOT.md.
+Weakest areas, in order: proof of concept (no hardware, no field data), impact (placeholder traffic), feasibility (pilot plan written in PILOT.md, but installation, calibration, batteries and upkeep not priced). The cheapest fix with the largest effect is a two-board bench test with photos, if boards can be had by Sunday afternoon.
 
 ## D. Rename the repository (owner: nova-rishabh)
 

@@ -134,6 +134,8 @@ Every assumption is in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md). `road-video/`
 
 Enclosures, mounting, the charge controller, the 12 V to 5 V converter, calibration and upkeep are not priced yet.
 
+**Pilot plan.** Approvals, site choice, randomised sign-on and sign-off blocks, the primary metric and cost per site (what is priced and what is not): [docs/PILOT.md](docs/PILOT.md).
+
 **Hardware design files.** [Retrofit wiring](hardware/wiring_retrofit.svg) and [sign unit wiring](hardware/wiring_sign.svg), drawn from the pin numbers in the firmware (**design, not yet built**). Firmware: [firmware/](firmware). No build photos: nothing has been built.
 
 **Radio rules.** We use 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021, gazette copy on thc.nic.in). Neither of its two closest rows fits our 125 kHz single-channel LoRa cleanly:
