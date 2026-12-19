@@ -103,7 +103,9 @@ def missing(name: str, command: str) -> bool:
 def pct(x: float) -> str:
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "–"
-    return f"{x:.1%}" if 0 < x < 0.095 or 0.995 < x < 1 else f"{x:.0%}"  # keep 0.6% and 99.9% from rounding away
+    if 0 < x < 0.001:
+        return "under 0.1%"  # 10 Hz beacons deliver about 0.07%; "0.1%" would round it up
+    return f"{x:.1%}" if 0 < x < 0.095 or 0.995 < x < 1 else f"{x:.0%}"  # keep small and near-100% shares from rounding away
 
 
 def table(name: str, df: pd.DataFrame) -> None:

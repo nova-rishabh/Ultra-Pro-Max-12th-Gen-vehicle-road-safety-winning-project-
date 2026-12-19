@@ -216,4 +216,9 @@ def radio_answer(rows: pd.DataFrame) -> str:
         return at[at["mode"] == mode]["delivery"].mean()
     return (f"With {most} vehicles in range, {delivery('priorities'):.0%} of Highest-priority alerts arrive in time "
             f"with priorities; with 10 Hz position beacons and no priorities, "
-            f"{delivery('position beacons 10 Hz, first come first served'):.0%} do.")
+            f"{_share(delivery('position beacons 10 Hz, first come first served'))} do.")
+
+
+def _share(x: float) -> str:
+    """A share as a whole percent, except a tiny non-zero one, which would otherwise read as 0%."""
+    return "under 0.1%" if 0 < x < 0.001 else f"{x:.0%}"

@@ -939,7 +939,7 @@ const RL_MODES={short:['one channel, first come first served','priorities','prio
 for(const l of D.summary.lora){const o=document.createElement('option');o.value=l.sf;o.textContent='SF'+l.sf;$('rlSf').append(o)}
 function radioLoad(){
  const row=D.summary.radio[RL_MODES[$('rlTraffic').value][+$('rlSetup').value]][$('rlN').value];
- txt('rlDel',((row.delivery>=.995&&row.delivery<1)||(row.delivery>0&&row.delivery<.095)?(100*row.delivery).toFixed(1):Math.round(100*row.delivery))+'%');
+ txt('rlDel',row.delivery>0&&row.delivery<.001?'under 0.1%':((row.delivery>=.995&&row.delivery<1)||(row.delivery>0&&row.delivery<.095)?(100*row.delivery).toFixed(1):Math.round(100*row.delivery))+'%');
  txt('rlP95',row.p95_ms>=1000?(row.p95_ms/1000).toFixed(1)+' s':Math.round(row.p95_ms)+' ms');
  const l=D.summary.lora.find(x=>x.sf===+$('rlSf').value);
  txt('rlLora','A 16-byte alert takes '+Math.round(l.airtime_ms)+' ms on air, so the '+Math.round(100*l.duty_cycle)+'% duty-cycle limit (DoT G.S.R. 853(E), 2021) allows '+l.per_hour+' alerts an hour per sign unit.');
