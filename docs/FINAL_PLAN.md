@@ -103,12 +103,14 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 - GNSS (TinyGPSPlus) only if a module is in hand. Otherwise the bench test uses a button as a manual hazard.
 - Serial log line per message: received time, sender, sequence, priority, and whether it was dropped as expired or duplicate.
 
-**S2. Bench test (only if Rishabh confirms ESP32 boards are in hand; section 9)**
+**S2. Bench test of the full retrofit firmware (pending)**
+
+The [recorded two-board runs](../results/README.md) verified one-hop delivery with separate sketches. The remaining checks use the retrofit firmware.
+
 - Two boards, no router, no internet. Send a manual hazard. Log time to receive and missed messages over at least 100 sends.
 - Repeat with an expired message, a duplicate and a disconnected receiver.
 - If a third board genuinely forwards, also show a direct-link control. Otherwise call it a one-hop test.
 - A logger script turns the serial logs into `results/bench.csv`. Add wiring diagrams, a parts list and build photos (Aaryav takes them) to `hardware/`.
-- **If no boards:** ship the firmware compiled (`pio run` passes) and say plainly in the README that it is untested on hardware.
 
 **S3. Sign unit firmware (firmware/sign/)**: ESP32, radar over UART, LED sign through a driver, LoRa (RadioLib, SX1262) on 865 to 867 MHz. Compile-only unless the parts are in hand.
 
@@ -143,12 +145,12 @@ Hours are a guide for one evening plus Saturday. Stop and tell Rishabh if a Must
 
 | Input | From | By |
 |---|---|---|
-| Whether ESP32 boards (and GNSS, OLED, buzzer, LoRa, radar) are in hand | Rishabh | Fri 18 Dec, tonight |
+| Two boards used on 19 Dec. Confirm remaining parts (GNSS, OLED, buzzer, LoRa, radar) | Rishabh | Fri 18 Dec, tonight |
 | Review and merge of `final/submission` | Rishabh with Claude | Sun 20 Dec, 2 pm |
 
 ## 9. Decisions waiting for Rishabh (defaults apply until he answers)
 
 1. Fines and FASTag are out of the submission. **Default: out**, as agreed on 17 Dec.
 2. The name. **Default: VehiLink.**
-3. Hardware: **no one on the team is building it** (Rishabh, 18 Dec), so S1 and S3 are written and compiled, S2 is not run, and the README says the firmware is untested on boards.
+3. Hardware update, 19 Dec. The [two-board delivery test](../results/README.md) covered part of S2 using bench sketches. All 300 alerts arrived. S1 and S3 compile. Full-device testing, latency, negative cases and photos remain outstanding.
 4. DECISIONS.md line for this plan (draft for Rishabh's approval): `| 18 Dec | Submission = radar sign that warns every driver, downstream speed recheck at the crossing, ESP32 ESP-NOW retrofit for offline hazard alerts; no fines, FASTag or toll reader; docs/FINAL_PLAN.md overrides earlier docs | Agreed with Angad sir on the 17 Dec call (Aaryav's Final idea review) | Rishabh |`
