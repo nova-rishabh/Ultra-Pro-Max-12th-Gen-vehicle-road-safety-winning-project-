@@ -85,6 +85,8 @@ Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹5,862; rechec
 
 **Revised after the 19 Dec design review** ([hardware/README.md](hardware/README.md)): a 5 W panel (15 Wh a day at 4 sun hours and 75% efficiency) did not cover the radar, ESP32 and LoRa receiver (15.6 to 18.6 Wh a day) before any display, so the units now use 20 W and a larger battery, to be finalised after a 24-hour load measurement. One P10 module gives 160 mm digits, legible to about 58 m; a 2 x 2 array gives 320 mm digits, legible to about 115 m (30 ft per inch of letter height). Reading time is still set by the 40 m measurement line: 2.4 s at 60 km/h. The LD2451 has no target IDs, so the sign firmware tracks every vehicle itself and measures each once; a compliant vehicle no longer stops the sign from warning a speeder right behind it. The RFbeam K-MD7 (8 tracked targets, cars typically at 150 m) is the longer-range option, price not checked.
 
+**Pilot plan.** Approvals, site choice, randomised sign-on and sign-off blocks, the primary metric and cost per site (what is priced and what is not): [docs/PILOT.md](docs/PILOT.md).
+
 **Radio rules.** We use 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021, gazette copy on thc.nic.in). Neither of its two closest rows fits our 125 kHz single-channel LoRa cleanly:
 
 - Table I, Non-Specific Short Range Devices, 865-868 MHz: "25 mW e.r.p." | "Duty cycle limit : 1%" | "FHSS; Maximum occupied bandwidth ≤ 50 kHz for 58 or more hop channels". Our LoRa does not hop and is wider than 50 kHz.
