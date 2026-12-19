@@ -349,5 +349,3 @@ def page_bend() -> None:
     st.caption("70 m is users' reported range for the HLK-LD2451, not our measurement; Hi-Link lists up to 100 m, so "
                "150 m needs a different sensor. \"In time\" = sign lit 2.5 s before entry, which may still be too late to stop.")
     table("bend", df)
-
-    
