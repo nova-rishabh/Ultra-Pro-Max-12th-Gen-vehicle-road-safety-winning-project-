@@ -2,6 +2,14 @@
 
 **Status: designed, not built.** No one on the team is building boards (FINAL_PLAN section 9). The firmware in [`firmware/`](../firmware) is written for these parts. It compiles with PlatformIO but is untested on boards. There are no build photos.
 
+### Optional VehiLink LR V3 bench kit
+
+[Browse the source and setup](vehilink-lr-v3/) · [Download the kit](vehilink-lr-v3/VehiLink_LR_V3.zip?raw=true) · [Offline test report](vehilink-lr-v3/results/VehiLink_Test_Results.html)
+
+V3 is a separate review prototype for the ESP32 upgrade. Its 96-byte signed packets require other enrolled V3 devices. The submission firmware in `firmware/retrofit` and `firmware/sign` uses M1 and cannot exchange alerts with V3. Keep the wiring separate too. The V3 button uses GPIO4 and its LoRa receiver uses a dedicated module. The parts totals below describe the original design.
+
+Download the HTML file and open it locally to try the NH-503 demo. Its 40 km/h setting is simulated. Live speed limits remain disabled. The V3 host tests ran, but a Windows toolchain issue blocked the full V3 firmware build. Reception, range and delivery in vehicles still need hardware tests.
+
 ## Parts and prices
 
 Prices seen on 18 Dec 2026 at Indian retail shops (links in [docs/SOURCES.md](../docs/SOURCES.md)). "Not checked" means we have no price with a source.

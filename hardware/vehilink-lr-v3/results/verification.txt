@@ -1,0 +1,14 @@
+PASS: report script, five preview states and all eight congestion selections.
+PASS: reproducible headers, 68 disabled segments, 42 demo segments, evidence, direction, reviewer, speed and expiry gates.
+PASS: synthetic serial scoring, silent receiver, simultaneous senders, duplicate suppression, missed triggers and exclusion of LoRa.
+PASS: P-256 signatures, signed bytes, roles, replay after receiver restart, rate cap, stale/future UTC, storage failure, no fix and geometry.
+PASS: NH-503 demo warning at 52 / 40, disabled live limit, no alert after stale fix.
+PASS: 20 concurrent virtual senders and 20 receiver states. 380/380 unique directed deliveries accepted, 760 redundant copies rejected. Ideal fan-out. No RF or latency measured.
+51 C++ checks passed on synthetic inputs. No radio hardware exercised.
+PASS: one-sender log scorer kept a silent listener and ignored duplicate copies.
+PASS: 32 seeded simulation rows reproduced from extracted source, 1,000 rounds each.
+
+ESP32 target check outside the host tests
+Xtensa C++ front end generated assembly for the blank and provisioned car and the sign fixture with Arduino-ESP32 4.0.0 headers.
+Full CLI build blocked on Windows by illegal system DLL relocation when starting xtensa-esp32-elf-g++.exe.
+No linked firmware, upload, OTA, physical ESP-NOW, GPS, flash persistence, serial recording or LoRa validation. No vehicle range measured.
