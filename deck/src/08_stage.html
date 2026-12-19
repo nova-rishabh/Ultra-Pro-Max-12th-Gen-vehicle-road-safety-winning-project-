@@ -16,19 +16,19 @@
     .s-fig .cap b { color:var(--ink); }
   </style>
   <div class="eyebrow">Development stage</div>
-  <h1>Simulated end to end. <span class="soft">Not built yet.</span></h1>
+  <h1>Two ESP32 boards exchanged {{bench_unique_received}} alerts</h1>
   <div class="s-wrap">
     <div class="s-list">
-      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Simulation on a real road</h3><p>SUMO on NH-503 from OpenStreetMap, 10 seeds; radio and LoRa models.</p></div></div>
-      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Open, reproducible code and results</h3><p>One command per result; 227 tests pass; live at vehilink.vercel.app.</p></div></div>
-      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Firmware compiles</h3><p>Sign unit and retrofit box, ESP32. Never run on a board.</p></div></div>
-      <div class="s-row todo"><div class="s-dot todo"></div><div><h3>Hardware and bench test</h3><p>None built. Still to write: radar parser, P10 display driver.</p></div></div>
-      <div class="s-row todo"><div class="s-dot todo"></div><div><h3>Field trial</h3><p>Not started. No measured traffic or radio range.</p></div></div>
+      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>{{bench_unique_received}} of {{bench_attempts}} messages arrived</h3><p>An ESP32 DevKit sent messages directly to an ESP32-C3 at close range. The receiver logged {{bench_duplicates}} duplicates.</p></div></div>
+      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Three bench runs</h3><p>The receiver logged {{bench_auto_std}} automatic alerts in standard mode, {{bench_auto_lr}} in long-range mode and {{bench_press_std}} from button presses.</p></div></div>
+      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>What the test covered</h3><p>The boards ran dedicated test programs. We did not measure distance, latency or performance in moving cars.</p></div></div>
+      <div class="s-row todo"><div class="s-dot todo"></div><div><h3>Build the roadside units</h3><p>The firmware compiles. We still need to read the radar data and drive the P10 display on the assembled unit.</p></div></div>
+      <div class="s-row todo"><div class="s-dot todo"></div><div><h3>Test at a crossing</h3><p>We simulated traffic on a map of NH-503. We still need real speed readings.</p></div></div>
     </div>
     <div class="s-fig">
       <img src="../assets/retrofit_cad.png" alt="CAD model of the retrofit box">
       <div class="cap"><b>Retrofit box, CAD model</b>, {{box_size}}.<br>The speed readout needs the proposed GPS upgrade.</div>
     </div>
   </div>
-  <div class="footer"><span>Test count: pytest on 19 Dec 2026, 227 passed, 1 skipped. Box: VehiLink Box Guide rev. 01 (docs/SOURCES.md). Firmware: firmware/sign, firmware/retrofit.</span><span class="page">__PAGE__</span></div>
+  <div class="footer"><span>Team bench logs, 19 December 2026 · results/VehiLink_Three_Run_Results.csv · VehiLink Box Guide, revision 01.</span><span class="page">__PAGE__</span></div>
 </section>

@@ -13,31 +13,31 @@
     .bar-val { font-size:28px; font-weight:700; text-align:right; white-space:nowrap; }
     .rd-split { border-top:2px dashed var(--grid); margin:10px 0; }
     .rd-side { flex:1; display:flex; flex-direction:column; gap:28px; }
-    .rd-side .card { padding:36px 40px; }
-    .rd-side .big { font-size:72px; }
+    .rd-side .card { padding:28px 36px; }
+    .rd-side .big { font-size:62px; }
     .rd-side .unit { font-size:28px; font-weight:600; color:var(--secondary); letter-spacing:-0.01em; }
     .rd-side p { margin-top:12px; font-size:23px; }
     .chips { display:flex; gap:12px; margin-top:28px; }
     .chip { white-space:nowrap; font-size:20px; font-weight:600; padding:8px 16px; border-radius:999px; color:#fff; }
   </style>
-  <div class="eyebrow">Radio load · the bottleneck question</div>
-  <h1>Short alerts fit. Constant beacons don't.</h1>
+  <div class="eyebrow">Radio simulation</div>
+  <h1>Frequent location updates crowd out urgent alerts</h1>
   <div class="rd-wrap">
     <div class="rd-main">
-      <h3>Highest-priority alerts that get through, 500 vehicles in range</h3>
-      <div class="sub">ESP-NOW model. Each alert is sent twice, blindly: broadcasts get no acknowledgement.</div>
+      <h3>Urgent alerts sent without a collision among 500 vehicles</h3>
+      <div class="sub">We count an alert once if either of two ESP-NOW copies finishes alone before expiry.</div>
       {{radio_bars}}
       <div class="chips">
-        <span class="chip" style="background:#FF3B30">Highest: blind bend</span>
-        <span class="chip" style="background:#FF9500">High: fog, hazard</span>
-        <span class="chip" style="background:#0071E3">Medium: advisory</span>
-        <span class="chip" style="background:#8E8E93">Low: statistics</span>
+        <span class="chip" style="background:#FF3B30">1. Blind bend</span>
+        <span class="chip" style="background:#FF9500">2. Fog or hazard</span>
+        <span class="chip" style="background:#0071E3">3. Speed alert</span>
+        <span class="chip" style="background:#8E8E93">4. Traffic counts</span>
       </div>
     </div>
     <div class="rd-side">
-      <div class="card"><div class="big">{{radio_prio_p95}}</div><p>95% of urgent alerts arrive within this with priorities, against {{radio_fcfs_p95}} without, on one channel.</p></div>
-      <div class="card"><div class="big">{{lora_sf7_h}} <span class="unit">alerts / hour</span></div><p>LoRa between sign units at SF7: {{lora_sf7_ms}} per 16-byte alert, 1% duty cycle. At SF12 only {{lora_sf12_h}}. A sign needs about {{adv_per_hour}}.</p></div>
+      <div class="card"><div class="big">{{radio_prio_p95}}</div><p>On one channel, priority cut the average 95th-percentile delay from {{radio_fcfs_p95}} to {{radio_prio_p95}} for successful alerts. The success rate fell from {{radio_fcfs}} to {{radio_prio}}.</p></div>
+      <div class="card"><div class="big">{{lora_sf7_h}} <span class="unit">alerts / hour</span></div><p>A separate LoRa link between signs can carry this many 16-byte alerts at SF7 with a 1% airtime budget. The model needs about {{adv_per_hour}} per hour.</p></div>
     </div>
   </div>
-  <div class="footer"><span class="pill sim">Simulation</span><span>Every vehicle hears every other; no hidden vehicles or capture. 3 channels help only if each serves a local group. 5 runs of 30 s. 865 to 867 MHz under DoT G.S.R. 853(E). results/radio_load.csv, lora_budget.csv</span><span class="page">__PAGE__</span></div>
+  <div class="footer"><span class="pill sim">Simulation</span><span>Five 30-second runs per setting. Each group hears only its own channel. The model measures transmissions. Sources include results/radio_load.csv and results/lora_budget.csv.</span><span class="page">__PAGE__</span></div>
 </section>
