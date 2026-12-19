@@ -2,7 +2,7 @@
 
 Standalone source and test kit for the classic 38-pin ESP32-WROOM-32 DevKit. This revision keeps the separate SX1262 LoRa receiver and adds a local map, signed one-hop messages and a simultaneous multi-board test. Use this separate proposal for a controlled demo.
 
-[Download the original V3 kit](VehiLink_LR_V3.zip?raw=true) · [Browse the sketch](VehiLinkBox/) · [See the submission firmware](../../firmware/retrofit/)
+[ESP32 hardware, wiring and costs (PDF)](VehiLink_ESP32_Hardware.pdf) · [Download the original V3 kit](VehiLink_LR_V3.zip?raw=true) · [Browse the sketch](VehiLinkBox/) · [See the submission firmware](../../firmware/retrofit/)
 
 The submission uses M1, which cannot exchange packets with V3. The kit requires separate enrolment. Keep generated identities outside the repository. The ZIP preserves the original handoff, including its original introduction. The source, test fixtures and report here match that snapshot.
 
