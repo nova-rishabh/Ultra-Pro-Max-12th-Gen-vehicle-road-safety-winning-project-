@@ -74,30 +74,51 @@ Code: `velink/messages.py` (`Alert`, `Receiver`, `TxQueue`). The same bytes in `
 
 ## 4. Setup and run
 
-Tested on Linux (Arch, Python 3.11) and Windows 11 (Python 3.11, Node 24, fresh clone, checked by Rishabh on 18 Dec). SUMO installs from pip (about 1.4 GB). Run every command from the repository root.
+**You need:** Git, Python 3.11 or newer (tested on 3.11; every pinned package has wheels for 3.11 to 3.14), and about 2 GB of disk (SUMO is a 1.4 GB pip download). Optional: Node.js 18 or newer for the phone checks and the animation, PlatformIO for the firmware, FFmpeg for the replay video. Run every command from the repository root. Tested from a fresh clone on Linux (Arch, Python 3.11, 19 Dec) and on Windows 11 (Python 3.11, Node 24, checked by Rishabh on 18 Dec).
+
+**1. Install** (about 3 minutes, mostly the SUMO download):
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+git clone https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-.git vehilink
+cd vehilink
+python -m venv .venv                   # Windows: py -3.11 -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate   (or call .venv\Scripts\python directly)
 pip install -r requirements.txt
-pytest                             # 210 pass, 1 skipped (Linux, 19 Dec); the phone check needs Node
-node --test phone/rules.test.mjs   # 22 pass; give the file, Node 24 on Windows will not take a folder
 ```
 
-Reproduce every result in section 6 (a few minutes on 12 threads):
+**2. Run everything** (4 minutes on a 12-thread laptop; longer on fewer cores):
 
 ```bash
-python sim/experiments.py crossing        # results/crossing.csv, crossing.png: same traffic, sign off then on
-python sim/experiments.py recheck         # results/recheck.csv, recheck.png: sign-on vs sign-off windows
-python sim/experiments.py rebound         # results/rebound.csv: responders who speed up again
-python sim/experiments.py crossing_rain   # results/crossing_rain.csv: lower radar detection
-python sim/experiments.py bend            # results/bend.csv: blind bend against radar range
-python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png
+python scripts/reproduce.py
 ```
 
-Rebuild the results site with `python dashboard/static_site.py` (writes `site/`). One run you can look at: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set 'crossing.sign="always"'`. Dashboard: `streamlit run dashboard/app.py`.
+This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. Expected: pytest `210 passed, 1 skipped`, node `22 pass` (skipped without Node), every experiment `PASS`, and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
 
-Firmware (compiles; untested on boards): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org).
+**Or step by step**, each writing the files named in section 6:
+
+```bash
+pytest                                    # 210 passed, 1 skipped, about 20 s
+node --test phone/rules.test.mjs          # 22 pass; give the file, Node 24 on Windows will not take a folder
+python sim/experiments.py crossing        # results/crossing.csv, crossing.png (about 25 s)
+python sim/experiments.py recheck         # results/recheck.csv, recheck.png (about 7 s)
+python sim/experiments.py rebound         # results/rebound.csv: responders who speed up again
+python sim/experiments.py crossing_rain   # results/crossing_rain.csv, crossing_rain.png (about 40 s)
+python sim/experiments.py bend            # results/bend.csv, bend.png (about 15 s)
+python sim/radio_load.py                  # results/radio_load.csv, lora_budget.csv, radio_load.png (about 90 s)
+python dashboard/static_site.py           # site/index.html, the results site (open it in a browser)
+```
+
+**Without SUMO** (for example an Intel Mac, which has no SUMO wheel): `pip install -r requirements-core.txt`, then `python scripts/reproduce.py`. The SUMO tests and experiments are reported as skipped (pytest `196 passed, 15 skipped`), the results site is built from the committed CSVs in `results/`, and the radio-load model still runs, since it needs no SUMO. Under 2 minutes in all.
+
+**More to look at:**
+- One simulation run: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set crossing.sign=always` (under a second; output in `sim/out/`; the same command works in bash, PowerShell and cmd).
+- Interactive dashboard: `streamlit run dashboard/app.py`, then open http://localhost:8501.
+- Crossing simulator data and animation: `python sim/simulator_data.py` (writes `simulator/data.js`) and `python sim/animation_data.py` (writes `animation/assets/sim.js`); both regenerate the committed files exactly. Open `simulator/index.html` in a browser.
+- Crossing animation video (Node.js, downloads HyperFrames 0.10.43 and a headless Chrome on first use, about 1 minute): `cd animation && npm run render`, which writes `animation/renders/vehilink_crossing_simulation.mp4`; the next `python dashboard/static_site.py` puts it on the site.
+- Crossing replay video (needs FFmpeg, about 3 minutes): `python sim/replay_video.py` writes `results/crossing_replay.mp4`.
+- Firmware (compiles; untested on boards): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org). The first build downloads the ESP32 toolchain; after that each takes about 15 s.
+
+**If something fails:** `ImportError: libFOX...` means an unpinned `sumo-data` was installed; run `pip install -r requirements.txt` again in a fresh venv. On macOS, SUMO's pip wheel needs Apple Silicon and macOS 15 or newer; otherwise use the no-SUMO path above. Python 3.10 or older fails (the code reads TOML with `tomllib`).
 
 ## 5. Data and components
 

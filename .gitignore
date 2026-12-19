@@ -27,3 +27,24 @@ site/
 
 # Pitch deck build pages (deck/build.py)
 deck/build/
+# Rendered videos and Node folders (rebuilt from the repo; see README section 4)
+animation/renders/
+animation/node_modules/
+animation/.hyperframes/
+node_modules/
+
+# Python packaging and tool caches
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.vercel/
+.claude/worktrees/
