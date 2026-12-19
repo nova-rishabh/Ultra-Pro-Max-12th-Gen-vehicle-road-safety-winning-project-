@@ -4,7 +4,8 @@
 
 Log lines are written by firmware/retrofit/src/main.cpp (TX, RX, BOOT, ERR). The two boards share
 no clock: record both on one laptop and pass the receiver-minus-sender clock offset, or read
-latency as an upper bound. Not run yet: no boards in hand (FINAL_PLAN section 9).
+latency as an upper bound. The recorded two-board test used separate sketches. See results/README.md
+for its logs and scorer. This script is for the full retrofit firmware.
 """
 
 from __future__ import annotations
