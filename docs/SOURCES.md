@@ -74,3 +74,25 @@ Every number we quote, with where it came from. Press reports are marked; check 
 
 - [VehiLink Box Guide, revision 01](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/blob/a3c748a9789e2d517b961f716c760a023fb8c8fb/hardware/VehiLink_Box_Guide.pdf), pp. 1–5. The CAD model shows the proposed 88 × 55 × 25.5 mm box with GPS and a receive-only LoRa radio. Hardware and range tests are pending.
 - The [README parts list](../README.md#5-data-and-components) gives ₹606 for the ESP32, OLED and buzzer. Adding GPS (₹286) and LoRa (₹775) gives ₹1,667. The guide uses ₹699 for LoRa, giving ₹1,591 for the same five modules. Both estimates exclude the case, wiring, antenna, power supply and any future C-V2X gateway.
+
+## Hardware and cost check
+
+The 19 December 2026 pitch uses the [README prices recorded on 18 December](../README.md#5-data-and-components) and the [hardware list](../hardware/README.md#parts-and-prices). These are component subtotals. They do not establish current stock, an installed price or a working solar power budget.
+
+| Configuration | Priced components in rupees | Subtotal |
+|---|---|---:|
+| Crossing sensor | ESP32 412 + radar 876 + LoRa 775 + solar panel 759 + battery 727 | ₹3,549 |
+| Radar sign | Same parts as the crossing sensor plus a P10 display at 590 | ₹4,139 |
+| One crossing | One radar sign and one crossing sensor | ₹7,688 |
+| Optional box per vehicle | ESP32 412 + OLED 167 + buzzer 27 | ₹606 |
+| Box with GPS | Basic box + NEO-6M 286 | ₹892 |
+| Box with GPS and LoRa | GPS version + Core1262-HF 775 | ₹1,667 |
+
+The three vehicle rows are alternatives. The case, button, wiring, antenna, vehicle power adapter and any future gateway are extra. The box guide uses a different radio quote. At review, [Robocraze’s ₹775 radio](https://robocraze.com/products/waveshare-core1262-hf-lora-module-with-sx1262-chip-long-range), [Hubtronics’ ₹699 radio](https://hubtronics.in/core1262-868m) and [Hubtronics’ ₹876 radar](https://hubtronics.in/hlk-ld2451-24ghz-radar-module) showed no stock. Recheck availability and prices before procuring parts.
+
+- Supplier references for the [ESP32](https://robocraze.com/products/esp32-development-board), [OLED](https://robocraze.com/products/0-96in-oled-display-module-4pin), [buzzer](https://robocraze.com/products/active-buzzer-module), [GPS](https://robocraze.com/products/neo-6m-gps-module), [P10 panel](https://hubtronics.in/P10-led-panel-india), [solar panel](https://quartzcomponents.com/products/5w-12v-solar-panel-outdoor-portable-polysilicon-epoxy-charger-165-200mm) and [battery](https://robocraze.com/products/12v-lead-acid-battery-1-3ah). Retail prices vary.
+- The [sign firmware](../firmware/sign/src/main.cpp) accepts test text over serial and switches a panel alongside a TM1637. It still needs an LD2451 binary parser and a driver for the priced P10 panel. The current three-second reset interval may miss close followers. Site pricing excludes display electronics, power controls, enclosures, installation, calibration and upkeep.
+- The [retrofit firmware](../firmware/retrofit/src/main.cpp) broadcasts a manual alert on one [ESP-NOW](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html) channel. It uses GPIO0 for the button. The guide’s external button on GPIO4, GPS, offline map and receive-only LoRa refer to the separate upgrade design. The team has no physical range or delivery measurements.
+- The [LD2451 datasheet](https://hubtronics.in/docs/HLK-LD2451.pdf) specifies up to 100 m. The 70, 100 and 150 m values in [bend.csv](../results/bend.csv) are simulation inputs. The 150 m case exceeds the selected radar’s rating.
+- The [load test](../results/radio_load.csv) simulates vehicle messages. The [LoRa airtime calculation](../results/lora_budget.csv) uses a separate 1% assumption. A 16-byte transmission takes 51.456 ms at SF7 or 1,318.912 ms at SF12 in this model. The team still needs to resolve the channel and power conditions under [G.S.R. 853(E), Tables I and II](https://thc.nic.in/Central%20Governmental%20Rules/use%20of%20low%20power%20Equipment%20in%20the%20frequency%20band%20865%20to%20868%20MHz%20for%20Short%20Range%20Devices%20Exemption%20from%20Licence%20Rules%2C2021.pdf) before field use.
+- The [MoRTH announcement](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2293692&lang=1&reg=22) describes a draft for vehicles manufactured from 1 October 2028. Connecting an older car to factory V2V radios would require compatible hardware, translation, testing and approval.
