@@ -76,11 +76,13 @@ Firmware (compiles; untested on boards): `pio run -d firmware/retrofit` and `pio
 | NEO-6M GNSS (optional) | 286 | Robocraze |
 | HLK-LD2451 24 GHz radar | 876 incl. GST | Hubtronics |
 | Waveshare Core1262-HF, SX1262 LoRa | 775 (out of stock) | Robocraze |
-| P10 red LED panel 32 x 16 | 590 incl. GST | Hubtronics |
-| 5 W 12 V solar panel | 759 | Quartz Components |
-| 12 V 1.3 Ah battery | 727 | Robocraze |
+| 4 x P10 red LED panel 32 x 16 (2 x 2 array, 320 mm digits) | 2,360 incl. GST | Hubtronics |
+| 20 W 12 V solar panel | 1,439 incl. taxes | Moglix |
+| 12 V battery, at least 10 Ah | not checked | |
 
-Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹4,139; recheck unit ₹3,549. Enclosures, mounting, the charge controller, calibration and upkeep are not priced yet.
+Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹5,862; recheck unit ₹3,502, both without the battery. Enclosures, mounting, the charge controller, calibration and upkeep are not priced yet.
+
+**Revised after the 19 Dec design review** ([hardware/README.md](hardware/README.md)): a 5 W panel (15 Wh a day at 4 sun hours and 75% efficiency) did not cover the radar, ESP32 and LoRa receiver (15.6 to 18.6 Wh a day) before any display, so the units now use 20 W and a larger battery, to be finalised after a 24-hour load measurement. One P10 module gives 160 mm digits, legible to about 58 m; a 2 x 2 array gives 320 mm digits, legible to about 115 m (30 ft per inch of letter height). Reading time is still set by the 40 m measurement line: 2.4 s at 60 km/h. The LD2451 has no target IDs, so the sign firmware tracks every vehicle itself and measures each once; a compliant vehicle no longer stops the sign from warning a speeder right behind it. The RFbeam K-MD7 (8 tracked targets, cars typically at 150 m) is the longer-range option, price not checked.
 
 **Radio rules.** We use 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021, gazette copy on thc.nic.in). Neither of its two closest rows fits our 125 kHz single-channel LoRa cleanly:
 
@@ -108,7 +110,7 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 
 ![Crossing replay](results/crossing.png)
 
-**Recheck by windows** (`results/recheck.csv`). One run per seed alternates the sign on and off. All vehicles: share above the limit 53.3% in sign-on windows (49.0 to 60.2) against 78.6% in sign-off windows (75.3 to 81.7). Mean speed 43.2 against 47.3 km/h. **Individual matching is weak**, which is why it is only the secondary result. In sign-on windows the units averaged 156 confident matches, 132 ambiguous and 42 unmatched per run. Of the confident matches, 57 (37%) joined two different vehicles: drivers who slow down arrive later than their first speed predicts. Off windows: 179 confident, 14% wrong.
+**Recheck by windows** (`results/recheck.csv`). One run per seed alternates the sign on and off. All vehicles: share above the limit 53.3% in sign-on windows (49.0 to 60.2) against 78.6% in sign-off windows (75.3 to 81.7). Mean speed 43.2 against 47.3 km/h. **Individual matching is weak, so no impact claim uses it**; the result above counts all vehicles. Drivers who slow down arrive later than their first speed predicts, so the matcher now lets a warned vehicle arrive as late as a drive at 36 km/h would take (`match.warned_floor_kmh`); a slowed driver and the vehicle behind then tie and count as ambiguous instead of as a wrong pair. In sign-on windows the units averaged 99 confident matches, 225 ambiguous and 6 unmatched per run. Of the confident matches, 18 (17.8%) still joined two different vehicles, down from 36.7% with the old fixed window. Off windows: 179 confident, 13.9% wrong. The scorer checks a pair by the sign reading's time and speed, not by time alone.
 
 **Load, priorities and duty cycle** (`results/radio_load.csv`, `radio_load.png`; Angad sir's questions). Radio model, 5 seeds of 30 simulated seconds per setting. Short event alerts fit easily. With 500 vehicles in range on one channel, 99.9% of Highest-priority alerts arrive in time without priorities, with a 95th-percentile delay of 115 ms. With priority queuing they all arrive, 95% within 12 ms. Splitting vehicles over 3 channels brings that to 6 ms. The channel model has a catch: a vehicle hears only vehicles on its own channel, so this works only if each channel serves a local group, for example one direction of travel. Continuous 10 Hz position broadcasting breaks the channel. At 500 vehicles, first come first served, only 0.6% of Highest-priority alerts get through. Priorities raise that to 62% (95% within 1.6 s), and priorities plus 3 channels to 99.4%, but then only a third of Low-priority messages arrive. Our time-slot scheme gives each vehicle one random slot out of 200, and it did worse than contention: 79% of Highest-priority alerts at 500 vehicles. Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
 
@@ -120,7 +122,7 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 - **Rural road layout.** NH-503 is divided, so the model has one direction of traffic and no overtaking, parked vehicles or cattle. Pedestrians are not modelled.
 - **Placeholder traffic and driver response.** Neither is measured. A real pilot must measure both (`road-video/`).
 - **Radio rule not settled:** no adaptive power control yet (Table II requires it), and our LoRa does not hop as Table I expects. See Radio rules in section 5.
-- **Untested:** night (the radar does not need light, but no test was run), real radio range, real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format), and any crash effect. We claim no crash reduction: the demo measures warning delivery and crossing speeds.
+- **Untested:** night (the radar does not need light, but no test was run), real radio range, real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format; its multi-target tracker is tested on a PC only), the 2 x 2 P10 display (the firmware drives a TM1637 stand-in), the units' real power draw, and any crash effect. We claim no crash reduction: the demo measures warning delivery and crossing speeds.
 
 ## 7. Demo and pitch links
 

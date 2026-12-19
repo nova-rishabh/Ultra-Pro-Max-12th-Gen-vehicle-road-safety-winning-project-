@@ -114,15 +114,16 @@ class MatchResult:
     method: str                    # "tag", "time", "ambiguous", "none"
 
 def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_s: float,
-          window_frac: float, ambiguity_s: float) -> MatchResult: ...
+          window_frac: float, ambiguity_s: float, warned_floor_kmh: float | None = None) -> MatchResult: ...
 ```
 Algorithm:
 1. Keep only upstream reports with the same `direction`, and drop those whose tag differs from the new one: two different tags are two vehicles.
 2. If `new.tag_hash` is not None and an upstream report has the same `tag_hash`: return it, method `"tag"`.
 3. Otherwise, for each upstream report `u`: expected arrival `t_exp = u.t + gap_m / (u.speed_kmh / 3.6)`. Window `w = max(window_min_s, window_frac * gap_m / (u.speed_kmh / 3.6))`. Candidates: `|new.t - t_exp| <= w`.
+   If `u.warned` and `warned_floor_kmh` is set (and below `u.speed_kmh`), the expected arrival is the range from `t_exp` to `u.t + gap_m / (warned_floor_kmh / 3.6)`; the miss is the distance from `new.t` to that range (zero inside it). A driver who slows for the sign then ties with the vehicle behind and the result is ambiguous, not a wrong pair.
 4. One candidate: method `"time"`. None: `"none"`. Several: take the nearest only if the second nearest is more than `ambiguity_s` further away, else `"ambiguous"` (no match).
 5. A matched upstream report is consumed (can't match twice).
-Defaults in config: `window_min_s = 1.5`, `window_frac = 0.2`, `ambiguity_s = 1.0`.
+Defaults in config: `window_min_s = 1.5`, `window_frac = 0.2`, `ambiguity_s = 1.0`, `warned_floor_kmh = 36.0`.
 
 ### velink/lora.py
 ```python

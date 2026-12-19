@@ -231,8 +231,15 @@ def test_tagged_driver_who_slows_is_still_matched_by_tag(config):
 
 def test_untagged_driver_past_the_time_window_is_not_matched(config):
     bus = Bus(stretch(config))
-    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 23.0))
+    # warned at 60 km/h: matchable until a 36 km/h drive (25 s) plus the 3 s window
+    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 30.0))
     assert passes(bus.units["U2"])[0]["match"] == "none"
+
+
+def test_untagged_warned_driver_who_slowed_is_still_matched(config):
+    bus = Bus(stretch(config))
+    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 23.0))
+    assert passes(bus.units["U2"])[0]["match"] == "time"
 
 
 def test_a_newer_report_of_the_same_tag_replaces_the_older_one(config):

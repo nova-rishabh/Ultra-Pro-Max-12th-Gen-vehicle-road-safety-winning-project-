@@ -218,7 +218,7 @@ class RoadsideUnit:
         candidates = self._state.upstream_pool if same_tag is None else [same_tag]
         result = match(own, candidates, self.stretch_cfg["gap_m"],
                        self.match_cfg["window_min_s"], self.match_cfg["window_frac"],
-                       self.match_cfg["ambiguity_s"])
+                       self.match_cfg["ambiguity_s"], self.match_cfg.get("warned_floor_kmh"))
         if result.report is not None:
             self._consume(result.report)
         return result.method, result.report
@@ -296,6 +296,9 @@ class RoadsideUnit:
             return -math.inf
         travel = hops * self.stretch_cfg["gap_m"] / (report.speed_kmh / KMH_PER_MS)
         window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
+        floor = self.match_cfg.get("warned_floor_kmh")
+        if report.warned and floor is not None and report.speed_kmh > floor:
+            travel = hops * self.stretch_cfg["gap_m"] / (floor / KMH_PER_MS)  # a slowed driver arrives later
         return report.t + travel + window + self.stretch_cfg["tag_window_s"]
 
     def _pool_expires(self, report: PassReport) -> float:

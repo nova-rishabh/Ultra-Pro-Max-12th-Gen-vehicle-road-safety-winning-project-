@@ -227,7 +227,8 @@ def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
     meta = run["meta"]
     cross, limit = meta["crossing"], meta["limit_kmh"]
     windows = [Window(*w) for w in cross["windows"]]
-    vid_at_sign = {e["t"]: e.get("vid") for e in run["events"]
+    # keyed by time and speed: two sign readings can share a timestamp (two lanes, one step)
+    vid_at_sign = {(e["t"], e["speed_kmh"]): e.get("vid") for e in run["events"]
                    if e["kind"] == "pass" and e["unit"] == cross["sign_unit"]}
     rows = []
     def state_at(t: float) -> bool | None:
@@ -244,5 +245,6 @@ def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
                      "ambiguous": sum(e["match"] == "ambiguous" for e in passes),
                      "unmatched": sum(e["match"] == "none" for e in passes),
                      "mean_slowdown_kmh": float(np.mean(drops)) if drops else math.nan,
-                     "wrong_matches": sum(vid_at_sign.get(e["matched_t"]) != e.get("vid") for e in confident)})
+                     "wrong_matches": sum(vid_at_sign.get((e["matched_t"], e["matched_speed_kmh"])) != e.get("vid")
+                                             for e in confident)})
     return rows

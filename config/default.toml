@@ -68,6 +68,7 @@ compliance_range = [0.2, 0.5]   # sensitivity: about 1.8 and 4.9 km/h lower mean
 window_min_s = 1.5        # design
 window_frac = 0.2         # design
 ambiguity_s = 1.0         # design
+warned_floor_kmh = 36.0   # design: a warned driver may slow to limit x drivers.slow_target_low before the next unit, so a warned report stays a candidate until then
 
 [curve]
 extra_hold_s = 2.0        # design: sign stays lit 2 s after the vehicle should have left the blind zone

@@ -31,6 +31,8 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Sign extra hold (curve) | 2 s after the vehicle should have left the blind zone | | Design choice |
 | Matching window | max(1.5 s, 20% of expected travel time) | | Design choice |
 | Ambiguity margin | 1.0 s | | Design choice |
+| Slowest speed a warned vehicle is still matched at | 36 km/h (limit x 0.9) | | Design choice (19 Dec review): a warned driver may slow before the next unit, so a warned report stays a candidate until a drive at this speed would arrive; a slowed driver and the vehicle behind then count as ambiguous, not as a wrong match. `match.warned_floor_kmh` |
+| Sign firmware tracker gates | 4 m, 8 km/h; track dropped after 1 s unseen | | Design choice, to tune on the bench: a 100 km/h vehicle moves 2.8 m between 10 Hz radar frames. `firmware/sign/src/main.cpp` |
 | Slowest trip between units that still counts as a tag match | 10 km/h on average (90 s for 250 m) | | Assumption: slower is a stop or another trip |
 | Wrong-way vehicles injected (synthetic radar tracks) | 0 per hour by default | 0 to 20 per hour | Assumption: SUMO can't drive against a one-way carriageway (TRD 5) |
 | Wrong-way minimum speed | 5 km/h | | Assumption |

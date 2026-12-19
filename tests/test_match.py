@@ -65,3 +65,38 @@ def test_a_vehicle_with_a_different_tag_is_never_matched_by_time():
     up = PassReport("U1", 0.0, 60.0, 1, "carA", True, True)
     assert match(PassReport("U2", 15.0, 60.0, 1, "carB", True, True), [up], **kw).method == "none"
     assert match(PassReport("U2", 15.0, 60.0, 1, None, True, True), [up], **kw).method == "time"  # tag not read
+
+
+# Slowdown-aware window for warned vehicles (safety review, 19 Dec: drivers who slow for the sign
+# arrive after their own window and were matched to the vehicle behind).
+FLOOR = 36.0
+
+
+def warned(t: float, speed: float = 60.0) -> PassReport:
+    return PassReport("U1", t, speed, 1, None, True, True)
+
+
+def run_floor(new, upstream):
+    return match(new, upstream, GAP, WMIN, WFRAC, AMB, warned_floor_kmh=FLOOR)
+
+
+def test_warned_driver_who_slows_is_still_matched():
+    # 60 km/h, then an even slowdown to 40 over 4 s: arrives after 21.5 s, outside the 12-18 s window
+    up = warned(0.0)
+    assert run(rep(21.5, src="U2"), [up]).method == "none"
+    result = run_floor(rep(21.5, src="U2"), [up])
+    assert result.method == "time" and result.report is up
+
+
+def test_slowdown_window_does_not_take_the_vehicle_behind():
+    # the slowed leader (21.5 s) and a follower 6 s behind at 60 km/h (21.0 s) are indistinguishable
+    leader, follower = warned(0.0), rep(6.0)
+    assert run_floor(rep(21.3, src="U2"), [leader, follower]).method == "ambiguous"
+
+
+def test_floor_never_applies_to_unwarned_vehicles():
+    assert run_floor(rep(21.5, src="U2"), [rep(0.0)]).method == "none"
+
+
+def test_warned_vehicle_cannot_arrive_much_earlier_than_its_speed_allows():
+    assert run_floor(rep(10.0, src="U2"), [warned(0.0)]).method == "none"
