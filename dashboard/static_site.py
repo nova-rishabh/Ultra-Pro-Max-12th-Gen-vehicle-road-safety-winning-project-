@@ -33,6 +33,8 @@ SECTIONS = [  # (anchor, nav label, page)
 SIMULATOR = ROOT / "simulator" / "index.html"  # interactive crossing simulator, served at /simulator/
 VEGA = ("https://cdn.jsdelivr.net/npm/vega@6", "https://cdn.jsdelivr.net/npm/vega-lite@6",
         "https://cdn.jsdelivr.net/npm/vega-embed@7")
+DECKS = (ROOT / "docs" / "VehiLink_Pitch.pdf", ROOT / "docs" / "VehiLink_Standalone.pdf")  # first found is served
+VIDEO_URL = ""  # the 2-minute video, once uploaded (unlisted YouTube or Drive); the link is hidden while empty
 MEDIA = {"crossing_replay.mp4": ROOT / "results" / "crossing_replay.mp4",       # copied when present
          "simulation.mp4": ROOT / "animation" / "renders" / "vehilink_crossing_simulation.mp4"}
 
@@ -133,6 +135,12 @@ header.hero .three { display: flex; justify-content: center; gap: 14px; flex-wra
 header.hero .three div { background: var(--tint); border-radius: 22px; padding: 22px 26px; width: 300px; text-align: left; }
 header.hero .three b { display: block; font-size: 1.1rem; margin-bottom: 6px; }
 header.hero .three span { color: var(--muted); font-size: .95rem; line-height: 1.45; }
+header.hero p.kicker { font-size: .86rem; font-weight: 600; color: var(--blue); letter-spacing: .01em; margin: 0 auto 18px; max-width: none; }
+.cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 0 0 34px; }
+.cta a { display: inline-block; padding: 11px 22px; border-radius: 980px; font-size: .98rem; font-weight: 500; text-decoration: none; color: var(--blue); border: 1px solid rgba(0,113,227,.35); }
+.cta a.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.cta a:hover { border-color: var(--blue); }
+.cta span.soon { display: inline-block; padding: 11px 22px; border-radius: 980px; font-size: .98rem; color: var(--faint); border: 1px dashed var(--line); }
 .honest { max-width: 820px; margin: 0 auto 30px; background: #FFF8EC; color: #7A4B00; border-radius: 16px; padding: 14px 20px; font-size: .93rem; line-height: 1.5; text-align: left; }
 section.page { padding: 72px 0 40px; border-top: 1px solid var(--line); }
 .cols { display: grid; gap: 40px; margin: 0 0 8px; }
@@ -175,12 +183,14 @@ section.sim p.caption { color: #86868b; }
 @media (max-width: 820px) { .player .bar .speed, .player .bar .fs { display: none; } .player .time { min-width: 70px; } }
 footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 34px 24px 60px; color: var(--faint); font-size: .85rem; line-height: 1.6; }
 footer a { color: var(--blue); text-decoration: none; }
-@media (max-width: 820px) { .cols { grid-template-columns: minmax(0,1fr) !important; } nav.top a.l { display: none; } header.hero { padding-top: 70px; } }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0,1fr) !important; } nav.top a.l { display: none; } nav.top a.l.keep { display: inline; } header.hero { padding-top: 56px; } header.hero .three div { width: 100%; } .simframe { min-height: 480px; } }
 """
 
 HERO = """<header class="hero">
+<p class="kicker">Road Safety Hackathon 2027 &middot; Theme 1: Safer speeds on rural roads and highways</p>
 <h1>Safer speeds at rural crossings.</h1>
 <p>A radar sign warns every driver. A second sensor checks it worked. A &#8377;606 box passes hazard alerts between cars without mobile data.</p>
+{CTA}
 <div class="honest">Every number on this page comes from a simulation of a real road (NH-503 near Una, Himachal Pradesh) with placeholder traffic, or from a radio model. No road footage was filmed and no hardware has been built. How drivers respond to the sign is an assumption from published studies.</div>
 <div class="three">
 <div><b>A. Radar sign</b><span>Measures each vehicle 40 m out and warns at once when it is over the limit. Works with zero equipped cars.</span></div>
@@ -281,6 +291,15 @@ document.querySelectorAll('.player').forEach((box) => {
 """ % json.dumps(ICONS)
 
 
+def _hero(deck: str) -> str:
+    links = ['<a class="primary" href="#simulator">Try the simulator</a>' if SIMULATOR.exists() else "",
+             f'<a href="{REPO_URL}">Code on GitHub</a>',
+             f'<a href="{deck}">Pitch deck (PDF)</a>' if deck else "",
+             f'<a href="{html.escape(VIDEO_URL)}">Watch the 2-minute video</a>' if VIDEO_URL
+             else '<span class="soon">2-minute video: link coming</span>']
+    return HERO.replace("{CTA}", '<div class="cta">' + "".join(links) + "</div>")
+
+
 def _sections(sink: HtmlSink) -> list[str]:
     out = []
     for anchor, _, page in SECTIONS:
@@ -305,6 +324,9 @@ def build(out: Path) -> Path:
     for name, src in MEDIA.items():
         if src.exists():
             shutil.copy2(src, out / name)
+    deck = next((d for d in DECKS if d.exists()), None)
+    if deck:
+        shutil.copy2(deck, out / "deck.pdf")
     if SIMULATOR.exists():
         (out / "simulator").mkdir(exist_ok=True)
         for f in SIMULATOR.parent.glob("*.*"):  # index.html and data.js
@@ -322,14 +344,14 @@ def build(out: Path) -> Path:
 <meta name="description" content="A radar sign that warns every driver at a rural crossing, a second sensor that checks, and an ESP32 box for offline hazard alerts. Simulation results.">
 <style>{css}{PAGE_CSS}</style>{scripts}</head>
 <body>
-<nav class="top"><div class="in"><a class="brand" href="#">VehiLink</a>{nav}<a class="l" href="{REPO_URL}">GitHub</a></div></nav>
-{HERO}
+<nav class="top"><div class="in"><a class="brand" href="#">VehiLink</a>{nav}<a class="l keep" href="{REPO_URL}">GitHub</a></div></nav>
+{_hero("deck.pdf" if deck else "")}
 {FILM if MEDIA["simulation.mp4"].exists() else ""}
 {SIM_SECTION if SIMULATOR.exists() else ""}
 {"".join(sections)}
 <footer><div class="wrap">Team T1, Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT): Rishabh, Shaurya, Aaryav.
 Simulation with SUMO (Eclipse, EPL-2.0) on OpenStreetMap roads (&copy; OpenStreetMap contributors, ODbL). Charts: Vega-Lite via Altair. Font: Inter (SIL OFL).
-Sources and assumptions: <a href="{REPO_URL}/blob/final/submission/docs/SOURCES.md">SOURCES.md</a>, <a href="{REPO_URL}/blob/final/submission/docs/ASSUMPTIONS.md">ASSUMPTIONS.md</a>.
+Sources and assumptions: <a href="{REPO_URL}/blob/main/docs/SOURCES.md">SOURCES.md</a>, <a href="{REPO_URL}/blob/main/docs/ASSUMPTIONS.md">ASSUMPTIONS.md</a>.
 Code, and how to reproduce every number: <a href="{REPO_URL}">GitHub</a>.</div></footer>
 <script>
 {PLAYER_JS}

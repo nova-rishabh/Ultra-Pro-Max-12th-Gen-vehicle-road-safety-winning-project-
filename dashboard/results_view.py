@@ -326,5 +326,6 @@ def page_bend() -> None:
         x="radar_range_m:Q", y="mean:Q",
         tooltip=[alt.Tooltip("radar_range_m:Q", title="range m"), alt.Tooltip("mean:Q", format=".0%")])
     st.altair_chart((band + line).properties(height=CHART_H, title="Drivers warned in time"), use_container_width=True)
-    st.caption("70 m is users' reported range for the HLK-LD2451, not our measurement.")
+    st.caption("70 m is users' reported range for the HLK-LD2451, not our measurement. Its datasheet gives up to "
+               "100 m, so the 150 m case is beyond the chosen radar's rating.")
     table("bend", df)
