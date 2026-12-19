@@ -80,7 +80,8 @@ def summaries() -> dict:
                     "confident": _mean(on, "confident"), "ambiguous": _mean(on, "ambiguous"),
                     "unmatched": _mean(on, "unmatched"),
                     "wrong": round(sum(float(r["wrong_matches"]) for r in on) / sum(float(r["confident"]) for r in on), 4)},
-        "radio": {mode: {n: {"delivery": _mean(rs, "delivery"), "p95_ms": _mean(rs, "p95_delay_ms")}
+        "radio": {mode: {n: {"delivery": statistics.fmean(float(r["delivery"]) for r in rs),
+                                 "p95_ms": _mean(rs, "p95_delay_ms")}
                          for n, rs in by_n.items()} for mode, by_n in radio.items()},
         "lora": [{"sf": int(r["sf"]), "airtime_ms": float(r["airtime_ms"]), "per_hour": int(r["alerts_per_hour"]),
                   "duty_cycle": float(r["duty_cycle"])} for r in _rows("lora_budget")],

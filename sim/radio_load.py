@@ -5,10 +5,11 @@ ESP-NOW between retrofit boxes: every vehicle hears every other (no hidden vehic
 are the same size, and time runs in slots of one frame. A vehicle with an alert waiting sends it in
 a slot with probability 1/cw; a slot with two or more senders on the same channel is lost for all
 of them (broadcast, no acknowledgement, no capture). A sender never learns of a collision, so it
-cannot retry one: it sends every alert `repeats` times, blindly, and the alert counts as delivered if
-any copy went out alone (19 Dec review: the old model retried after collisions it could not see). Modes add (i) priority queuing with shorter windows for
+cannot retry one: it sends up to `repeats` copies blindly, and the alert counts as delivered if
+a copy finishes alone before expiry. Only its first successful copy contributes a delay.
+Modes add (i) priority queuing with shorter windows for
 higher levels, (ii) several channels (vehicles split evenly), or short time slots (each vehicle draws
-one slot per frame and sends only in it, with probability tdma_send_p). Simplifications:
+one fixed slot per cycle and sends only in it, with probability tdma_send_p). Simplifications:
 docs/ASSUMPTIONS.md.
 
 LoRa between sign units: Semtech time on air (velink.lora.airtime_s) and the duty-cycle limit give
@@ -23,6 +24,7 @@ import math
 import multiprocessing as mp
 import sys
 from collections import deque
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +78,18 @@ def _arrivals(n: int, cfg: dict[str, Any], beacons: bool, rng: np.random.Generat
     return sorted(out)
 
 
+@dataclass(order=True, slots=True)
+class _Pending:
+    """An alert keeps its own transmission history across priority interruptions."""
+
+    priority: int
+    created: float
+    serial: int  # stable FIFO tie-break even for two arrivals in the same instant
+    expires: float = field(compare=False)
+    attempts: int = field(default=0, compare=False)
+    counted: bool = field(default=False, compare=False)
+
+
 class _Queues:
     """One send queue per vehicle: by priority then age, or first come first served."""
 
@@ -83,16 +97,16 @@ class _Queues:
         self.priority = priority
         self.q: list[Any] = [[] if priority else deque() for _ in range(n)]
 
-    def push(self, v: int, item: tuple[int, float, float]) -> None:  # (priority, created, expires)
+    def push(self, v: int, item: _Pending) -> None:
         if self.priority:
             heapq.heappush(self.q[v], item)
         else:
             self.q[v].append(item)
 
-    def head(self, v: int, now: float) -> tuple[int, float, float] | None:
+    def head(self, v: int, now: float) -> _Pending | None:
         """The next alert to send. Alerts that expired while waiting are dropped (TxQueue's rule)."""
         q = self.q[v]
-        while q and q[0][2] <= now:
+        while q and q[0].expires <= now:
             self.pop(v)
         return q[0] if q else None
 
@@ -114,37 +128,32 @@ def simulate(n: int, cfg: dict[str, Any], priority: bool, channels: int, slots: 
     queues, waiting = _Queues(n, priority), set()
     arrivals = _arrivals(n, cfg, beacons, rng)
     my_slot = rng.integers(0, max(tdma, 1), n).tolist()
-    copies = [0] * n  # copies of each vehicle's current head alert sent so far
-    copies_for: list[tuple[int, float, float] | None] = [None] * n  # the alert those copies belong to
-    got_through = [False] * n  # a copy of the head alert went out alone
     delivered: list[tuple[int, float, float]] = []  # (priority, created, delay)
     nxt = 0
     for step in range(int(cfg["seconds"] / frame)):
         now = step * frame
         while nxt < len(arrivals) and arrivals[nxt][0] <= now:
             t, v, p = arrivals[nxt]
-            queues.push(v, (p, t, t + life[p]))
+            queues.push(v, _Pending(p, t, nxt, t + life[p]))
             waiting.add(v)
             nxt += 1
-        senders: dict[int, list[int]] = {}
+        senders: dict[int, list[tuple[int, _Pending]]] = {}
         for v in sorted(waiting):  # sorted: the same seed gives the same run
             head = queues.head(v, now)
             if head is None:
                 waiting.discard(v)
-            else:
-                if copies_for[v] != head:  # a new head alert
-                    copies_for[v], copies[v], got_through[v] = head, 0, False
-                if not _sends(v, step, head[0], tdma, my_slot, send_p, cfg, rng):
-                    continue
-                senders.setdefault(v % channels, []).append(v)
+            elif _sends(v, step, head.priority, tdma, my_slot, send_p, cfg, rng):
+                senders.setdefault(v % channels, []).append((v, head))
+        finished = (step + 1) * frame
         for group in senders.values():
-            for v in group:
-                p, created, _ = queues.head(v, now)
-                if len(group) == 1 and not got_through[v]:
-                    got_through[v] = True
-                    delivered.append((p, created, now + frame - created))
-                copies[v] += 1
-                if copies[v] >= cfg["repeats"]:
+            for v, alert in group:
+                # An in-flight copy still occupies its slot, even if it arrives too late.
+                if len(group) == 1 and not alert.counted and finished < alert.expires:
+                    alert.counted = True
+                    delivered.append((alert.priority, alert.created, finished - alert.created))
+                # Broadcast is blind. Always charge a copy, even after a collision or success.
+                alert.attempts += 1
+                if alert.attempts >= cfg["repeats"]:
                     queues.pop(v)
     return _summary(arrivals, delivered, life, cfg["seconds"])
 
@@ -163,6 +172,8 @@ def _summary(arrivals: list[tuple[float, int, int]], delivered: list[tuple[int, 
         cutoff = seconds - life[int(p)]
         sent = sum(1 for t, _, q in arrivals if q == p and t < cutoff)
         delays = [d for q, c, d in delivered if q == p and c < cutoff]
+        if len(delays) > sent:
+            raise ValueError(f"{p.name}: {len(delays)} deliveries for {sent} eligible alerts")
         out[p] = {"sent": sent, "delivered": len(delays),
                   "delivery": len(delays) / sent if sent else math.nan,
                   "median_delay_ms": 1000 * float(np.median(delays)) if delays else math.nan,
@@ -195,25 +206,26 @@ def _mean_of(rows: list[dict[str, Any]], mode: str, level: str, key: str, n: int
 def chart(rows: list[dict[str, Any]], lora: list[dict[str, Any]]) -> None:
     from matplotlib.ticker import NullLocator  # noqa: PLC0415
 
-    from sim.chart_style import COLOURS, end_label, figure, finish  # noqa: PLC0415
+    from sim.chart_style import COLOURS, figure, finish  # noqa: PLC0415
 
     fig, (a, b, c) = figure(cols=3, width=13.5, height=5.8, ratios=[1, 1, 0.85])
     xs = sorted({r["vehicles"] for r in rows})
     trio = ((COLOURS["off"], "No priorities"), (COLOURS["blue"], "Priorities"), (COLOURS["green"], "+ 3 channels"))
     panels = ((a, ("one channel, first come first served", "priorities", "priorities + 3 channels"),
-               "p95_delay_ms", 1, "Short alerts: 95% arrive within (ms)"),
+               "p95_delay_ms", 1, "Short alerts, mean p95 delay (ms)"),
               (b, ("position beacons 10 Hz, first come first served", "position beacons 10 Hz + priorities",
                    "position beacons 10 Hz + priorities + 3 channels"),
-               "delivery", 100, "With 10 Hz position beacons: delivered"))
+               "delivery", 100, "10 Hz beacons, success rate"))
     for ax, modes, key, scale, title in panels:
         for mode, (colour, label) in zip(modes, trio):
             ys = [scale * _mean_of(rows, mode, "highest", key, x) for x in xs]
-            ax.plot(xs, ys, marker="o", color=colour, markersize=6)
-            end_label(ax, xs[-1], ys[-1], label, colour, size=8.5)
+            ax.plot(xs, ys, marker="o", color=colour, markersize=6, label=label)
+        ax.legend(loc="center right" if ax is a else "upper right", fontsize=8, framealpha=1, edgecolor="none")
         ax.set_title(title)
         ax.set_xlabel("Vehicles in radio range")
         ax.set_xticks(xs)
     a.set_yscale("log")
+    a.set_yticks([4, 5, 10, 20, 30, 40])
     a.yaxis.set_major_formatter(lambda v, _: f"{v:g}")
     a.yaxis.set_minor_locator(NullLocator())
     b.set_ylim(0, 105)
@@ -227,10 +239,11 @@ def chart(rows: list[dict[str, Any]], lora: list[dict[str, Any]]) -> None:
     c.set_yticks([])
     c.spines["bottom"].set_visible(True)
     finish(fig, RESULTS / "radio_load.png",
-           "Short alerts mostly get through; 10 Hz position beacons swamp the channel",
-           "Highest-priority alerts on ESP-NOW, and the LoRa budget of one sign unit under India's 1% rule.",
+           "Frequent position updates crowd out urgent alerts in the model",
+           "Highest-priority alerts on ESP-NOW, and the LoRa budget of one sign unit at a chosen 1% airtime limit.",
            "Simulation (radio model): everyone in range, no hidden vehicles, no capture; alert rates assumed; "
-           "5 seeds of 30 s. Each alert broadcast twice, blindly (no acknowledgement). With channels, a vehicle hears only "
+           f"{len({r['seed'] for r in rows})} runs per setting. Delay includes successful alerts only. "
+           "Up to two copies per alert. Each vehicle hears only "
            "its own channel. Modelled transmissions, not receipts. Time-slot results are in the CSV.",
            right=0.95, wspace=0.5)
 
@@ -241,6 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config()["radio_load"]
     p = argparse.ArgumentParser(description="ESP-NOW load and LoRa duty cycle (FINAL_PLAN M4).")
     p.add_argument("--seeds", type=int, default=5)
+    p.add_argument("--data-only", action="store_true", help="write the CSVs without rendering a chart")
     p.add_argument("--jobs", type=int, default=max(1, (mp.cpu_count() or 2) - 1))
     opts = p.parse_args(argv)
     tasks = [(n, m, s) for n in cfg["vehicles"] for m in range(len(MODES)) for s in range(1, opts.seeds + 1)]
@@ -249,7 +263,8 @@ def main(argv: list[str] | None = None) -> int:
     lora = lora_rows(cfg)
     write_csv(RESULTS / "radio_load.csv", rows)
     write_csv(RESULTS / "lora_budget.csv", lora)
-    chart(rows, lora)
+    if not opts.data_only:
+        chart(rows, lora)
     print(f"results/radio_load.csv: {len(rows)} rows; results/lora_budget.csv: {len(lora)} rows")
     return 0
 
