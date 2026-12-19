@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VehiLink Roadside Unit</title>
+<style>
+@font-face { font-family: Inter; src: url(../../deck/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 16mm 16mm 18mm; }
+:root { --ink:#1D1D1F; --soft:#6E6E73; --line:#E5E5EA; --bg:#F5F5F7; --blue:#0071E3; --green:#248A3D; }
+* { box-sizing: border-box; }
+body { font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10pt; line-height: 1.5; margin: 0; }
+h1 { font-size: 34pt; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 10pt; font-weight: 700; }
+h2 { font-size: 17pt; letter-spacing: -0.01em; margin: 20pt 0 6pt; font-weight: 700; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; font-weight: 650; }
+p { margin: 0 0 7pt; }
+.eyebrow { color: var(--blue); font-weight: 600; font-size: 10pt; letter-spacing: 0.02em; margin-bottom: 6pt; }
+.lede { font-size: 13pt; color: var(--soft); max-width: 150mm; }
+.status { display: inline-block; background: #FFF4E5; color: #8A4B00; border-radius: 6pt; padding: 3pt 8pt; font-weight: 600; font-size: 9pt; margin: 8pt 0 4pt; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin: 12pt 0; }
+.card { background: var(--bg); border-radius: 10pt; padding: 10pt 12pt; }
+.card b { display: block; font-size: 11pt; margin-bottom: 2pt; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin: 10pt 0; }
+.kpi { background: var(--bg); border-radius: 10pt; padding: 9pt 10pt; }
+.kpi .v { font-size: 17pt; font-weight: 700; letter-spacing: -0.01em; }
+.kpi .l { color: var(--soft); font-size: 8.5pt; line-height: 1.3; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt; font-size: 9pt; }
+th { text-align: left; color: var(--soft); font-weight: 600; border-bottom: 1px solid var(--ink); padding: 4pt 6pt 4pt 0; }
+td { border-bottom: 1px solid var(--line); padding: 4pt 6pt 4pt 0; vertical-align: top; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.total td { font-weight: 700; border-bottom: 1px solid var(--ink); }
+.note { color: var(--soft); font-size: 8.5pt; }
+figure { margin: 8pt 0; }
+figure img, figure svg { width: 100%; display: block; }
+figcaption { color: var(--soft); font-size: 8.5pt; margin-top: 4pt; }
+.page { page-break-before: always; }
+ul, ol { margin: 0 0 7pt; padding-left: 14pt; }
+li { margin-bottom: 3pt; }
+code { font-size: 8.5pt; background: var(--bg); padding: 0 3pt; border-radius: 3pt; }
+.foot { margin-top: 18pt; border-top: 1px solid var(--line); padding-top: 6pt; color: var(--soft); font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">VehiLink · Road Safety Hackathon 2027 · Theme 1, safer speeds on rural roads</div>
+<h1>The roadside unit.</h1>
+<p class="lede">A solar radar sign that warns every speeding driver before a village crossing, and a second unit at the crossing that measures whether they slowed down. It needs no equipment in any vehicle.</p>
+<span class="status">Status: designed and simulated. Not built. Firmware compiles; untested on boards.</span>
+
+<div class="cards">
+  <div class="card"><b>A · Radar sign unit</b>Stands about 250 m before the crossing. Radar measures each approaching vehicle; anyone over the limit sees their speed and SLOW DOWN at once. Works with zero equipped vehicles.</div>
+  <div class="card"><b>B · Recheck unit</b>The same box without the display, at the crossing. Its radar measures crossing speed for every vehicle, so the site measures its own effect instead of assuming it.</div>
+</div>
+
+<h2>How it works</h2>
+<figure>
+<svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0071E3"/></marker></defs>
+  <rect x="0" y="0" width="900" height="190" fill="#FFFFFF"/>
+  <rect x="20" y="92" width="860" height="40" rx="4" fill="#3A3A3C"/>
+  <line x1="20" y1="112" x2="880" y2="112" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="14 12"/>
+  <path d="M40 150 L120 150" stroke="#0071E3" stroke-width="3" marker-end="url(#a)"/>
+  <text x="40" y="172" font-size="13" fill="#6E6E73">traffic</text>
+  <line x1="314" y1="80" x2="314" y2="140" stroke="#0071E3" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="300" y="160" font-size="12" text-anchor="middle" fill="#0071E3">A's measure line</text>
+  <text x="300" y="174" font-size="12" text-anchor="middle" fill="#6E6E73">210 m</text>
+  <line x1="370" y1="44" x2="370" y2="92" stroke="#1D1D1F" stroke-width="3"/>
+  <rect x="322" y="8" width="96" height="38" rx="5" fill="#1D1D1F"/>
+  <text x="370" y="25" font-size="11" fill="#FFB800" text-anchor="middle" font-weight="700">YOUR SPEED 49</text>
+  <text x="370" y="39" font-size="10" fill="#FF453A" text-anchor="middle" font-weight="700">SLOW DOWN</text>
+  <text x="400" y="160" font-size="13" text-anchor="middle" font-weight="700">A · sign</text>
+  <text x="400" y="174" font-size="12" text-anchor="middle" fill="#6E6E73">250 m</text>
+  <g fill="#FFFFFF"><rect x="652" y="94" width="8" height="36"/><rect x="664" y="94" width="8" height="36"/><rect x="676" y="94" width="8" height="36"/></g>
+  <line x1="664" y1="80" x2="664" y2="140" stroke="#248A3D" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="620" y="160" font-size="12" text-anchor="middle" fill="#248A3D">crossing = B's measure line</text>
+  <text x="620" y="174" font-size="12" text-anchor="middle" fill="#6E6E73">460 m</text>
+  <line x1="720" y1="54" x2="720" y2="92" stroke="#1D1D1F" stroke-width="3"/>
+  <circle cx="720" cy="46" r="10" fill="#0071E3"/>
+  <text x="720" y="26" font-size="13" text-anchor="middle" font-weight="700">B · recheck</text>
+  <text x="780" y="174" font-size="12" text-anchor="middle" fill="#6E6E73">B's pole 500 m</text>
+</svg>
+<figcaption>Layout used in the simulation. A measures each vehicle at a line 40 m before the sign. B's pole stands 40 m past the crossing with its radar facing approaching traffic, so it measures speed where people cross. At a real site, map where people actually cross first.</figcaption>
+</figure>
+<ol>
+  <li><b>Measure.</b> The HLK-LD2451 radar reports speed and distance for several targets but no target IDs, so the firmware tracks every vehicle itself and measures each one once at the measurement line.</li>
+  <li><b>Warn at once.</b> Any vehicle over the limit lights the sign immediately, not after repeated readings. If it is alone in the zone, the sign shows its speed; with two or more vehicles in the zone it shows a generic SLOW DOWN with no number, so no driver sees someone else's speed.</li>
+  <li><b>Recheck.</b> B logs crossing speed for all vehicles. Sign-on and sign-off periods are compared as distributions over all vehicles: no plates, no identities, no fines.</li>
+  <li><b>Advise.</b> On each warning A can send a 16-byte Medium-priority speed advisory over LoRa (SX1262, 865 to 867 MHz). Pass logs never use the radio; they are compared offline.</li>
+</ol>
+
+<div class="page"></div>
+<h2>What it achieves in simulation</h2>
+<p>The same traffic replayed twice on a model of a built-up stretch of NH-503 near Una: posted limit only, then the sign on, with no vehicle carrying any equipment. Ten seeds of 60 minutes; ranges are the lowest and highest seed. <b>Simulation results, with placeholder traffic and an assumed driver response (30% of warned drivers slow).</b></p>
+<div class="kpis">
+  <div class="kpi"><div class="v">77.3%</div><div class="l">above 40 km/h, sign off (74.2 to 80.4)</div></div>
+  <div class="kpi"><div class="v" style="color:var(--blue)">53.7%</div><div class="l">above 40 km/h, sign on (50.0 to 58.7)</div></div>
+  <div class="kpi"><div class="v" style="white-space:nowrap;font-size:15pt">46.9 → 43.5</div><div class="l">mean crossing speed, km/h</div></div>
+  <div class="kpi"><div class="v">3.6 pts</div><div class="l">largest gap between B's measured share and the true share</div></div>
+</div>
+<figure><img src="../../results/crossing.png" alt="Crossing-speed distribution, sign off and on"><figcaption>Crossing speeds, sign off against sign on. Source: results/crossing.csv and results/crossing_speeds.csv.</figcaption></figure>
+<table>
+  <tr><th>Sensitivity</th><th class="n">Share above the limit, sign on</th></tr>
+  <tr><td>20% of warned drivers slow</td><td class="n">62.3%</td></tr>
+  <tr><td>30% (central case)</td><td class="n">53.7%</td></tr>
+  <tr><td>50%</td><td class="n">39.8%</td></tr>
+  <tr><td>Drivers return to their old speed 20 s after the warning</td><td class="n">77.3%</td></tr>
+  <tr><td>Heavy rain: radar detects 80%, only 79% of vehicles get a reading</td><td class="n">57.2%</td></tr>
+</table>
+<p class="note">The drop is larger than published speed-feedback signs achieve (Hallmark, 22 curve sites: 12 to 20% fewer drivers 5 mph or more over at the curve start, 20 to 28% at its centre), so read the sign-on share as optimistic. What holds whatever the response is the measurement: B stays within 3.6 points of the true share in every case. 55% of warnings are the generic SLOW DOWN because more than one vehicle was in the zone. Sources: results/crossing.csv, rebound.csv, crossing_rain.csv; docs/SOURCES.md.</p>
+
+<div class="page"></div>
+<h2>Parts and cost</h2>
+<p>Retail prices seen on 18 Dec 2026 at Indian shops (links in docs/SOURCES.md). "Not checked" means no sourced price.</p>
+<table>
+  <tr><th>Part</th><th class="n">INR</th><th>Shop</th><th>Notes</th></tr>
+  <tr><td>ESP32 38-pin DevKit (ESP32-WROOM-32)</td><td class="n">412</td><td>Robocraze</td><td>controller</td></tr>
+  <tr><td>HLK-LD2451 24 GHz radar</td><td class="n">876</td><td>Hubtronics</td><td>30 to 70 m from users' reports; datasheet up to 100 m</td></tr>
+  <tr><td>Waveshare Core1262-HF, SX1262 LoRa</td><td class="n">775</td><td>Robocraze</td><td>advisory only; out of stock on 18 Dec</td></tr>
+  <tr><td>4 × P10 red LED panel as 2 × 2 (640 × 320 mm)</td><td class="n">2,360</td><td>Hubtronics</td><td>sign unit only; 320 mm digits</td></tr>
+  <tr><td>20 W, 12 V solar panel</td><td class="n">1,439</td><td>Moglix</td><td>final size after a 24-hour load log</td></tr>
+  <tr><td>12 V lead-acid battery, at least 10 Ah</td><td class="n">not checked</td><td></td><td></td></tr>
+  <tr><td>Charge controller, MOSFET, pole mount, enclosure, calibration</td><td class="n">not checked</td><td></td><td></td></tr>
+  <tr class="total"><td>Sign unit A, priced parts, before battery</td><td class="n">5,862</td><td></td><td></td></tr>
+  <tr class="total"><td>Recheck unit B (no LED panel)</td><td class="n">3,502</td><td></td><td></td></tr>
+  <tr class="total"><td>One crossing (A + B)</td><td class="n">9,364</td><td></td><td>before batteries, mounting and upkeep</td></tr>
+</table>
+
+<h3>Power budget, sign unit</h3>
+<table>
+  <tr><th>Load</th><th>Calculation</th><th class="n">Wh per day</th></tr>
+  <tr><td>LD2451 radar, catalogue average</td><td>5 V × 0.107 A × 24 h</td><td class="n">12.84</td></tr>
+  <tr><td>ESP32, modem sleep at 240 MHz</td><td>3.3 V × 30 to 68 mA × 24 h</td><td class="n">2.4 to 5.4</td></tr>
+  <tr><td>SX1262 listening</td><td>3.3 V × 4.6 mA × 24 h</td><td class="n">0.36</td></tr>
+  <tr class="total"><td>Known loads, before regulator losses</td><td></td><td class="n">15.6 to 18.6</td></tr>
+  <tr><td>LED display</td><td>lit 47.8% of the hour in simulation; module wattage not sourced</td><td class="n">measure</td></tr>
+</table>
+<p>A 20 W panel at 4 peak-sun hours and 75% efficiency yields 60 Wh a day, leaving 41.4 to 44.4 Wh for the display (about 3.6 W while lit). Three cloudy days of the known loads need 56 Wh, or about 12 V 9.3 Ah of lead-acid at 50% depth of discharge, hence "at least 10 Ah". The earlier 5 W design (15 Wh a day) could not carry the radar alone. These are illustrative figures, not a solar survey.</p>
+
+<h3>Display and reading time</h3>
+<p>One P10 gives 160 mm digits, legible to about 58 m; the 2 × 2 array gives 320 mm digits, legible to about 115 m (30 ft per inch of letter height). The number can only appear once the radar has measured the vehicle at the 40 m line, so reading time is set by the radar: 2.4 s at 60 km/h, 1.8 s at 80 km/h. A longer-range radar such as the RFbeam K-MD7 (8 tracked targets, cars typically at 150 m; price not checked) would give 6 s at 60 km/h if it measured at 100 m.</p>
+
+<div class="page"></div>
+<h2>Wiring</h2>
+<figure><img src="../../hardware/wiring_sign.svg" alt="Sign unit wiring diagram"><figcaption>Sign unit wiring, drawn from the pin numbers in firmware/sign by hardware/wiring_svg.py. Design, not yet built. The recheck unit is the same box without the panel and display.</figcaption></figure>
+<table>
+  <tr><th>From</th><th>To (ESP32)</th><th>Note</th></tr>
+  <tr><td>Radar TX, RX</td><td>GPIO 16 (RX2), GPIO 17 (TX2)</td><td>firmware reads a stand-in text format; the LD2451 binary parser is not written</td></tr>
+  <tr><td>SX1262 NSS, SCK, MOSI, MISO</td><td>GPIO 5, 18, 23, 19</td><td>VSPI</td></tr>
+  <tr><td>SX1262 DIO1, RESET, BUSY</td><td>GPIO 33, 32, 27</td><td></td></tr>
+  <tr><td>TM1637 CLK, DIO</td><td>GPIO 13, 14</td><td>bench stand-in for the P10 array</td></tr>
+  <tr><td>MOSFET gate (SLOW DOWN panel)</td><td>GPIO 26</td><td>logic-level N-MOSFET, 12 V panel on the drain</td></tr>
+</table>
+
+<h2>Firmware</h2>
+<ul>
+  <li><b>firmware/sign</b> (PlatformIO, Arduino on ESP32 DevKit): radar over UART; warns every tracked vehicle over the limit at once; speed display ("----" with two or more vehicles in the zone); SLOW DOWN panel; Medium-priority advisory over LoRa. Builds at 24% flash and 7% RAM.</li>
+  <li><b>firmware/common/tracker.h</b>: multi-target tracker, each vehicle measured once. Host-tested on a PC by <code>pytest tests/test_firmware.py</code>.</li>
+  <li><b>firmware/common/alert.h</b>: message layout shared with the Python model (velink/messages.py). Receivers drop expired and duplicate messages; a missing message means "no information", never "all clear".</li>
+  <li>Build: <code>pio run -d firmware/sign</code>. Libraries pinned (RadioLib 7.8.1). Untested on hardware.</li>
+</ul>
+
+<h2>Radio rules and safety</h2>
+<ul>
+  <li>5 V and 12 V only; the unit runs from its own solar panel and battery.</li>
+  <li>LoRa on 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021) at 14 dBm, with a 1% duty limit of our own. A 16-byte alert takes 51 ms on air at SF7, so 1% allows 699 alerts an hour; the simulated sign sends 577 an hour. If the hour's airtime runs out, the firmware skips advisories and the sign still lights.</li>
+  <li>Open question: Table I expects frequency hopping and Table II needs adaptive power control, which the firmware lacks. Equipment approval with WPC and fixed roadside use with the road authority must be confirmed before anything transmits or is installed.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>Nothing has been built: no boards, no build photos, no bench test. Real radar range, power draw and the P10 driver are unmeasured.</li>
+  <li>Night is untested (radar needs no light, but no test was run). Rain is modelled only as lower detection.</li>
+  <li>Traffic and driver response are placeholders. NH-503 is divided, so the model has one direction and no overtaking, parked vehicles, cattle or pedestrians.</li>
+  <li>Track swaps, merged targets, stationary queues, barriers and mount angle must be checked against independent counts.</li>
+  <li>We claim no crash reduction. The unit measures warning delivery and crossing speeds.</li>
+</ul>
+
+<h2>Path to a pilot</h2>
+<p>One rural crossing, with approval from the road owner, the district road safety committee, the police (advisory only) and the gram panchayat. Only the display changes; sign-on and sign-off blocks are randomised across days and times. Primary metric: the crossing-speed distribution and share above the limit at B, with valid ÷ eligible readings reported beside it. A second site follows only if the protocol's decision rule is met. Details: docs/PILOT.md and docs/STUDY_PROTOCOL.md.</p>
+
+<div class="foot">VehiLink · Team T1 · Every number traces to results/*.csv, hardware/README.md or docs/SOURCES.md in the repository. Simulation results are labelled as such. 19 Dec 2026.</div>
+</body>
+</html>
