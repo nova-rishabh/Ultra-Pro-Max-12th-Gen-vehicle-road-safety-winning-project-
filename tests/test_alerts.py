@@ -68,3 +68,52 @@ def test_send_queue_pops_by_priority_then_age_and_skips_expired():
     q.push(_alert(type=AlertType.ONCOMING_AT_BEND, seq=4, expires_t=110.0))
     assert [q.pop(now=102.0).seq for _ in range(3)] == [4, 3, 1]  # seq 2 expired while waiting
     assert q.pop(now=102.0) is None
+
+
+# ---------------------------------------------------------------------- relevance (19 Dec review)
+from velink.messages import PLACE_BYTES, Place, decode_place, encode_place, relevance  # noqa: E402
+
+M_PER_DEG_LAT = 111_195.0  # on the 6371 km sphere
+R, CONE = 500.0, 45.0
+ME = Place(31.0, 77.0, 0.0)  # heading north
+
+
+def north(m: float, heading: float = 0.0, **kw) -> Place:
+    return Place(31.0 + m / M_PER_DEG_LAT, 77.0, heading, **kw)
+
+
+def test_place_round_trips_in_11_bytes():
+    p = Place(31.4631234, 76.2945678, 271.25, gnss_position=True, gnss_time=False)
+    data = encode_place(p)
+    assert len(data) == PLACE_BYTES == 11
+    q = decode_place(data + b"extra")
+    assert abs(q.lat - p.lat) < 1e-7 and abs(q.lon - p.lon) < 1e-7 and q.heading_deg == 271.25
+    assert q.gnss_position and not q.gnss_time
+    assert decode_place(b"\x00" * 10) is None
+
+
+def test_hazard_ahead_in_my_direction_is_relevant():
+    assert relevance(north(200), ME, R, CONE) == "relevant"
+
+
+def test_hazard_behind_me_is_not():
+    assert relevance(north(-200), ME, R, CONE) == "behind"
+
+
+def test_hazard_on_the_opposite_carriageway_is_not():
+    assert relevance(north(200, heading=180.0), ME, R, CONE) == "other_direction"
+
+
+def test_far_hazard_is_not():
+    assert relevance(north(2000), ME, R, CONE) == "too_far"
+
+
+def test_hazard_on_a_parallel_road_beside_me_is_not_ahead():
+    beside = Place(31.0, 77.0 + 60 / (M_PER_DEG_LAT * 0.857), 0.0)  # 60 m east, same heading
+    assert relevance(beside, ME, R, CONE) == "behind"
+
+
+def test_without_gnss_position_an_alert_is_only_unverified():
+    assert relevance(None, ME, R, CONE) == "unverified"
+    assert relevance(north(200, gnss_position=False), ME, R, CONE) == "unverified"
+    assert relevance(north(200), None, R, CONE) == "unverified"

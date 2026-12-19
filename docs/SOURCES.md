@@ -52,6 +52,7 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - **LoRa time on air.** Semtech SX1276/77/78/79 datasheet Rev. 7 (May 2020), section 4.1.1.7, the same formula as AN1200.13.
 - **2028 V2V.** India's draft rule (3 Aug 2026) for newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz, standard AIS-230 (policyedge.in; tribuneindia.com). Not a final notification.
 - **Part prices (18 Dec 2026).** Robocraze: ESP32 38-pin DevKit 412, 0.96" OLED 167, active buzzer 27, NEO-6M 286, Waveshare Core1262-HF 775 (out of stock), 12 V 1.3 Ah lead-acid 727, 12 V 1200 mAh Li-ion pack 389. Hubtronics: HLK-LD2451 876 incl. GST, P10 red 32x16 590 incl. GST. Quartz Components: 5 W 12 V solar panel 759. (robocraze.com, hubtronics.in, quartzcomponents.com product pages.)
+- **Hardware revision (19 Dec 2026).** Moglix: Microtek 20 W 12 V multi-crystalline solar panel 1,439 incl. taxes (moglix.com/microtek-20w-12v-multi-crystalline-silicon-solar-panel-899-300-0212/mp/msnq94p70zwnk0). Hubtronics P10 red 32x16 product page: 320 x 160 mm, "can be viewed easily from a distance of 12 meters" outdoors (hubtronics.in/P10-led-panel-india). EagerLED P10 outdoor module specification: "Best Viewing Distance ≥10m", i.e. a nearest comfortable distance (eagerled.com, P10 Outdoor SMD3535 4S 320x160mm LED Module Specification PDF). FHWA: 30 ft of legibility per inch of letter height for static signs, and at least 12-inch characters on changeable message signs below 45 mph (MUTCD 2009 section 2L.04, mutcd.fhwa.dot.gov/HTM/2009/part2/part2l.htm). Hi-Link product catalogue: HLK-LD2451 average operating current 107 mA at 5 V. Hi-Link LD2451 serial protocol V1.03, Table 9: per-target angle, distance, direction, speed and SNR, no target ID. Espressif ESP32 datasheet: modem sleep at 240 MHz, 30 to 68 mA. Semtech SX1262 datasheet: receive current 4.6 mA (DC-DC). RFbeam K-MD7 datasheet: up to 8 tracked moving targets, typical detection 150 m for cars and 50 m for persons, 3.2 to 5.5 V (endrich.com/Datenblätter/Sensoren/K-MD7_Datasheet.pdf; mouser.in/new/rfbeam/rfbeam-k-md7-transceiver).
 
 ## Tools and credits
 - PlatformIO, Apache 2.0; Arduino core for ESP32 (Espressif), LGPL-2.1; Adafruit SSD1306 and GFX, BSD; RadioLib (Jan Gromeš), MIT; TM1637Display (Avishay Orpaz), LGPL-3.0: firmware in `firmware/`, compiled only.
@@ -69,6 +70,15 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - NumPy 2.4.6, BSD 3-Clause: random numbers and maths in the simulation (numpy.org).
 - Matplotlib 3.11.2, Matplotlib licence (PSF-based): experiment charts in `results/` (matplotlib.org).
 - pytest 9.2.0, MIT: tests (pytest.org).
+- Inter (Rasmus Andersson), SIL Open Font License 1.1, via Fontsource: the pitch deck in `deck/` (rsms.me/inter). python-pptx, MIT: builds docs/VehiLink_Pitch.pptx. Playwright's chrome-headless-shell (Chromium, BSD-3-Clause): renders the slides.
+- Added 19 Dec (reproducibility pass), completing the list above:
+  - Python 3.11 (PSF licence). SUMO's companion packages `sumolib` 1.29.0 and `sumo-data` 1.29.0 (EPL-2.0 or GPL-2.0-or-later), pinned in `requirements.txt` (`requirements-core.txt` holds everything except SUMO).
+  - PyArrow 23.0.1, Apache 2.0: table transfer for Streamlit. Altair 6.4.0 is now pinned directly.
+  - Vega, Vega-Lite and Vega-Embed (BSD 3-Clause, loaded from cdn.jsdelivr.net): render the Altair charts on the static results site (`dashboard/static_site.py`).
+  - HyperFrames 0.10.43 (HeyGen), Apache 2.0, run with `npx`: renders the crossing animation in `animation/`. GSAP 3.15.0 (GreenSock standard "no charge" licence, loaded from cdn.jsdelivr.net): the animation's timeline. Node.js and its built-in test runner: `phone/rules.test.mjs`. FFmpeg (LGPL/GPL, system install): `sim/replay_video.py`.
+  - Inter font (Rasmus Andersson), SIL Open Font License 1.1, from Google Fonts: the dashboard, results site and simulator. Charts in `results/` use Noto Sans (SIL OFL 1.1) when installed, else DejaVu Sans (Bitstream Vera licence, bundled with Matplotlib).
+  - PlatformIO platform `espressif32@6.9.0` (Apache 2.0) and the exact library versions the firmware compiles with: Adafruit SSD1306 2.5.18, Adafruit GFX Library 1.13.0 (both BSD), RadioLib 7.8.1 (MIT), `smougenot/TM1637` (TM1637Display by Avishay Orpaz, LGPL-3.0).
+  - This repository's own code is MIT-licensed (`LICENSE`). The OpenStreetMap extracts and the SUMO networks built from them stay under the ODbL.
 
 ## ESP32 retrofit in the pitch deck
 
@@ -77,20 +87,20 @@ Every number we quote, with where it came from. Press reports are marked; check 
 
 ## Hardware and cost check
 
-The 19 December 2026 pitch uses the [README prices recorded on 18 December](../README.md#5-data-and-components) and the [hardware list](../hardware/README.md#parts-and-prices). These are component subtotals. They do not establish current stock, an installed price or a working solar power budget.
+The 19 December 2026 pitch uses the [README prices recorded on 18 December](../README.md#5-data-and-components) and the [hardware list](../hardware/README.md#parts-and-prices). These are component subtotals. They do not establish current stock, an installed price or a working solar power budget. Revised after the 19 Dec design review: a 20 W panel and a 2 x 2 P10 display replace the 5 W panel and single P10, and the battery (at least 10 Ah) is not priced yet; with the old 5 W panel, 1.3 Ah battery and one P10 the subtotals were ₹3,549, ₹4,139 and ₹7,688 (superseded).
 
 | Configuration | Priced components in rupees | Subtotal |
 |---|---|---:|
-| Crossing sensor | ESP32 412 + radar 876 + LoRa 775 + solar panel 759 + battery 727 | ₹3,549 |
-| Radar sign | Same parts as the crossing sensor plus a P10 display at 590 | ₹4,139 |
-| One crossing | One radar sign and one crossing sensor | ₹7,688 |
+| Crossing sensor (recheck unit) | ESP32 412 + radar 876 + LoRa 775 + 20 W solar panel 1,439; battery not priced | ₹3,502 |
+| Radar sign | Same parts as the crossing sensor plus four P10 panels (2 x 2) at 590 each, 2,360 | ₹5,862 |
+| One crossing | One radar sign and one crossing sensor, before batteries | ₹9,364 |
 | Optional box per vehicle | ESP32 412 + OLED 167 + buzzer 27 | ₹606 |
 | Box with GPS | Basic box + NEO-6M 286 | ₹892 |
 | Box with GPS and LoRa | GPS version + Core1262-HF 775 | ₹1,667 |
 
 The three vehicle rows are alternatives. The case, button, wiring, antenna, vehicle power adapter and any future gateway are extra. The box guide uses a different radio quote. At review, [Robocraze’s ₹775 radio](https://robocraze.com/products/waveshare-core1262-hf-lora-module-with-sx1262-chip-long-range), [Hubtronics’ ₹699 radio](https://hubtronics.in/core1262-868m) and [Hubtronics’ ₹876 radar](https://hubtronics.in/hlk-ld2451-24ghz-radar-module) showed no stock. Recheck availability and prices before procuring parts.
 
-- Supplier references for the [ESP32](https://robocraze.com/products/esp32-development-board), [OLED](https://robocraze.com/products/0-96in-oled-display-module-4pin), [buzzer](https://robocraze.com/products/active-buzzer-module), [GPS](https://robocraze.com/products/neo-6m-gps-module), [P10 panel](https://hubtronics.in/P10-led-panel-india), [solar panel](https://quartzcomponents.com/products/5w-12v-solar-panel-outdoor-portable-polysilicon-epoxy-charger-165-200mm) and [battery](https://robocraze.com/products/12v-lead-acid-battery-1-3ah). Retail prices vary.
+- Supplier references for the [ESP32](https://robocraze.com/products/esp32-development-board), [OLED](https://robocraze.com/products/0-96in-oled-display-module-4pin), [buzzer](https://robocraze.com/products/active-buzzer-module), [GPS](https://robocraze.com/products/neo-6m-gps-module), [P10 panel](https://hubtronics.in/P10-led-panel-india), [20 W solar panel](https://www.moglix.com/microtek-20w-12v-multi-crystalline-silicon-solar-panel-899-300-0212/mp/msnq94p70zwnk0) (earlier [5 W panel](https://quartzcomponents.com/products/5w-12v-solar-panel-outdoor-portable-polysilicon-epoxy-charger-165-200mm) and [1.3 Ah battery](https://robocraze.com/products/12v-lead-acid-battery-1-3ah), superseded). Retail prices vary.
 - The [sign firmware](../firmware/sign/src/main.cpp) accepts test text over serial and switches a panel alongside a TM1637. It still needs an LD2451 binary parser and a driver for the priced P10 panel. The current three-second reset interval may miss close followers. Site pricing excludes display electronics, power controls, enclosures, installation, calibration and upkeep.
 - The [retrofit firmware](../firmware/retrofit/src/main.cpp) broadcasts a manual alert on one [ESP-NOW](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html) channel. It uses GPIO0 for the button. The guide’s external button on GPIO4, GPS, offline map and receive-only LoRa refer to the separate upgrade design. The team has no physical range or delivery measurements.
 - The [LD2451 datasheet](https://hubtronics.in/docs/HLK-LD2451.pdf) specifies up to 100 m. The 70, 100 and 150 m values in [bend.csv](../results/bend.csv) are simulation inputs. The 150 m case exceeds the selected radar’s rating.

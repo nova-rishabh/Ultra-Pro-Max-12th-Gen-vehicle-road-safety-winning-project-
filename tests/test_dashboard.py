@@ -259,3 +259,21 @@ def test_result_pages_render_with_their_csvs(dirs: tuple[Path, Path]) -> None:
     for page in ("Radio load", "Recheck", "Blind bend"):
         at = _page(page)
         assert not at.exception, page
+
+
+def test_radio_answer_says_under_a_tenth_of_a_percent_instead_of_zero() -> None:
+    rows = pd.DataFrame([
+        {"vehicles": 500, "priority": "highest", "mode": "priorities", "delivery": 0.8481},
+        {"vehicles": 500, "priority": "highest", "mode": "position beacons 10 Hz, first come first served",
+         "delivery": 0.0007},
+    ])
+    answer = data.radio_answer(rows)
+    assert "85% of Highest-priority alerts" in answer
+    assert "under 0.1% do" in answer
+
+
+def test_results_pct_keeps_tiny_shares_visible() -> None:
+    from dashboard import results_view
+    assert results_view.pct(0.00068) == "under 0.1%"
+    assert results_view.pct(0.006) == "0.6%"
+    assert results_view.pct(0.8481) == "85%"

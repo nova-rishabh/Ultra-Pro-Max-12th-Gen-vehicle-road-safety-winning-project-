@@ -1,0 +1,4 @@
+mode,run_id,attempts,queued,queue_failures,unique_received,queued_unreceived,duplicates,receiver_queue_drops_since_boot,delivered_pct_of_100,received_pct_of_queued,rate_confirmed,callback_ok,missing_queued_ids
+AUTO_STD,e63192d7,100,100,0,100,0,0,0,100,100.0,100,100,
+AUTO_LR,48312f1d,100,100,0,100,0,0,0,100,100.0,100,100,
+PRESS_STD,e27567ef,100,100,0,100,0,0,0,100,100.0,100,100,

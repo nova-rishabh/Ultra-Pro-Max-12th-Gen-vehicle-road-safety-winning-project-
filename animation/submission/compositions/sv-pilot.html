@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-pi-title { position: absolute; left: 192px; top: 70px; }
+    #sv-pi-title .e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-pi-title .t { margin-top: 8px; font-size: 60px; font-weight: 700; letter-spacing: -0.04em; }
+    .sv-pi-step { position: absolute; left: 192px; width: 1000px; display: flex; gap: 28px; align-items: flex-start; }
+    .sv-pi-step .n { flex: none; width: 56px; height: 56px; border-radius: 28px; background: #0071e3; color: #fff; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .sv-pi-step .h { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .sv-pi-step .b { margin-top: 6px; font-size: 23px; color: #6e6e73; line-height: 1.38; }
+    #sv-pi-1 { top: 270px; }
+    #sv-pi-2 { top: 430px; }
+    #sv-pi-3 { top: 590px; }
+    #sv-pi-claim { position: absolute; left: 1290px; top: 290px; width: 450px; font-size: 44px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
+    #sv-pi-claim span { color: #0071e3; }
+    #sv-pi-end { position: absolute; left: 1290px; top: 560px; width: 450px; }
+    #sv-pi-end .brand { font-size: 72px; font-weight: 700; letter-spacing: -0.045em; }
+    #sv-pi-end .url { margin-top: 8px; font-size: 28px; font-weight: 600; color: #0071e3; }
+    #sv-pi-end .src { margin-top: 18px; font-size: 24px; color: #6e6e73; line-height: 1.4; }
+  </style>
+  <div id="root" data-composition-id="sv-pilot" data-width="1920" data-height="1080">
+    <div id="sv-pi-title" class="clip" data-start="0" data-duration="9.6">
+      <div class="e">Next steps · docs/PILOT.md</div>
+      <div class="t">A pilot at one rural crossing</div>
+    </div>
+    <div id="sv-pi-1" class="sv-pi-step clip" data-start="0" data-duration="9.6"><div class="n">1</div><div><div class="h">Approvals and site</div><div class="b">Road owner, district committee, police, gram panchayat; radio rule settled with WPC.</div></div></div>
+    <div id="sv-pi-2" class="sv-pi-step clip" data-start="0" data-duration="9.6"><div class="n">2</div><div><div class="h">Sign on and off in random blocks</div><div class="b">Posted limit unchanged. Both radars log in both states.</div></div></div>
+    <div id="sv-pi-3" class="sv-pi-step clip" data-start="0" data-duration="9.6"><div class="n">3</div><div><div class="h">Measure real speeds</div><div class="b">Primary result: share above the limit at the crossing, with missed readings reported. Real traffic replaces the placeholder.</div></div></div>
+    <div id="sv-pi-claim" class="clip" data-start="0" data-duration="9.6">We claim no crash reduction. <span>We measure speed.</span></div>
+    <div id="sv-pi-end" class="clip" data-start="0" data-duration="9.6">
+      <div class="brand">VehiLink</div>
+      <div class="url" id="sv-pi-url">vehilink.vercel.app</div>
+      <div class="src">Every number: results/*.csv and docs/SOURCES.md. Simulation results are labelled simulation.</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      if (vars.siteUrl) document.getElementById("sv-pi-url").textContent = vars.siteUrl;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sv-pi-title > *", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.06 }, 0.1);
+      tl.fromTo("#sv-pi-1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.5);
+      tl.fromTo("#sv-pi-2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 2.1);
+      tl.fromTo("#sv-pi-3", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 4.8);
+      tl.fromTo("#sv-pi-claim", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 6.3);
+      tl.fromTo("#sv-pi-end", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 7.4);
+      window.__timelines["sv-pilot"] = tl;
+    })();
+  </script>
+</template>

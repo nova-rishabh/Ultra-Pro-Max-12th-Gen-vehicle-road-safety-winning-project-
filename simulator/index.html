@@ -147,13 +147,20 @@ const RAIN_DROP_A=i=>i%5===2, RAIN_DROP_B=i=>i%5===4;  // heavy rain: two in fiv
 /** One arm from SUMO, then the site condition chosen in settings applied on top. */
 function runs(enabled,response,misses,site="normal") {
  const powered=site!=="battery", src=enabled&&powered?(D.arms[String(response)]||D.arms[String(D.central_response)]):D.arms.never;
+ // Same rule as the sign firmware and velink: a number only when it clearly belongs to one vehicle,
+ // i.e. no other vehicle is in the measurement zone and no other driver's number is still showing.
+ let shownUntil=-Infinity, shownId=null;
  return src.map((r,i)=>{
   const aRead=(misses?r.aRead:true)&&!(site==="rain"&&RAIN_DROP_A(i));
   const bRead=site!=="downstream"&&(site!=="intermittent"||i%4!==1)&&(misses?r.bRead:true)&&!(site==="rain"&&RAIN_DROP_B(i));
-  const ambiguous=site==="crowd"&&i%4===1;
-  const warned=enabled&&powered&&aRead&&!ambiguous&&r.warned;
-  const generic=enabled&&powered&&aRead&&ambiguous&&r.a>LIMIT;
-  const b=enabled&&powered&&r.warned&&!warned?D.arms.never[i].b:r.b;  // no warning seen, so no slowdown
+  const t=traffic[i].at, zoneS=D.measure_offset_m/(r.a/3.6);
+  const crowded=traffic.some((o,j)=>j!==i&&Math.abs(o.at-t)<zoneS);
+  const ambiguous=(site==="crowd"&&i%4===1)||crowded||(t<shownUntil&&shownId!==traffic[i].id);
+  const lit=enabled&&powered&&aRead&&r.a>LIMIT;
+  const warned=lit&&!ambiguous&&r.warned;
+  const generic=lit&&ambiguous;
+  if(lit){shownUntil=t+D.sign_hold_s;shownId=warned?traffic[i].id:null;}
+  const b=enabled&&powered&&r.warned&&!(warned||generic)?D.arms.never[i].b:r.b;  // no warning seen, so no slowdown
   return {...traffic[i],a:r.a,b,aRead,bRead,ambiguous,warned,generic,arrived:r.arrived,dt:r.arrived-r.at};
  });
 }
@@ -932,7 +939,7 @@ const RL_MODES={short:['one channel, first come first served','priorities','prio
 for(const l of D.summary.lora){const o=document.createElement('option');o.value=l.sf;o.textContent='SF'+l.sf;$('rlSf').append(o)}
 function radioLoad(){
  const row=D.summary.radio[RL_MODES[$('rlTraffic').value][+$('rlSetup').value]][$('rlN').value];
- txt('rlDel',((row.delivery>=.995&&row.delivery<1)||(row.delivery>0&&row.delivery<.095)?(100*row.delivery).toFixed(1):Math.round(100*row.delivery))+'%');
+ txt('rlDel',row.delivery>0&&row.delivery<.001?'under 0.1%':((row.delivery>=.995&&row.delivery<1)||(row.delivery>0&&row.delivery<.095)?(100*row.delivery).toFixed(1):Math.round(100*row.delivery))+'%');
  txt('rlP95',row.p95_ms>=1000?(row.p95_ms/1000).toFixed(1)+' s':Math.round(row.p95_ms)+' ms');
  const l=D.summary.lora.find(x=>x.sf===+$('rlSf').value);
  txt('rlLora','A 16-byte alert takes '+Math.round(l.airtime_ms)+' ms on air, so the '+Math.round(100*l.duty_cycle)+'% duty-cycle limit (DoT G.S.R. 853(E), 2021) allows '+l.per_hour+' alerts an hour per sign unit.');

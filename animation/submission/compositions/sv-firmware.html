@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-fw-title { position: absolute; left: 192px; top: 60px; }
+    #sv-fw-title .e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-fw-title .t { margin-top: 8px; font-size: 60px; font-weight: 700; letter-spacing: -0.04em; }
+    #sv-fw-term { position: absolute; left: 192px; top: 260px; width: 1536px; height: 520px; border-radius: 20px; background: #1d1d1f; padding: 40px 48px; font-family: "JetBrains Mono", monospace; font-size: 27px; line-height: 1.6; color: #e5e5ea; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
+    #sv-fw-term .p { color: #8e8e93; }
+    #sv-fw-term .ok { color: #34c759; font-weight: 700; }
+    #sv-fw-term .gap { height: 26px; }
+    #sv-fw-flag { position: absolute; left: 192px; top: 820px; font-size: 30px; font-weight: 700; color: #ff3b30; }
+    #sv-fw-flag span { color: #6e6e73; font-weight: 400; font-size: 24px; margin-left: 14px; }
+  </style>
+  <div id="root" data-composition-id="sv-firmware" data-width="1920" data-height="1080">
+    <div id="sv-fw-title" class="clip" data-start="0" data-duration="3.8">
+      <div class="e">Firmware · ESP32 · PlatformIO</div>
+      <div class="t">It compiles. Nothing is built yet.</div>
+    </div>
+    <!-- Lines copied from `pio run` output on 19 Dec 2026 (espressif32@6.9.0, esp32dev). -->
+    <div id="sv-fw-term" class="clip" data-start="0" data-duration="3.8">
+      <div class="l"><span class="p">$</span> pio run -d firmware/retrofit</div>
+      <div class="l">RAM:   [=         ]  13.7% (used 44932 bytes from 327680 bytes)</div>
+      <div class="l">Flash: [======    ]  59.1% (used 774837 bytes from 1310720 bytes)</div>
+      <div class="l ok">[SUCCESS]</div>
+      <div class="gap"></div>
+      <div class="l"><span class="p">$</span> pio run -d firmware/sign</div>
+      <div class="l">RAM:   [=         ]   7.0% (used 22920 bytes from 327680 bytes)</div>
+      <div class="l">Flash: [==        ]  24.3% (used 318049 bytes from 1310720 bytes)</div>
+      <div class="l ok">[SUCCESS]</div>
+    </div>
+    <div id="sv-fw-flag" class="clip" data-start="0" data-duration="3.8">Compile-only.<span>No boards built, no bench test, no range measured. Wiring diagrams in hardware/ are designs.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#sv-fw-title > *", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.06 }, 0.05);
+    tl.fromTo("#sv-fw-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.15);
+    tl.fromTo("#sv-fw-term .l", { opacity: 0 }, { opacity: 1, duration: 0.12, stagger: 0.14 }, 0.4);
+    tl.fromTo("#sv-fw-flag", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.6);
+    tl.to(["#sv-fw-title", "#sv-fw-term", "#sv-fw-flag"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 3.45);
+    window.__timelines["sv-firmware"] = tl;
+  </script>
+</template>

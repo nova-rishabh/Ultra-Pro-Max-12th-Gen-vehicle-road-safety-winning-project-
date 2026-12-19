@@ -1,0 +1,106 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-dist-title { position: absolute; left: 192px; top: 60px; }
+    #sv-dist-title .e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-dist-title .t { margin-top: 8px; font-size: 60px; font-weight: 700; letter-spacing: -0.04em; }
+    #sv-dist-chart { position: absolute; left: 192px; top: 250px; width: 960px; height: 560px; }
+    .sv-bar { position: absolute; bottom: 60px; width: 13px; border-radius: 3px 3px 0 0; transform-origin: 50% 100%; }
+    .sv-bar.off { background: #c7c7cc; }
+    .sv-bar.on { background: #0071e3; }
+    #sv-dist-axis { position: absolute; left: 0; right: 0; bottom: 59px; height: 2px; background: #aeaeb2; }
+    .sv-tick { position: absolute; bottom: 20px; font-size: 24px; color: #6e6e73; transform: translateX(-50%); }
+    #sv-dist-limit { position: absolute; bottom: 60px; top: 10px; width: 0; border-left: 3px dashed #ff3b30; }
+    #sv-dist-limit-l { position: absolute; top: 0; font-size: 24px; font-weight: 700; color: #ff3b30; white-space: nowrap; }
+    #sv-dist-xl { position: absolute; left: 0; bottom: -16px; font-size: 24px; color: #6e6e73; }
+    #sv-dist-legend { position: absolute; left: 0; top: -40px; font-size: 24px; color: #6e6e73; display: flex; gap: 26px; }
+    #sv-dist-legend i { display: inline-block; width: 18px; height: 18px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+    .sv-num { position: absolute; left: 1260px; width: 520px; }
+    .sv-num .k { font-size: 28px; font-weight: 700; }
+    .sv-num .v { font-size: 120px; line-height: 1.02; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+    .sv-num .r { font-size: 24px; color: #6e6e73; }
+    #sv-num-off { top: 250px; }
+    #sv-num-off .k, #sv-num-off .v { color: #8e8e93; }
+    #sv-num-on { top: 470px; }
+    #sv-num-on .k, #sv-num-on .v { color: #0071e3; }
+    #sv-dist-what { position: absolute; left: 1260px; top: 690px; width: 520px; font-size: 24px; line-height: 1.4; color: #1d1d1f; }
+    #sv-dist-note { position: absolute; left: 192px; top: 850px; width: 1560px; font-size: 24px; line-height: 1.45; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-dist" data-width="1920" data-height="1080">
+    <div id="sv-dist-title" class="clip" data-start="0" data-duration="13.2">
+      <div class="e">Simulation · the same traffic, sign off and sign on</div>
+      <div class="t">Speeds at the crossing</div>
+    </div>
+    <div id="sv-dist-chart" class="clip" data-start="0" data-duration="13.2" data-layout-allow-overflow>
+      <div id="sv-dist-legend"><span><i style="background:#c7c7cc"></i>Posted limit only</span><span><i style="background:#0071e3"></i>Radar sign on</span></div>
+      <div id="sv-dist-bars"></div>
+      <div id="sv-dist-axis"></div>
+      <div id="sv-dist-limit"><div id="sv-dist-limit-l">Limit 40 km/h</div></div>
+      <div id="sv-dist-ticks"></div>
+    </div>
+    <div id="sv-num-off" class="sv-num clip" data-start="0" data-duration="13.2">
+      <div class="k">Posted limit only</div><div class="v" id="sv-num-off-v">0%</div><div class="r" id="sv-num-off-r"></div>
+    </div>
+    <div id="sv-num-on" class="sv-num clip" data-start="0" data-duration="13.2">
+      <div class="k">Radar sign on</div><div class="v" id="sv-num-on-v">0%</div><div class="r" id="sv-num-on-r"></div>
+    </div>
+    <div id="sv-dist-what" class="clip" data-start="0" data-duration="13.2"></div>
+    <div id="sv-dist-note" class="clip" data-start="0" data-duration="13.2"></div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VIDEO, H = V.histogram, C = V.crossing;
+      const W = 960, PLOT_H = 470, X0 = 0;
+      const lo = H.edges[0], hi = H.edges[H.edges.length - 1];
+      const X = (kmh) => X0 + (kmh - lo) / (hi - lo) * W;
+      const ymax = Math.max(...H.off.share, ...H.on.share);
+      const bars = document.getElementById("sv-dist-bars");
+      const step = H.edges[1] - H.edges[0];
+      H.off.share.forEach((s, i) => {
+        for (const [key, dx] of [["off", 1], ["on", 15]]) {
+          const b = document.createElement("div");
+          b.className = "sv-bar " + key;
+          b.style.left = (X(H.edges[i]) + dx) + "px";
+          b.style.height = (PLOT_H * H[key].share[i] / ymax) + "px";
+          bars.appendChild(b);
+        }
+      });
+      const ticks = document.getElementById("sv-dist-ticks");
+      for (let k = lo; k <= hi; k += 10) {
+        const t = document.createElement("div");
+        t.className = "sv-tick"; t.style.left = X(k) + "px"; t.textContent = k;
+        ticks.appendChild(t);
+      }
+      const xl = document.createElement("div"); xl.id = "sv-dist-xl"; xl.textContent = ""; ticks.appendChild(xl);
+      document.getElementById("sv-dist-limit").style.left = X(40) + "px";
+      document.getElementById("sv-dist-limit-l").style.left = "10px";
+      const pct = (x) => x.toFixed(1) + "%";
+      document.getElementById("sv-num-off-r").textContent = `${pct(C.off.share_over.min)} to ${pct(C.off.share_over.max)} across ${C.off.seeds} seeds`;
+      document.getElementById("sv-num-on-r").textContent = `${pct(C.on.share_over.min)} to ${pct(C.on.share_over.max)} across ${C.on.seeds} seeds`;
+      document.getElementById("sv-dist-what").innerHTML =
+        `<b>Share above 40 km/h at the crossing</b>, read by the recheck radar (${Math.round(C.off.valid_share)}% of vehicles get a valid reading). Mean speed ${C.off.mean_kmh} → ${C.on.mean_kmh} km/h.`;
+      document.getElementById("sv-dist-note").textContent =
+        `Simulation, placeholder traffic, ${C.on.seeds} seeds × 60 min. Assumed: ${Math.round(C.response * 100)}% of warned drivers slow (20%: ${pct(C.on_at_20)}; 50%: ${pct(C.on_at_50)}). ` +
+        `Optimistic: real signs cut the share 5 mph+ over by 12 to 28% (Hallmark, 2014).`;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sv-dist-title > *", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.1);
+      tl.fromTo(["#sv-dist-axis", "#sv-dist-ticks", "#sv-dist-legend"], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.3);
+      tl.fromTo("#sv-dist-limit", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.6);
+      tl.fromTo(".sv-bar.off", { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: "power3.out", stagger: 0.015 }, 0.6);
+      const counter = (id, to, at) => {
+        const o = { v: 0 }, el = document.getElementById(id);
+        tl.fromTo(o, { v: 0 }, { v: to, duration: 1.3, ease: "power2.out", onUpdate: () => { el.textContent = o.v.toFixed(1) + "%"; } }, at);
+      };
+      tl.fromTo("#sv-num-off", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.4);
+      counter("sv-num-off-v", C.off.share_over.mean, 1.4);
+      tl.fromTo(".sv-bar.on", { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: "power3.out", stagger: 0.015 }, 4.9);
+      tl.fromTo("#sv-num-on", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.0);
+      counter("sv-num-on-v", C.on.share_over.mean, 5.0);
+      tl.fromTo("#sv-dist-what", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.5);
+      tl.fromTo("#sv-dist-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 7.0);
+      tl.to(["#sv-dist-title", "#sv-dist-chart", ".sv-num", "#sv-dist-what", "#sv-dist-note"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 12.8);
+      window.__timelines["sv-dist"] = tl;
+    })();
+  </script>
+</template>

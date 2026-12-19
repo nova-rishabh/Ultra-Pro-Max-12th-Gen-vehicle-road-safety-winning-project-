@@ -1,0 +1,11 @@
+# Everything except SUMO: tests that need SUMO skip, the results site builds from the committed
+# results/ files, and sim/radio_load.py runs. For the full set use requirements.txt.
+opencv-python==5.1.0.95
+numpy==2.4.6
+pandas==3.1.2
+matplotlib==3.11.2
+streamlit==1.68.0
+altair==6.4.0
+pyarrow==23.0.1
+pydeck==0.9.4
+pytest==9.2.0

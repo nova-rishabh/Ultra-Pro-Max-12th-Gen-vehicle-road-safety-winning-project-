@@ -1,0 +1,83 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-rc-title { position: absolute; left: 192px; top: 60px; }
+    #sv-rc-title .e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-rc-title .t { margin-top: 8px; font-size: 60px; font-weight: 700; letter-spacing: -0.04em; }
+    .sv-rc-col { position: absolute; top: 260px; width: 700px; }
+    #sv-rc-left { left: 192px; }
+    #sv-rc-right { left: 1030px; }
+    .sv-rc-col .h { font-size: 30px; font-weight: 700; letter-spacing: -0.015em; }
+    .sv-rc-col .h small { display: block; margin-top: 6px; font-size: 24px; font-weight: 400; color: #6e6e73; letter-spacing: 0; }
+    .sv-rc-row { margin-top: 40px; }
+    .sv-rc-row .k { font-size: 24px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
+    .sv-rc-row .k b { font-size: 64px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .sv-rc-track { margin-top: 10px; height: 18px; width: 700px; border-radius: 9px; background: #f5f5f7; overflow: hidden; }
+    .sv-rc-fill { height: 100%; width: 0; border-radius: 9px; }
+    .sv-rc-row .r { margin-top: 8px; font-size: 24px; color: #6e6e73; }
+    #sv-rc-off .k b { color: #8e8e93; }
+    #sv-rc-off .sv-rc-fill { background: #c7c7cc; }
+    #sv-rc-on .k b { color: #0071e3; }
+    #sv-rc-on .sv-rc-fill { background: #0071e3; }
+    #sv-rc-stack { margin-top: 44px; display: flex; height: 64px; width: 700px; border-radius: 12px; overflow: hidden; }
+    #sv-rc-stack div { height: 100%; }
+    #sv-rc-legend { margin-top: 22px; font-size: 23px; line-height: 1.7; }
+    #sv-rc-legend i { display: inline-block; width: 18px; height: 18px; border-radius: 4px; margin-right: 10px; vertical-align: -2px; }
+    #sv-rc-wrong { margin-top: 26px; font-size: 26px; line-height: 1.35; font-weight: 600; }
+    #sv-rc-wrong b { color: #ff3b30; }
+    #sv-rc-note { position: absolute; left: 192px; top: 880px; width: 1540px; font-size: 24px; line-height: 1.45; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-recheck" data-width="1920" data-height="1080">
+    <div id="sv-rc-title" class="clip" data-start="0" data-duration="12.2">
+      <div class="e">Part B · recheck at the crossing · simulation</div>
+      <div class="t">Did the warning work?</div>
+    </div>
+    <div id="sv-rc-left" class="sv-rc-col clip" data-start="0" data-duration="12.2">
+      <div class="h">Primary: every vehicle, no identity<small>Share above 40 km/h, sign switched on and off in 10-minute windows</small></div>
+      <div class="sv-rc-row" id="sv-rc-off"><div class="k">Sign-off windows <b id="sv-rc-off-v">0%</b></div><div class="sv-rc-track"><div class="sv-rc-fill"></div></div><div class="r" id="sv-rc-off-r"></div></div>
+      <div class="sv-rc-row" id="sv-rc-on"><div class="k">Sign-on windows <b id="sv-rc-on-v">0%</b></div><div class="sv-rc-track"><div class="sv-rc-fill"></div></div><div class="r" id="sv-rc-on-r"></div></div>
+    </div>
+    <div id="sv-rc-right" class="sv-rc-col clip" data-start="0" data-duration="12.2">
+      <div class="h">Secondary: matching single vehicles<small>Sign A to recheck B by arrival time, per run, sign-on windows</small></div>
+      <div id="sv-rc-stack"><div id="sv-rc-s-conf" style="background:#0071e3"></div><div id="sv-rc-s-amb" style="background:#c7c7cc"></div><div id="sv-rc-s-un" style="background:#1d1d1f"></div></div>
+      <div id="sv-rc-legend"></div>
+      <div id="sv-rc-wrong"></div>
+    </div>
+    <div id="sv-rc-note" class="clip" data-start="0" data-duration="12.2"></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.VIDEO.recheck;
+      const pct = (x) => x.toFixed(1) + "%";
+      document.getElementById("sv-rc-off-r").textContent = `${pct(R.off.share_over.min)} to ${pct(R.off.share_over.max)} across 10 seeds · mean ${R.off.mean_kmh} km/h`;
+      document.getElementById("sv-rc-on-r").textContent = `${pct(R.on.share_over.min)} to ${pct(R.on.share_over.max)} across 10 seeds · mean ${R.on.mean_kmh} km/h`;
+      const on = R.on, tot = on.confident + on.ambiguous + on.unmatched;
+      document.getElementById("sv-rc-s-conf").style.width = (700 * on.confident / tot) + "px";
+      document.getElementById("sv-rc-s-amb").style.width = (700 * on.ambiguous / tot) + "px";
+      document.getElementById("sv-rc-s-un").style.width = (700 * on.unmatched / tot) + "px";
+      document.getElementById("sv-rc-legend").innerHTML =
+        `<span><i style="background:#0071e3"></i>${on.confident} confident</span> &nbsp; ` +
+        `<span><i style="background:#c7c7cc"></i>${on.ambiguous} ambiguous</span> &nbsp; ` +
+        `<span><i style="background:#1d1d1f"></i>${on.unmatched} unmatched</span>`;
+      document.getElementById("sv-rc-wrong").innerHTML =
+        `<b>${pct(on.wrong_share)}</b> of confident matches join two different vehicles. No claim rests on them.`;
+      document.getElementById("sv-rc-note").textContent =
+        "Simulation, placeholder traffic, 10 seeds × 60 min; readings in the first 60 s after each switch left out. Source: results/recheck.csv.";
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sv-rc-title > *", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.1);
+      tl.fromTo("#sv-rc-left .h", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.6);
+      const bar = (row, v, at) => {
+        const rowEl = document.getElementById(row), el = document.getElementById(row + "-v"), o = { v: 0 };
+        tl.fromTo(rowEl, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
+        tl.fromTo(rowEl.querySelector(".sv-rc-fill"), { width: 0 }, { width: (7 * v) + "px", duration: 1.1, ease: "power2.out" }, at);
+        tl.fromTo(o, { v: 0 }, { v, duration: 1.1, ease: "power2.out", onUpdate: () => { el.textContent = o.v.toFixed(1) + "%"; } }, at);
+      };
+      bar("sv-rc-off", R.off.share_over.mean, 3.9);
+      bar("sv-rc-on", R.on.share_over.mean, 6.0);
+      tl.fromTo("#sv-rc-right > *", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.15 }, 8.0);
+      tl.fromTo("#sv-rc-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.0);
+      tl.to(["#sv-rc-title", ".sv-rc-col", "#sv-rc-note"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 11.8);
+      window.__timelines["sv-recheck"] = tl;
+    })();
+  </script>
+</template>

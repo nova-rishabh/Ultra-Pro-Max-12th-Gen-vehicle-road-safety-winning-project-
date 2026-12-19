@@ -1,11 +1,10 @@
+# Python 3.11 or newer. Tested versions; install with: pip install -r requirements.txt
+-r requirements-core.txt
+# SUMO 1.29.0 (about 1.4 GB download). sumo-data and sumolib are pinned too: sumo-data 1.29.0.1
+# ships a libFOX that the eclipse-sumo 1.29.0 binaries cannot load, which breaks libsumo and
+# netconvert on a fresh install.
 eclipse-sumo==1.29.0
 libsumo==1.29.0
 traci==1.29.0
-opencv-python==5.1.0.95
-numpy==2.4.6
-pandas==3.1.2
-matplotlib==3.11.2
-streamlit==1.68.0
-pyarrow==23.0.1
-pydeck==0.9.4
-pytest==9.2.0
+sumolib==1.29.0
+sumo-data==1.29.0

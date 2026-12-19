@@ -1,0 +1,35 @@
+<section class="slide">
+  <style>
+    .r-wrap { display:flex; gap:56px; margin-top:44px; align-items:flex-start; }
+    .r-chart { flex:none; }
+    .r-side { flex:1; padding-top:8px; }
+    .r-pair { display:flex; align-items:baseline; gap:16px; white-space:nowrap; }
+    .r-pair .from { font-size:80px; font-weight:800; color:var(--tertiary); letter-spacing:-0.045em; }
+    .r-pair .to { font-size:80px; font-weight:800; color:var(--blue); letter-spacing:-0.045em; }
+    .r-pair svg { align-self:center; }
+    .r-cap { font-size:25px; color:var(--secondary); line-height:1.4; margin-top:10px; }
+    .r-stats { margin-top:40px; border-top:2px solid var(--grid); }
+    .r-stats div { display:flex; justify-content:space-between; font-size:27px; padding:20px 0; border-bottom:2px solid var(--grid); }
+    .r-stats span:last-child { font-weight:700; }
+    .r-warn { margin-top:32px; font-size:22px; line-height:1.45; color:var(--secondary); }
+    .r-warn b { color:var(--ink); }
+  </style>
+  <div class="eyebrow">Measurable outcome · simulation</div>
+  <h1>Fewer drivers cross over the limit.</h1>
+  <div class="r-wrap">
+    <div class="r-chart">{{hist_svg}}</div>
+    <div class="r-side">
+      <div class="r-pair"><span class="from">{{off_share}}</span>
+        <svg width="56" height="40" viewBox="0 0 56 40"><path d="M2 20 H46 M32 6 L48 20 L32 34" stroke="#AEAEB2" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="to">{{on_share}}</span></div>
+      <div class="r-cap">of vehicles above 40 km/h at the crossing. Same traffic replayed: posted limit only, then the sign on.</div>
+      <div class="r-stats">
+        <div><span>Mean speed</span><span>{{off_mean}} to {{on_mean}} km/h</span></div>
+        <div><span>85th percentile</span><span>{{off_p85}} to {{on_p85}} km/h</span></div>
+        <div><span>Range over 10 runs, sign on</span><span>{{on_share_lo}} to {{on_share_hi}}</span></div>
+      </div>
+      <div class="r-warn"><b>Read it as optimistic.</b> At 22 curve sites, speed signs cut the share of drivers 5 mph or more over by 12 to 28% (Hallmark, 2014). This model cuts the share over the limit by about 30%.</div>
+    </div>
+  </div>
+  <div class="footer"><span class="pill sim">Simulation</span><span>NH-503, placeholder traffic, no in-car receivers, 10 runs. Assumed: 30% of warned drivers slow to 36 to 40 km/h (NHTSA). results/crossing.csv</span><span class="page">__PAGE__</span></div>
+</section>

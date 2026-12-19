@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 980" width="1240" height="980" role="img"><title>VehiLink radar sign unit wiring diagram, design not yet built</title>
+<rect width="1240" height="980" fill="#FFFFFF"/>
+<text x="40" y="52" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#1D1D1F" text-anchor="start">VehiLink radar sign unit: wiring</text>
+<text x="40" y="80" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">firmware/sign/src/main.cpp · one per site · the recheck unit is the same box without the panel and display</text>
+<rect x="900" y="30" width="300" height="34" rx="17" fill="#FFF4E5"/>
+<text x="1050.0" y="52" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#B25000" text-anchor="middle">DESIGN, NOT YET BUILT</text>
+<rect x="500" y="130" width="240" height="410" rx="16" fill="#1D1D1F"/>
+<text x="620.0" y="160" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">ESP32 DevKit (38-pin)</text>
+<text x="620.0" y="178" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#AEAEB2" text-anchor="middle">pins grouped by function, not board order</text>
+<circle cx="500" cy="208" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="212.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">5V (VIN)</text>
+<circle cx="500" cy="242" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="246.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">3V3</text>
+<circle cx="500" cy="276" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="280.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">GND</text>
+<circle cx="500" cy="310" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="314.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">GPIO16 RX2</text>
+<circle cx="500" cy="344" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="348.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">GPIO17 TX2</text>
+<circle cx="500" cy="378" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="382.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">GPIO13</text>
+<circle cx="500" cy="412" r="4.5" fill="#FFFFFF"/>
+<text x="512" y="416.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="start">GPIO14</text>
+<circle cx="740" cy="208" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="212.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">3V3</text>
+<circle cx="740" cy="242" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="246.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GND</text>
+<circle cx="740" cy="276" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="280.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO5 NSS</text>
+<circle cx="740" cy="310" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="314.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO18 SCK</text>
+<circle cx="740" cy="344" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="348.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO23 MOSI</text>
+<circle cx="740" cy="378" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="382.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO19 MISO</text>
+<circle cx="740" cy="412" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="416.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO33 DIO1</text>
+<circle cx="740" cy="446" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="450.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO32 RESET</text>
+<circle cx="740" cy="480" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="484.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO27 BUSY</text>
+<circle cx="740" cy="514" r="4.5" fill="#FFFFFF"/>
+<text x="728" y="518.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="end">GPIO26</text>
+<rect x="50" y="130" width="260" height="170" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="66" y="156" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">HLK-LD2451 radar</text>
+<text x="66" y="175" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">24 GHz, UART 115200</text>
+<text x="66" y="191" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">Firmware reads a stand-in text</text>
+<text x="66" y="207" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">format; binary parser not written</text>
+<circle cx="310" cy="220" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="224.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">5V</text>
+<circle cx="310" cy="242" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="246.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">GND</text>
+<circle cx="310" cy="264" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="268.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">TX</text>
+<circle cx="310" cy="286" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="290.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">RX</text>
+<path d="M 310 220 L 360 220 L 360 208 L 500 208" fill="none" stroke="#D70015" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 310 242 L 380 242 L 380 276 L 500 276" fill="none" stroke="#1D1D1F" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 310 264 L 400 264 L 400 310 L 500 310" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 310 286 L 420 286 L 420 344 L 500 344" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="50" y="330" width="260" height="150" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="66" y="356" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">TM1637 4-digit display</text>
+<text x="66" y="375" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">Shows the driver&#x27;s speed</text>
+<circle cx="310" cy="390" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="394.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">VCC</text>
+<circle cx="310" cy="412" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="416.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">GND</text>
+<circle cx="310" cy="434" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="438.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">CLK</text>
+<circle cx="310" cy="456" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="300" y="460.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="end">DIO</text>
+<path d="M 310 390 L 440 390 L 440 242 L 500 242" fill="none" stroke="#D70015" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 310 412 L 460 412 L 460 276 L 500 276" fill="none" stroke="#1D1D1F" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="460" cy="276" r="4" fill="#1D1D1F"/>
+<path d="M 310 434 L 470 434 L 470 378 L 500 378" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 310 456 L 485 456 L 485 412 L 500 412" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="930" y="130" width="270" height="370" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="946" y="156" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Core1262-HF (SX1262 LoRa)</text>
+<text x="946" y="175" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">866 MHz, SF7, 125 kHz, 14 dBm</text>
+<text x="946" y="191" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">VSPI bus · RadioLib</text>
+<circle cx="930" cy="208" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="212.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">VCC</text>
+<path d="M 740 208 L 930 208" fill="none" stroke="#D70015" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="242" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="246.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">GND</text>
+<path d="M 740 242 L 930 242" fill="none" stroke="#1D1D1F" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="276" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="280.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">NSS</text>
+<path d="M 740 276 L 930 276" fill="none" stroke="#8E44AD" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="310" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="314.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">SCK</text>
+<path d="M 740 310 L 930 310" fill="none" stroke="#8E44AD" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="344" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="348.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">MOSI</text>
+<path d="M 740 344 L 930 344" fill="none" stroke="#8E44AD" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="378" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="382.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">MISO</text>
+<path d="M 740 378 L 930 378" fill="none" stroke="#8E44AD" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="412" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="416.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">DIO1</text>
+<path d="M 740 412 L 930 412" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="446" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="450.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">RESET</text>
+<path d="M 740 446 L 930 446" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="930" cy="480" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="484.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">BUSY</text>
+<path d="M 740 480 L 930 480" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="930" y="530" width="270" height="190" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="946" y="556" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">&quot;SLOW DOWN&quot; LED panel</text>
+<text x="946" y="575" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">12 V panel, switched on the low side</text>
+<text x="946" y="591" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">by a logic-level N-MOSFET</text>
+<text x="946" y="607" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">(gate resistor and pull-down:</text>
+<text x="946" y="623" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">standard practice, not specified)</text>
+<circle cx="930" cy="650" r="4.5" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.5"/>
+<text x="940" y="654.5" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">MOSFET gate</text>
+<path d="M 740 514 L 800 514 L 800 650 L 930 650" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="1185" y="685" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#C25E00" text-anchor="end">Panel +  ← 12 V rail</text>
+<text x="1185" y="703" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1D1D1F" text-anchor="end">Panel −  → MOSFET drain; source → GND</text>
+<rect x="50" y="790" width="200" height="76" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="66" y="816" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">20 W 12 V solar panel</text>
+<text x="66" y="835" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">revised 19 Dec</text>
+<rect x="300" y="790" width="200" height="76" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="316" y="816" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Charge controller</text>
+<text x="316" y="835" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">not priced yet</text>
+<rect x="550" y="790" width="200" height="76" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="566" y="816" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">12 V battery, 10 Ah+</text>
+<text x="566" y="835" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">lead-acid, size TBD</text>
+<rect x="800" y="790" width="200" height="76" rx="14" fill="#F5F5F7" stroke="#AEAEB2" stroke-width="1.2"/>
+<text x="816" y="816" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">12 V to 5 V buck</text>
+<text x="816" y="835" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">not priced yet</text>
+<path d="M 250 828 L 300 828" fill="none" stroke="#C25E00" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 500 828 L 550 828" fill="none" stroke="#C25E00" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 750 828 L 800 828" fill="none" stroke="#C25E00" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M 650 790 L 650 760 L 1215 760 L 1215 720" fill="none" stroke="#C25E00" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="1000" y="754" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#C25E00" text-anchor="start">12 V rail to the panel</text>
+<path d="M 900 790 L 900 745 L 330 745 L 330 208 L 500 208" fill="none" stroke="#D70015" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="330" cy="208" r="4" fill="#D70015"/>
+<text x="340" y="739" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#D70015" text-anchor="start">5 V to ESP32 VIN and radar</text>
+<line x1="50" y1="905" x2="76" y2="905" stroke="#D70015" stroke-width="3"/>
+<text x="84" y="909.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#6E6E73" text-anchor="start">3.3 V / 5 V</text>
+<line x1="240" y1="905" x2="266" y2="905" stroke="#C25E00" stroke-width="3"/>
+<text x="274" y="909.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#6E6E73" text-anchor="start">12 V</text>
+<line x1="430" y1="905" x2="456" y2="905" stroke="#1D1D1F" stroke-width="3"/>
+<text x="464" y="909.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#6E6E73" text-anchor="start">Ground</text>
+<line x1="620" y1="905" x2="646" y2="905" stroke="#0071E3" stroke-width="3"/>
+<text x="654" y="909.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#6E6E73" text-anchor="start">Signal / UART / GPIO</text>
+<line x1="810" y1="905" x2="836" y2="905" stroke="#248A3D" stroke-width="3"/>
+<text x="844" y="909.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#6E6E73" text-anchor="start">I2C</text>
+<line x1="1000" y1="905" x2="1026" y2="905" stroke="#8E44AD" stroke-width="3"/>
+<text x="1034" y="909.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" fill="#6E6E73" text-anchor="start">SPI</text>
+<text x="50" y="935" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Pins from the firmware: radar UART2 on 16/17, TM1637 on 13/14, SX1262 new Module(5, 33, 32, 27) on VSPI, panel MOSFET on 26.</text>
+<text x="50" y="953" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Compile-only: no parts in hand, untested on boards, no build photos. Grounds are common. Power: final sizes after a 24-hour load measurement.</text>
+</svg>
