@@ -1,6 +1,6 @@
 # Pilot plan: one rural highway crossing
 
-A proposal for the first field trial of VehiLink's radar sign (A) and recheck unit (B), written 19 Dec 2026 (FINAL_PLAN item C3). **Nothing here has been done.** No hardware has been built; the firmware compiles but is untested on boards. Every result quoted below is a **simulation result** with placeholder traffic. The pilot measures crossing speeds. It does not issue fines, read FASTag or identify anyone, and it makes no claim about crashes.
+A proposal for the first field trial of VehiLink's radar sign (A) and recheck unit (B), written 19 Dec 2026 (FINAL_PLAN item C3). **The field pilot has not started.** The [two-board ESP-NOW bench test](../results/README.md) used dedicated sketches. The complete roadside units are unbuilt. Crossing results below come from **simulation with placeholder traffic**. The pilot measures crossing speeds. It does not issue fines, read FASTag or identify anyone, and it makes no claim about crashes.
 
 The staged method, the decision rule and the ways the numbers can mislead are in [STUDY_PROTOCOL.md](STUDY_PROTOCOL.md). This page adds who approves, where, how the sign is switched, what is measured and what one site costs.
 

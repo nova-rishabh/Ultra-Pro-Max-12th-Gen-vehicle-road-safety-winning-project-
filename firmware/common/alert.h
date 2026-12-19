@@ -105,7 +105,7 @@ inline float angleBetween(float a, float b) { float d = fmodf(a - b + 540.0f, 36
 // Same rule as velink.messages.relevance. `me` is null when the box has no GNSS fix.
 inline Relevance relevance(const Place* hazard, const Place* me, float radiusM, float coneDeg) {
   if (!hazard || !me || !(hazard->flags & FLAG_GNSS_POSITION) || !(me->flags & FLAG_GNSS_POSITION)) return UNVERIFIED;
-  const double R = 6371000.0, D = M_PI / 180.0;
+  const double R = 6371000.0, D = acos(-1.0) / 180.0;  // M_PI is optional in standard C++.
   double la1 = me->lat * D, la2 = hazard->lat * D, dla = la2 - la1, dlo = (hazard->lon - me->lon) * D;
   double h = sin(dla / 2) * sin(dla / 2) + cos(la1) * cos(la2) * sin(dlo / 2) * sin(dlo / 2);
   double dist = 2 * R * asin(fmin(1.0, sqrt(h)));
