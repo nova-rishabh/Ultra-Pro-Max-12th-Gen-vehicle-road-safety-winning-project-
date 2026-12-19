@@ -69,6 +69,14 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - NumPy 2.4.6, BSD 3-Clause: random numbers and maths in the simulation (numpy.org).
 - Matplotlib 3.11.2, Matplotlib licence (PSF-based): experiment charts in `results/` (matplotlib.org).
 - pytest 9.2.0, MIT: tests (pytest.org).
+- Added 19 Dec (reproducibility pass), completing the list above:
+  - Python 3.11 (PSF licence). SUMO's companion packages `sumolib` 1.29.0 and `sumo-data` 1.29.0 (EPL-2.0 or GPL-2.0-or-later), pinned in `requirements.txt` (`requirements-core.txt` holds everything except SUMO).
+  - PyArrow 23.0.1, Apache 2.0: table transfer for Streamlit. Altair 6.4.0 is now pinned directly.
+  - Vega, Vega-Lite and Vega-Embed (BSD 3-Clause, loaded from cdn.jsdelivr.net): render the Altair charts on the static results site (`dashboard/static_site.py`).
+  - HyperFrames 0.10.43 (HeyGen), Apache 2.0, run with `npx`: renders the crossing animation in `animation/`. GSAP 3.15.0 (GreenSock standard "no charge" licence, loaded from cdn.jsdelivr.net): the animation's timeline. Node.js and its built-in test runner: `phone/rules.test.mjs`. FFmpeg (LGPL/GPL, system install): `sim/replay_video.py`.
+  - Inter font (Rasmus Andersson), SIL Open Font License 1.1, from Google Fonts: the dashboard, results site and simulator. Charts in `results/` use Noto Sans (SIL OFL 1.1) when installed, else DejaVu Sans (Bitstream Vera licence, bundled with Matplotlib).
+  - PlatformIO platform `espressif32@6.9.0` (Apache 2.0) and the exact library versions the firmware compiles with: Adafruit SSD1306 2.5.18, Adafruit GFX Library 1.13.0 (both BSD), RadioLib 7.8.1 (MIT), `smougenot/TM1637` (TM1637Display by Avishay Orpaz, LGPL-3.0).
+  - This repository's own code is MIT-licensed (`LICENSE`). The OpenStreetMap extracts and the SUMO networks built from them stay under the ODbL.
 
 ## ESP32 retrofit in the pitch deck
 
