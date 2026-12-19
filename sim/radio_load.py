@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_config()["radio_load"]
     p = argparse.ArgumentParser(description="ESP-NOW load and LoRa duty cycle (FINAL_PLAN M4).")
-    p.add_argument("--seeds", type=int, default=3)
+    p.add_argument("--seeds", type=int, default=5)
     p.add_argument("--jobs", type=int, default=max(1, (mp.cpu_count() or 2) - 1))
     opts = p.parse_args(argv)
     tasks = [(n, m, s) for n in cfg["vehicles"] for m in range(len(MODES)) for s in range(1, opts.seeds + 1)]

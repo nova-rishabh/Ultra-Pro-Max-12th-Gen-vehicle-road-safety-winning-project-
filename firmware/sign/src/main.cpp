@@ -26,7 +26,7 @@ constexpr uint8_t PIN_RADAR_RX = 16, PIN_RADAR_TX = 17;
 // One warning per approach: re-arm only after the measure zone has been empty this long. The stand-in
 // text format has no target IDs, so a vehicle following within 3 s is missed; the LD2451 parser should use them.
 constexpr uint32_t REARM_MS = 3000;
-constexpr float DUTY_CYCLE = 0.01;         // DoT G.S.R. 853(E) Table I: at most 1% of the time on air
+constexpr float DUTY_CYCLE = 0.01;         // our own limit, the stricter of G.S.R. 853(E) Tables I and II (docs/SOURCES.md); no adaptive power control yet
 constexpr uint32_t AIRTIME_WINDOW_MS = 3600000;  // judged over an hour
 // SX1262 on the VSPI bus: NSS, DIO1, RESET, BUSY
 SX1262 radio = new Module(5, 33, 32, 27);

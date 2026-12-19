@@ -548,10 +548,10 @@ def run(scenario: str, seed: int, minutes: float | None = None, overrides: dict[
 
 def warn_placeholders(traffic: dict[str, Any], scen: dict[str, Any]) -> None:
     if traffic["source"] == "placeholder":
-        print("WARNING: placeholder traffic in sim/scenarios/traffic.toml. Results are not for the README.",
+        print("WARNING: placeholder traffic in sim/scenarios/traffic.toml. Label any result from this run as placeholder traffic.",
               file=sys.stderr)
     if scen.get("placeholder_network"):
-        print("WARNING: placeholder road network (task T03 not done). Results are not for the README.",
+        print("WARNING: placeholder road network (task T03 not done). Label any result from this run as a placeholder road.",
               file=sys.stderr)
 
 

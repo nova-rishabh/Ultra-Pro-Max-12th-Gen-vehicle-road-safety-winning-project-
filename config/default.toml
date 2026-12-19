@@ -61,7 +61,7 @@ sign_unit = "U1"          # design: the radar sign
 recheck_unit = "U2"       # design: the second sensor at the crossing, stretch.gap_m after the sign; it has no sign
 window_s = 600.0          # design (pilot protocol): length of each sign-on or sign-off window
 guard_s = 60.0            # design: readings this soon after a switch count in no window (250 m at 15 km/h takes 60 s)
-compliance = 0.3          # assumption, chosen so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed 2 to 4 mph (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph over by 12 to 28% (Hallmark, Iowa State, 2014)
+compliance = 0.3          # assumption, chosen so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed 2 to 4 mph (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph or more over by 12 to 20% at the curve start, 20 to 28% at its centre (Hallmark, Iowa State, 2014)
 compliance_range = [0.2, 0.5]   # sensitivity: about 1.8 and 4.9 km/h lower mean at the crossing
 
 [match]
@@ -110,7 +110,7 @@ tdma_slots = 200          # design: time-slot mode, slots per frame; each vehicl
 tdma_send_p = 0.5         # design: in its own slot a vehicle sends with this probability, so two sharing a slot can't collide forever
 lora_alert_bytes = 16     # design: sign-unit alert over LoRa (14-byte header + 2-byte payload)
 lora_sfs = [7, 8, 9, 10, 11, 12]
-duty_cycle = 0.01         # DoT G.S.R. 853(E), 10 Dec 2021, Table I (non-specific short-range devices, 25 mW e.r.p.): 1% duty cycle
+duty_cycle = 0.01         # our own limit: DoT G.S.R. 853(E), 10 Dec 2021, Table I gives 1% (Table II 2.5%, but needs adaptive power control); see docs/SOURCES.md
 duty_cycle_table2 = 0.025 # same rule, Table II (data acquisition incl. traffic lights, 500 mW e.r.p. with power control): 2.5% for a non-access-point device
 
 [sim]

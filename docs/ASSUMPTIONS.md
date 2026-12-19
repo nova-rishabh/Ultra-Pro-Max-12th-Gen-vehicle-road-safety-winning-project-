@@ -36,7 +36,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Wrong-way minimum speed | 5 km/h | | Assumption |
 | Driver slow-down time | 4 s, to limit x U(0.9, 1.0) | | Assumption (only used to test our measurement) |
 | LoRa retries and backoff | 3 retries, 2 s apart | | Design choice |
-| LoRa duty-cycle limit | 1% (25 mW e.r.p.) | 2.5% with Table II | DoT G.S.R. 853(E), 10 Dec 2021, Table I (non-specific short-range devices); Table II (data acquisition, 500 mW e.r.p. with power control) allows 2.5%. Used in sim/radio_load.py |
+| LoRa duty-cycle limit | 1%, our own limit | 2.5% with Table II | DoT G.S.R. 853(E), 10 Dec 2021. Table I (non-specific SRDs) gives 25 mW e.r.p. and 1% but expects FHSS with ≤ 50 kHz over 58 or more hop channels, which our 125 kHz single-channel LoRa is not. Table II (tracking, tracing and data acquisition; covers traffic-light actuators) gives 500 mW e.r.p., ≤ 200 kHz and 2.5% (10% for network access points) but requires adaptive power control, which the firmware lacks. Both rows quoted in SOURCES.md. Used in sim/radio_load.py |
 | Traffic volume and mix | from our road video | volume x1 and x2 | Our own count |
 | Traffic speeds | from our road video | | Our own measurement |
 | Video: MOG2 background history | 500 frames | | Assumption; OpenCV default |
@@ -73,7 +73,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Parameter | Value | Range | Source |
 |---|---|---|---|
 | Crossing run layout | sign unit at 250 m, recheck unit 250 m later at the crossing, no FASTag | | Design (FINAL_PLAN M2) on the NH-503 village road |
-| Driver response to the radar sign | 30% of warned drivers slow to 90 to 100% of the limit | 20% and 50% | Assumption set so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed by 2 to 4 mph at the sign (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph over by 12 to 28% (Hallmark, Iowa State, 2014). 20% and 50% give 1.8 and 4.9 km/h. Labelled on every chart |
+| Driver response to the radar sign | 30% of warned drivers slow to 90 to 100% of the limit | 20% and 50% | Assumption set so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed by 2 to 4 mph at the sign (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph or more over by 12 to 20% at the start of the curve and 20 to 28% at its centre (Hallmark, Iowa State, 2014, Table 3). In our model each responding driver slows all the way to 90 to 100% of the limit, so the share above the limit falls about 30% (77.3% to 53.7%), more than this published range. 20% and 50% give 1.8 and 4.9 km/h. Labelled on every chart |
 | Sign-on and sign-off windows | 10 minutes each, alternating, first state drawn from the seed | | Design, as a pilot would randomise them |
 | Guard after a switch | 60 s: readings then count in no window | | Design: 250 m at 15 km/h |
 | Confident individual match | a time match (no tag, unambiguous) | | Design (FINAL_PLAN M3); ambiguous and unmatched counted apart |

@@ -38,13 +38,14 @@ India's draft rule (3 Aug 2026) fits V2V radios in newly made vehicles from 1 Oc
 
 ## 4. Setup and run
 
-Tested on Linux with Python 3.11. SUMO installs from pip (about 1.4 GB). Run every command from the repository root.
+Tested on Linux (Arch, Python 3.11) and Windows 11 (Python 3.11, Node 24, fresh clone, checked by Rishabh on 18 Dec). SUMO installs from pip (about 1.4 GB). Run every command from the repository root.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                             # 210 pass, 1 skipped
+pytest                             # 210 pass, 1 skipped (Linux, 19 Dec); the phone check needs Node
+node --test phone/rules.test.mjs   # 22 pass; give the file, Node 24 on Windows will not take a folder
 ```
 
 Reproduce every result in section 6 (a few minutes on 12 threads):
@@ -81,7 +82,12 @@ Firmware (compiles; untested on boards): `pio run -d firmware/retrofit` and `pio
 
 Priced parts: retrofit box ₹606 (₹892 with GNSS); sign unit ₹4,139; recheck unit ₹3,549. Enclosures, mounting, the charge controller, calibration and upkeep are not priced yet.
 
-**Radio rules.** We use 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021). As a non-specific short-range device (Table I), a unit may transmit at 25 mW e.r.p. for at most 1% of the time.
+**Radio rules.** We use 865 to 867 MHz under DoT G.S.R. 853(E) (10 Dec 2021, gazette copy on thc.nic.in). Neither of its two closest rows fits our 125 kHz single-channel LoRa cleanly:
+
+- Table I, Non-Specific Short Range Devices, 865-868 MHz: "25 mW e.r.p." | "Duty cycle limit : 1%" | "FHSS; Maximum occupied bandwidth ≤ 50 kHz for 58 or more hop channels". Our LoRa does not hop and is wider than 50 kHz.
+- Table II, Tracking, Tracing and Data Acquisition Devices, 865-868 MHz: "500 mW e.r.p." | "Adaptive Power Control (APC) required and the following Duty Cycle restrictions: Duty cycle ≤ 10% for network access points; ≤ 2.5% otherwise" | "≤ 200 kHz". Its note covers "actuators (controlling devices such as street or traffic lights, etc.)", which fits a sign unit better, but it requires adaptive power control and our firmware has none.
+
+We keep 1% as our own limit (the stricter of the two) and transmit at 14 dBm. Which row applies, and adding adaptive power control, must be settled before a pilot.
 
 ## 6. Results
 
@@ -98,6 +104,8 @@ All results are **simulation results**. The traffic results use ten seeds of 60 
 
 The share with the sign on depends on the assumed driver response. With 20% of warned drivers slowing it is 62.3%; with 50% it is 39.8%. The recheck sensor's figure stays within 4 points of the true share in every case, so the measurement holds even when the response is uncertain.
 
+**This drop is larger than published signs achieve.** The response rate is tuned to the published fall in mean speed (about 3 km/h), but in the model every driver who responds slows all the way to 90 to 100% of the limit. So the share above the limit falls by about 30% (77.3% to 53.7%), while Hallmark's 22 curve sites saw the share 5 mph or more over fall by 12 to 20% at the start of the curve and 20 to 28% at its centre (Iowa State, 2014). Read the sign-on share as optimistic.
+
 ![Crossing replay](results/crossing.png)
 
 **Recheck by windows** (`results/recheck.csv`). One run per seed alternates the sign on and off. All vehicles: share above the limit 53.3% in sign-on windows (49.0 to 60.2) against 78.6% in sign-off windows (75.3 to 81.7). Mean speed 43.2 against 47.3 km/h. **Individual matching is weak**, which is why it is only the secondary result. In sign-on windows the units averaged 156 confident matches, 132 ambiguous and 42 unmatched per run. Of the confident matches, 57 (37%) joined two different vehicles: drivers who slow down arrive later than their first speed predicts. Off windows: 179 confident, 14% wrong.
@@ -111,6 +119,7 @@ The share with the sign on depends on the assumed driver response. With 20% of w
 - **Radar range at a blind bend** (`results/bend.csv`, a separate case). With no in-car receivers, 67% of drivers in an encounter are warned in time with a 70 m radar range, 79% at 100 m and 90% at 150 m. Our 70 m figure comes from users' reports for the HLK-LD2451, not our own measurement.
 - **Rural road layout.** NH-503 is divided, so the model has one direction of traffic and no overtaking, parked vehicles or cattle. Pedestrians are not modelled.
 - **Placeholder traffic and driver response.** Neither is measured. A real pilot must measure both (`road-video/`).
+- **Radio rule not settled:** no adaptive power control yet (Table II requires it), and our LoRa does not hop as Table I expects. See Radio rules in section 5.
 - **Untested:** night (the radar does not need light, but no test was run), real radio range, real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format), and any crash effect. We claim no crash reduction: the demo measures warning delivery and crossing speeds.
 
 ## 7. Demo and pitch links

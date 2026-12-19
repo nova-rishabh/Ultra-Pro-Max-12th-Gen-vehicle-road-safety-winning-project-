@@ -66,4 +66,4 @@ writes a row to `results/bench.csv` (sent, received, missed, duplicates, expired
 
 ## Safety
 
-5 V and 12 V only. The sign runs from its own solar panel and battery; the retrofit box from the car's 12 V socket through a fused adapter. LoRa transmit power is set to 14 dBm (25 mW conducted; antenna gain must keep e.r.p. within 25 mW), the limit for non-specific short-range devices in the DoT rule (docs/SOURCES.md).
+5 V and 12 V only. The sign runs from its own solar panel and battery; the retrofit box from the car's 12 V socket through a fused adapter. LoRa transmit power is set to 14 dBm (25 mW conducted; antenna gain must keep e.r.p. within 25 mW), the limit for non-specific short-range devices in the DoT rule. That row (Table I) expects frequency hopping, and the better-fitting Table II needs adaptive power control, which the firmware does not have yet; see the README's radio rules and docs/SOURCES.md.

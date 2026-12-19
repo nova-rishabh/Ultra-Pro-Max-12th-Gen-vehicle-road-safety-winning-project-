@@ -32,5 +32,5 @@ def test_cases_show_the_presentation_times():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_phone_rules_give_velinks_answers():
-    result = subprocess.run(["node", "--test", "phone/"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    result = subprocess.run(["node", "--test", "phone/rules.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr

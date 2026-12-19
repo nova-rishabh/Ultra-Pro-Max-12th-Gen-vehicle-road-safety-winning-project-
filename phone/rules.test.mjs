@@ -1,5 +1,5 @@
 // The phone's copy of the in-car rules must give velink's answers for every case in cases.json.
-// Run: node --test phone/   (tests/test_phone.py runs it too when node is installed)
+// Run: node --test phone/rules.test.mjs   (tests/test_phone.py runs it too when node is installed)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
