@@ -1,0 +1,10 @@
+{
+  "name": "vehilink-submission",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.43 preview",
+    "check": "npx --yes hyperframes@0.10.43 check",
+    "render": "npx --yes hyperframes@0.10.43 render -o ../renders/vehilink_submission_draft.mp4"
+  }
+}

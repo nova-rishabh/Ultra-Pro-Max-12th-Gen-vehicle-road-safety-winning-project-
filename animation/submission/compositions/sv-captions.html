@@ -1,0 +1,69 @@
+<template>
+  <!-- Written by animation/scripts/make_voice.py from voice/lines.json. Edit the lines, then re-run. -->
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .cap { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; overflow: visible; }
+    .cap span { display: inline-block; max-width: 1500px; padding: 12px 26px; border-radius: 18px;
+      background: rgba(29, 29, 31, 0.84); color: #ffffff; font-family: Inter, sans-serif; font-size: 34px;
+      font-weight: 500; line-height: 1.3; letter-spacing: -0.005em; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080" data-layout-allow-caption-zone>
+    <div id="cap-v01-0" class="cap clip" data-start="0.35" data-duration="5.68"><span>In 2024, India lost 1,77,175 people on its roads.</span></div>
+    <div id="cap-v02-0" class="cap clip" data-start="6.25" data-duration="2.84"><span>Seven in ten deaths were linked to over-speeding.</span></div>
+    <div id="cap-v02-1" class="cap clip" data-start="9.09" data-duration="1.77"><span>Seven in ten were rural.</span></div>
+    <div id="cap-v03-0" class="cap clip" data-start="11.95" data-duration="1.44"><span>At a village crossing,</span></div>
+    <div id="cap-v03-1" class="cap clip" data-start="13.39" data-duration="2.29"><span>nothing tells a fast driver their speed.</span></div>
+    <div id="cap-v03-2" class="cap clip" data-start="15.68" data-duration="2.54"><span>And nobody checks whether traffic slows.</span></div>
+    <div id="cap-v04-0" class="cap clip" data-start="19.85" data-duration="1.09"><span>Three parts.</span></div>
+    <div id="cap-v04-1" class="cap clip" data-start="20.94" data-duration="2.73"><span>A radar sign warns every speeding driver;</span></div>
+    <div id="cap-v04-2" class="cap clip" data-start="23.67" data-duration="2.03"><span>nothing is fitted in the car.</span></div>
+    <div id="cap-v04-3" class="cap clip" data-start="25.7" data-duration="1.57"><span>A second radar at the</span></div>
+    <div id="cap-v04-4" class="cap clip" data-start="27.26" data-duration="2.03"><span>crossing checks if it worked.</span></div>
+    <div id="cap-v04-5" class="cap clip" data-start="29.29" data-duration="3.21"><span>And an ESP32 box swaps hazard alerts offline.</span></div>
+    <div id="cap-v05-0" class="cap clip" data-start="32.55" data-duration="3.8"><span>This is our simulator, replaying traffic from the repository.</span></div>
+    <div id="cap-v05-1" class="cap clip" data-start="36.35" data-duration="2.18"><span>Over 40, the sign lights at once:</span></div>
+    <div id="cap-v05-2" class="cap clip" data-start="38.54" data-duration="2.55"><span>the driver&#x27;s speed, or &quot;Slow down&quot;.</span></div>
+    <div id="cap-v06-0" class="cap clip" data-start="41.15" data-duration="2.87"><span>In SUMO, on the real NH-503 road shape,</span></div>
+    <div id="cap-v06-1" class="cap clip" data-start="44.02" data-duration="2.13"><span>the same traffic runs twice.</span></div>
+    <div id="cap-v06-2" class="cap clip" data-start="46.14" data-duration="1.88"><span>Placeholder traffic.</span></div>
+    <div id="cap-v07-0" class="cap clip" data-start="48.15" data-duration="1.45"><span>Over ten seeds,</span></div>
+    <div id="cap-v07-1" class="cap clip" data-start="49.6" data-duration="3.65"><span>77% crossed above 40 with the posted limit alone.</span></div>
+    <div id="cap-v07-2" class="cap clip" data-start="53.25" data-duration="1.86"><span>With the sign on, 54%,</span></div>
+    <div id="cap-v07-3" class="cap clip" data-start="55.11" data-duration="2.39"><span>if 30% of warned drivers slow.</span></div>
+    <div id="cap-v07-4" class="cap clip" data-start="57.5" data-duration="3.77"><span>Published signs do less: read it as optimistic.</span></div>
+    <div id="cap-v08-0" class="cap clip" data-start="61.35" data-duration="4.03"><span>The recheck radar measures this without identifying anyone.</span></div>
+    <div id="cap-v08-1" class="cap clip" data-start="65.38" data-duration="2.82"><span>79% above the limit in sign-off windows,</span></div>
+    <div id="cap-v08-2" class="cap clip" data-start="68.2" data-duration="1.29"><span>53% in sign-on.</span></div>
+    <div id="cap-v08-3" class="cap clip" data-start="69.49" data-duration="4.05"><span>Matching single vehicles is weak, so it stays secondary.</span></div>
+    <div id="cap-v09-0" class="cap clip" data-start="73.55" data-duration="3.41"><span>We loaded one radio channel with 500 vehicles.</span></div>
+    <div id="cap-v09-1" class="cap clip" data-start="76.96" data-duration="2.91"><span>84% of top-priority alerts got through;</span></div>
+    <div id="cap-v09-2" class="cap clip" data-start="79.88" data-duration="2.98"><span>with priorities and three channels, 97%.</span></div>
+    <div id="cap-v09-3" class="cap clip" data-start="82.85" data-duration="2.9"><span>Constant position beacons swamp it.</span></div>
+    <div id="cap-v10-0" class="cap clip" data-start="85.75" data-duration="1.37"><span>The firmware compiles.</span></div>
+    <div id="cap-v10-1" class="cap clip" data-start="87.12" data-duration="2.41"><span>No boards have been built or tested yet.</span></div>
+    <div id="cap-v11-0" class="cap clip" data-start="89.55" data-duration="1.35"><span>Where it fails.</span></div>
+    <div id="cap-v11-1" class="cap clip" data-start="90.9" data-duration="2.72"><span>If drivers speed up again within 20 s,</span></div>
+    <div id="cap-v11-2" class="cap clip" data-start="93.62" data-duration="2.72"><span>the effect at the crossing disappears.</span></div>
+    <div id="cap-v11-3" class="cap clip" data-start="96.34" data-duration="1.61"><span>Rain costs readings.</span></div>
+    <div id="cap-v11-4" class="cap clip" data-start="97.94" data-duration="2.72"><span>And a 70 m radar warns both drivers at</span></div>
+    <div id="cap-v11-5" class="cap clip" data-start="100.66" data-duration="3.03"><span>a blind bend in only 37% of encounters.</span></div>
+    <div id="cap-v12-0" class="cap clip" data-start="103.6" data-duration="4.11"><span>One crossing: about ₹9,400 in parts.</span></div>
+    <div id="cap-v12-1" class="cap clip" data-start="107.71" data-duration="2.18"><span>The box: ₹606.</span></div>
+    <div id="cap-v13-0" class="cap clip" data-start="109.65" data-duration="1.97"><span>Next, a pilot at one crossing:</span></div>
+    <div id="cap-v13-1" class="cap clip" data-start="111.62" data-duration="2.77"><span>the sign switched on and off in random blocks,</span></div>
+    <div id="cap-v13-2" class="cap clip" data-start="114.39" data-duration="1.49"><span>measuring real speeds.</span></div>
+    <div id="cap-v13-3" class="cap clip" data-start="115.88" data-duration="1.81"><span>We claim no crash reduction.</span></div>
+    <div id="cap-v13-4" class="cap clip" data-start="117.69" data-duration="1.48"><span>We measure speed.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    document.querySelectorAll("#root .cap").forEach((el) => {
+      const s = parseFloat(el.dataset.start), d = parseFloat(el.dataset.duration);
+      const span = el.querySelector("span");
+      tl.fromTo(span, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, s);
+      tl.to(span, { opacity: 0, duration: 0.12, ease: "power2.in" }, s + d - 0.12);
+    });
+    tl.set({}, {}, 119);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

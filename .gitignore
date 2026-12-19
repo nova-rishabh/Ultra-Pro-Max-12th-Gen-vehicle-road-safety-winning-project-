@@ -48,3 +48,7 @@ htmlcov/
 Thumbs.db
 .vercel/
 .claude/worktrees/
+# Submission video: draft TTS voice, Playwright link and HyperFrames check/snapshot artifacts (rebuilt by the scripts)
+animation/submission/assets/voice/
+animation/submission/scripts/node_modules
+animation/**/.hyperframes/

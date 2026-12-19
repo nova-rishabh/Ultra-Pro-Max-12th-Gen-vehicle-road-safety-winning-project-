@@ -1,0 +1,31 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    .sv-sim-head { position: absolute; left: 192px; top: 30px; display: flex; align-items: baseline; gap: 20px; }
+    .sv-sim-head b { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+    .sv-sim-head span { font-size: 24px; color: #6e6e73; }
+    #sv-sim-frame { position: absolute; left: 192px; top: 92px; width: 1536px; height: 864px; border-radius: 22px; background: #111; box-shadow: 0 24px 60px rgba(0,0,0,.16); }
+    .sv-sim-video { position: absolute; left: 192px; top: 92px; width: 1536px; height: 864px; border-radius: 22px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="sv-sim" data-width="1920" data-height="1080">
+    <div id="sv-sim-head-1" class="sv-sim-head clip" data-start="0" data-duration="3.7">
+      <b>Running from the repository</b><span>simulator/index.html · SUMO vehicles · sign on</span>
+    </div>
+    <div id="sv-sim-head-2" class="sv-sim-head clip" data-start="3.7" data-duration="4.9">
+      <b>Driver view: the sign lights at once</b><span>Simulation · no equipment in the car</span>
+    </div>
+    <div id="sv-sim-frame" class="clip" data-start="0" data-duration="8.6"></div>
+    <video id="sv-sim-god" class="sv-sim-video clip" src="assets/screens/sim_god_on.mp4" data-start="0" data-duration="3.7"
+           data-media-start="1" muted playsinline></video>
+    <video id="sv-sim-driver" class="sv-sim-video clip" src="assets/screens/sim_driver_on.mp4" data-start="3.7" data-duration="4.9"
+           data-media-start="0" muted playsinline></video>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(["#sv-sim-frame", "#sv-sim-god"], { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+    tl.fromTo("#sv-sim-head-1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+    tl.fromTo("#sv-sim-head-2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.75);
+    tl.to(["#sv-sim-frame", "#sv-sim-driver", "#sv-sim-head-2"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 8.2);
+    window.__timelines["sv-sim"] = tl;
+  </script>
+</template>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"siteUrl","type":"string","label":"Site URL","default":"vehilink.vercel.app"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- The 2-minute submission video (first draft). Render:
+         cd animation/submission && npx hyperframes render -o ../renders/vehilink_submission_draft.mp4
+         Numbers: assets/video_data.js (python sim/video_data.py, from results/*.csv).
+         Crossing replay: compositions/road.html and assets/sim.js are copies of the crossing film's, made by python sim/video_data.py.
+         Simulator footage: assets/screens/*.mp4 (node scripts/capture_simulator.mjs).
+         Draft voice and captions: python animation/submission/scripts/make_voice.py. Script: docs/VIDEO_SCRIPT_FINAL.md. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/sim.js"></script>
+    <script src="assets/video_data.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }
+      #root { position: relative; width: 100%; height: 100%; font-family: Inter, sans-serif; color: #1d1d1f; background: #ffffff; }
+      /* The crossing replay scene was drawn full-frame for the 52 s film; here it sits above the caption band. */
+      #road { transform: scale(0.86); transform-origin: 50% 0; }
+      /* Its running counters start from a handful of vehicles in this 7 s cut, so they are hidden here;
+         the 10-seed shares follow in sv-dist. */
+      #road-count-a, #road-count-b { visibility: hidden !important; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="119" data-width="1920" data-height="1080">
+      <!-- 0:00-0:20 the problem -->
+      <div id="sv-deaths" data-composition-id="sv-deaths" data-composition-src="compositions/sv-deaths.html"
+           data-start="0" data-duration="6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-stats" data-composition-id="sv-stats" data-composition-src="compositions/sv-stats.html"
+           data-start="6" data-duration="5.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-problem" data-composition-id="sv-problem" data-composition-src="compositions/sv-problem.html"
+           data-start="11.6" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- 0:20-1:29 the solution in operation -->
+      <div id="sv-parts" data-composition-id="sv-parts" data-composition-src="compositions/sv-parts.html"
+           data-start="19.6" data-duration="12.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-sim" data-composition-id="sv-sim" data-composition-src="compositions/sv-sim.html"
+           data-start="32.4" data-duration="8.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="road" data-composition-id="road" data-composition-src="compositions/road.html"
+           data-start="41" data-duration="7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-dist" data-composition-id="sv-dist" data-composition-src="compositions/sv-dist.html"
+           data-start="48" data-duration="13.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-recheck" data-composition-id="sv-recheck" data-composition-src="compositions/sv-recheck.html"
+           data-start="61.2" data-duration="12.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-radio" data-composition-id="sv-radio" data-composition-src="compositions/sv-radio.html"
+           data-start="73.4" data-duration="12.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-firmware" data-composition-id="sv-firmware" data-composition-src="compositions/sv-firmware.html"
+           data-start="85.6" data-duration="3.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- 1:29-1:59 safety impact, limits and next steps -->
+      <div id="sv-fails" data-composition-id="sv-fails" data-composition-src="compositions/sv-fails.html"
+           data-start="89.4" data-duration="14.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-cost" data-composition-id="sv-cost" data-composition-src="compositions/sv-cost.html"
+           data-start="103.6" data-duration="5.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sv-pilot" data-composition-id="sv-pilot" data-composition-src="compositions/sv-pilot.html"
+           data-start="109.4" data-duration="9.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <!-- Captions of the voice-over, one host (written by scripts/make_voice.py) -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/sv-captions.html"
+           data-start="0" data-duration="119" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080"
+           style="z-index: 50"></div>
+
+      <!-- Draft voice-over (local Kokoro TTS via scripts/make_voice.py); a human take replaces these files -->
+      <audio id="vo-v01" class="clip" src="assets/voice/v01.wav" data-start="0.4" data-duration="5.38" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v02" class="clip" src="assets/voice/v02.wav" data-start="6.3" data-duration="4.31" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v03" class="clip" src="assets/voice/v03.wav" data-start="12" data-duration="5.97" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v04" class="clip" src="assets/voice/v04.wav" data-start="19.9" data-duration="12.35" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v05" class="clip" src="assets/voice/v05.wav" data-start="32.6" data-duration="8.23" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v06" class="clip" src="assets/voice/v06.wav" data-start="41.2" data-duration="6.57" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v07" class="clip" src="assets/voice/v07.wav" data-start="48.2" data-duration="12.82" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v08" class="clip" src="assets/voice/v08.wav" data-start="61.4" data-duration="11.88" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v09" class="clip" src="assets/voice/v09.wav" data-start="73.6" data-duration="11.90" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v10" class="clip" src="assets/voice/v10.wav" data-start="85.8" data-duration="3.48" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v11" class="clip" src="assets/voice/v11.wav" data-start="89.6" data-duration="13.85" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v12" class="clip" src="assets/voice/v12.wav" data-start="103.65" data-duration="5.99" data-track-index="3" data-volume="1.5"></audio>
+      <audio id="vo-v13" class="clip" src="assets/voice/v13.wav" data-start="109.7" data-duration="9.22" data-track-index="3" data-volume="1.5"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
