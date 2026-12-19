@@ -17,32 +17,32 @@ Pedestrians, cyclists and two-wheeler riders crossing or turning at village junc
 
 ### Proposed solution
 VehiLink has three parts that measure and warn; nothing fines or identifies anyone.
-(A) A solar radar sign measures each approaching vehicle 40 m before the sign and, the moment it is over the limit, shows the driver's speed and "SLOW DOWN". It works with zero equipped vehicles.
+(A) A solar radar sign measures each approaching vehicle 40 m before the sign and, the moment it is over the limit, shows "SLOW DOWN", with the driver's speed when the reading can only be theirs. It tracks every vehicle, so a slow car does not hide a speeder behind it, and it works with zero equipped vehicles.
 (B) A recheck radar 250 m on, at the crossing, measures speed again. The sign switches on and off in alternating 10-minute windows, so the recheck shows whether the warning actually changed crossing speeds.
-(C) An optional ESP32 retrofit box (about ₹606 in parts) lets vehicles without a factory V2V radio swap short hazard alerts over ESP-NOW, with no router or SIM. Alerts carry four priorities and an expiry time; a missing alert means "no information", never "all clear".
+(C) An optional ESP32 retrofit box (about ₹606 in parts) lets vehicles without a factory V2V radio swap short hazard alerts over ESP-NOW, with no router or SIM. Alerts carry four priorities and an expiry time; a missing alert means "no information", never "all clear". It is a prototype: alerts are not yet authenticated, so it would be tested off public roads first.
 
 ### Novelty versus existing approaches
-Speed feedback signs exist and cut speeds at the sign, but drivers can brake at the sign and speed up after it, and in our prior-art search we found no product that checks speeds further down the road. Blind-bend warning poles also exist (for example Roads that Honk on the Jammu-Srinagar highway), and we credit them. What we did not find elsewhere: (1) a sign paired with its own downstream recheck at the crossing, run in randomised sign-on and sign-off windows so every site measures its own effect; (2) an offline, priority-based alert format for low-cost retrofit boxes, sized so it still fits the channel with 500 vehicles in range, which bridges the years before factory V2V reaches most of the fleet.
+Speed feedback signs exist and cut speeds at the sign, but drivers can brake at the sign and speed up after it, and in our prior-art search we found no product that checks speeds further down the road. Blind-bend warning poles also exist (for example Roads that Honk on the Jammu-Srinagar highway), and we credit them. What we did not find elsewhere: (1) a sign paired with its own downstream recheck at the crossing, run in randomised sign-on and sign-off windows so every site measures its own effect; (2) an offline alert format for low-cost retrofit boxes, with four priorities, an expiry time and where the alert applies, load-tested in a radio model with 500 vehicles in range, which could bridge the years before factory V2V reaches most of the fleet.
 
 > Trace: PRIOR_ART.md (part-by-part survey; "checking the same vehicle further down the road" not found); SOURCES.md, Existing systems.
 
 ### Measurable road-safety impact
-We measure crossing speeds, not crashes, and claim no crash reduction. In a SUMO simulation of the NH-503 crossing with placeholder traffic, replaying the same traffic twice over 10 seeds, the share of vehicles above the 40 km/h limit fell from 77.3% with the posted limit only to 53.7% with the sign on; mean speed fell from 46.9 to 43.5 km/h and 85th-percentile speed from 56.4 to 53.4 km/h. This depends on an assumed driver response (30% of warned drivers slow), set to match the published 2 to 4 mph fall at feedback signs; at 20% and 50% response the share is 62.3% and 39.8%. Our modelled drop is larger than published curve-sign studies found, so we treat it as optimistic. In every case the recheck sensor's figure stayed within 4 points of the true share, so a pilot can measure the real effect.
+We measure crossing speeds, not crashes, and claim no crash reduction. In a SUMO simulation of the NH-503 crossing with placeholder traffic, replaying the same traffic twice over 10 seeds, the share of vehicles above the 40 km/h limit fell from 77.3% with the posted limit only to 53.7% with the sign on; mean speed fell from 46.9 to 43.5 km/h and 85th-percentile speed from 56.4 to 53.4 km/h. This depends on an assumed driver response (30% of warned drivers slow), set to match the published 2 to 4 mph fall at feedback signs; at 20% and 50% response the share is 62.3% and 39.8%. Our modelled drop is larger than published curve-sign studies found, so we treat it as optimistic. In every case the recheck sensor's figure stayed within 3.6 points of the true share, so a pilot can measure the real effect. If warned drivers speed up again within about 20 s, the effect at the crossing disappears in the model, so a pilot must measure how long drivers stay slow.
 
-> Trace: results/crossing.csv (share_over, mean_kmh, p85_kmh, true_share_over; sign never vs always, driver_response 0.2/0.3/0.5). NHTSA DOT HS 813 170-A and Hallmark (Iowa State, 2014): SOURCES.md, Added 18 Dec.
+> Trace: results/crossing.csv (share_over, mean_kmh, p85_kmh, true_share_over; sign never vs always, driver_response 0.2/0.3/0.5; largest gap 3.55 points). results/rebound.csv (release_after_s 20: 77.3%; 23: 66.5%). NHTSA DOT HS 813 170-A and Hallmark (Iowa State, 2014): SOURCES.md, Added 18 Dec.
 
 ### Supporting data or field evidence
 - Road deaths and over-speeding: MoRTH, Road Accidents in India 2024.
 - Effect of speed feedback signs: NHTSA meta-analysis DOT HS 813 170-A (2021), speeds at the sign fell 2 to 4 mph; Hallmark, Iowa State (2014), 22 curve sites, share 5 mph or more over fell 12 to 20% at the start of the curve.
-- Our evidence is simulation only: SUMO on real OpenStreetMap road shapes, 10 seeds of 60 minutes, placeholder traffic. No road footage was filmed and no hardware has been built. Radio model: with 500 vehicles in range, priority queuing delivered all Highest-priority alerts with 95% inside 12 ms; continuous 10 Hz position beacons let only 0.6% through.
-- Where it fails: in heavy rain (radar detection assumed 80%) only 79% of vehicles get a crossing reading; at a blind bend, 67% of drivers are warned in time with a 70 m radar range. Night is untested.
+- Our evidence is simulation only: SUMO on real OpenStreetMap road shapes, 10 seeds of 60 minutes, placeholder traffic. No road footage was filmed and no hardware has been built. Radio model: with 500 vehicles in range on one channel and each alert sent twice blindly (ESP-NOW broadcast has no acknowledgement), 84.8% of Highest-priority alerts got through with priority queuing, 95% inside 6 ms, and 97.5% when vehicles are split over 3 channels; continuous 10 Hz position beacons let under 0.1% through.
+- Where it fails: in heavy rain (radar detection assumed 80%) only 79% of vehicles get a crossing reading; at a blind bend with a 70 m radar range, both drivers in an encounter are warned in time in only 37.4% of encounters (59.9% at 100 m). Individual vehicle matching between the two units is weak (17.8% of confident matches in sign-on windows are wrong), so no impact claim uses it. Night is untested.
 
-> Trace: results/crossing.csv, recheck.csv, radio_load.csv (vehicles 500, priority highest), crossing_rain.csv (p_detect 0.8), bend.csv (radar_range_m 70); SOURCES.md.
+> Trace: results/crossing.csv, recheck.csv (sign_on True, wrong_matches / confident), radio_load.csv (vehicles 500, priority highest, modes 'priorities', 'priorities + 3 channels', 'position beacons 10 Hz, first come first served'), crossing_rain.csv (p_detect 0.8), bend.csv (pairs_both / pairs at radar_range_m 70 and 100); SOURCES.md.
 
 ### Deployment feasibility and rough cost
-Priced parts (Indian retail, 18 Dec 2026): sign unit ₹4,139, recheck unit ₹3,549, so about ₹7,688 per crossing; retrofit box ₹606 (₹892 with GPS). Enclosures, mounting, charge controller, calibration and upkeep are not priced yet. Units run on a 5 W solar panel and a 12 V battery and need no mains power or mobile network. Firmware for both boxes is written and compiles but is untested on boards. Before a pilot we must settle which row of the DoT 865 to 868 MHz licence-exemption rule (G.S.R. 853(E), 2021) the LoRa link falls under, and add adaptive power control. A pilot needs road-authority approval for one crossing, a measured traffic baseline, and a few weeks of alternating sign-on and sign-off windows.
+Priced parts (Indian retail, 18 and 19 Dec 2026): sign unit ₹5,862 (with a 2 x 2 P10 display for 320 mm digits), recheck unit ₹3,502, so ₹9,364 per crossing before batteries; retrofit box ₹606 (₹892 with GPS). Batteries, enclosures, mounting, charge controller, installation, calibration and upkeep are not priced yet. Units run on a 20 W solar panel and a 12 V battery of at least 10 Ah (final sizes after a 24-hour load measurement) and need no mains power or mobile network. Firmware for both boxes is written and compiles but is untested on boards. Before a pilot we must settle which row of the DoT 865 to 868 MHz licence-exemption rule (G.S.R. 853(E), 2021) the LoRa link falls under, and add adaptive power control. A pilot needs road-authority approval for one crossing, a measured traffic baseline, and a few weeks of randomised sign-on and sign-off blocks (docs/PILOT.md).
 
-> Trace: README section 5; hardware/README.md; SOURCES.md, Hardware and cost check and Radio band.
+> Trace: README section 5; hardware/README.md (Parts and prices, Power budget); docs/PILOT.md section 6; deck/numbers.csv (cost_sign, cost_recheck, cost_site); SOURCES.md, Hardware and cost check and Radio band.
 
 ### Links to paste
 - Repository: https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project- (or `https://github.com/nova-rishabh/vehilink` after the rename in section D)
@@ -64,12 +64,12 @@ Status: **done** (in the repo now), **draft** (exists, not final), **missing** (
 | README 4. Setup and run | README.md section 4 | done (being rewritten by another agent) |
 | README 5. Datasets or components with costs | README.md section 5, hardware/README.md | done |
 | README 6. Test results, conditions, limitations (night, rain, rural) | README.md section 6, "Where it fails" table | done; night untested and said so |
-| README 7. Demo and pitch links | README.md section 7 | draft: video link TBD; deck PDF pending |
+| README 7. Demo and pitch links | README.md section 7 | draft: video link TBD; deck linked (docs/VehiLink_Pitch.pdf, .pptx) |
 | README 8. Team contributions | README.md section 8 | done |
 | Proof of concept reproducible from the repo | README section 4 commands; `pytest`; `results/` written by scripts only | done |
 | Everything in the video runs from the repo | Video script must use only the site, simulator, `results/` charts and `animation/` | draft: check against the final cut |
 | Video, 2 minutes max (20 s problem, 70 s solution, 30 s impact) | animation/renders/vehilink_submission_draft.mp4; script docs/VIDEO_SCRIPT_FINAL.md | draft (other agents building it); upload link missing |
-| Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (being made); current docs/VehiLink_Standalone.pdf | draft |
+| Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (10 slides, figures traced in deck/numbers.csv); earlier docs/VehiLink_Standalone.pdf | done |
 | Live demo | https://vehilink.vercel.app, /simulator/ | done (redeploy after merge so the hero links appear) |
 | Hardware: design files | hardware/README.md, hardware/wiring_*.svg, box guide PDF referenced in SOURCES.md | done (design, not built) |
 | Hardware: wiring diagrams | hardware/wiring_retrofit.svg, hardware/wiring_sign.svg | done (design, not yet built) |
@@ -90,13 +90,13 @@ Our own honest estimate, to show where to spend the last hours. Not a prediction
 | Criterion (weight) | Estimate | Why | What would raise it |
 |---|---:|---|---|
 | Impact (25) | 14 | Large, well-sourced problem; result is a speed proxy from simulation with placeholder traffic, and the sign-on share is optimistic | Measured traffic at one real crossing; state per-site reach (vehicles per day passing a sign) |
-| Proof of concept (20) | 9 | Reproducible simulation, 210+ tests, compiled firmware; nothing physical, no field data | **Weakest.** Two ESP32 boards on a bench (about ₹824 in boards) running `hardware/bench_log.py`, with photos; even one board flashed and filmed |
+| Proof of concept (20) | 9 | Reproducible simulation, 220+ tests, compiled firmware; nothing physical, no field data | **Weakest.** Two ESP32 boards on a bench (about ₹824 in boards) running `hardware/bench_log.py`, with photos; even one board flashed and filmed |
 | Novelty (10) | 6 | Built-in downstream recheck and an offline priority alert format; feedback signs and bend warnings already exist | Lead the deck and video with the recheck idea: "every sign measures its own effect" |
 | Technical soundness (10) | 8 | Message model with expiry and priorities, load model at 500 vehicles, radio rule quoted from the gazette, failure cases counted | Resolve the Table I / II question; LD2451 frame parser |
 | Problem and evidence (10) | 8 | MoRTH 2024 tables, NHTSA and Iowa State studies | A site photo or a count at a real crossing |
 | Feasibility and pilot readiness (10) | 7 | Priced parts, solar, no network; pilot plan written ([PILOT.md](PILOT.md)): approvals, site choice, randomised blocks, primary metric, cost per site | Quote installation, calibration, batteries and upkeep; a letter of interest from a road owner |
 | Video (10) | ? | Draft in progress | Keep to 2:00 in the 20/70/30 order; show the simulator and the crossing chart; say "simulation" on screen |
-| Scale and cost (5) | 3.5 | About ₹7,688 in parts per crossing (₹9,364 before batteries after the 19 Dec design review, PILOT.md section 6), against £40,000 to £45,000 for one UK fixed average-speed camera; installation unpriced | Quotes for installation, calibration and upkeep per site |
+| Scale and cost (5) | 3.5 | ₹9,364 in priced parts per crossing before batteries (PILOT.md section 6), against £40,000 to £45,000 for one UK fixed average-speed camera; installation unpriced | Quotes for installation, calibration and upkeep per site |
 
 Weakest areas, in order: proof of concept (no hardware, no field data), impact (placeholder traffic), feasibility (pilot plan written in PILOT.md, but installation, calibration, batteries and upkeep not priced). The cheapest fix with the largest effect is a two-board bench test with photos, if boards can be had by Sunday afternoon.
 
@@ -118,7 +118,7 @@ Steps (owner only, about 5 minutes):
 ## E. What a human must provide
 
 - The 2-minute video, uploaded unlisted, and its link in README section 7, `VIDEO_URL` in `dashboard/static_site.py`, and Unstop.
-- The final deck at docs/VehiLink_Pitch.pdf (and .pptx).
+- A last look at the deck (docs/VehiLink_Pitch.pdf and .pptx) before submitting.
 - Build photos: none exist, because nothing was built. Either build and photograph the retrofit bench test, or leave the honest "not built" statement as it is.
 - The repository rename (section D), if Rishabh agrees.
 - A Vercel redeploy after merging, so the site's new hero links go live.
