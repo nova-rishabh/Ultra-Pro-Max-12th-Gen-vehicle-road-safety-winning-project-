@@ -191,7 +191,7 @@ HERO = """<header class="hero">
 <h1>Safer speeds at rural crossings.</h1>
 <p>A radar sign warns every driver. A second sensor checks it worked. A &#8377;606 box passes hazard alerts between cars without mobile data.</p>
 {CTA}
-<div class="honest">Every number on this page comes from a simulation of a real road (NH-503 near Una, Himachal Pradesh) with placeholder traffic, or from a radio model. No road footage was filmed and no hardware has been built. How drivers respond to the sign is an assumption from published studies.</div>
+<div class="honest">We simulated traffic on NH-503 near Una, Himachal Pradesh, and modelled radio congestion. Driver response is an assumption. Two ESP32 boards exchanged alerts on a bench. Field tests and range measurements are still pending.</div>
 <div class="three">
 <div><b>A. Radar sign</b><span>Measures each vehicle 40 m out and warns at once when it is over the limit. Works with zero equipped cars.</span></div>
 <div><b>B. Recheck</b><span>A second radar at the crossing compares sign-on and sign-off periods over all vehicles.</span></div>

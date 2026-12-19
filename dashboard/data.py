@@ -214,8 +214,8 @@ def radio_answer(rows: pd.DataFrame) -> str:
     at = rows[(rows["vehicles"] == most) & (rows["priority"] == "highest")]
     def delivery(mode: str) -> float:
         return at[at["mode"] == mode]["delivery"].mean()
-    return (f"With {most} vehicles in range, {delivery('priorities'):.0%} of Highest-priority alerts arrive in time "
-            f"with priorities; with 10 Hz position beacons and no priorities, "
+    return (f"With {most} vehicles in range, {delivery('priorities'):.0%} of Highest-priority alerts transmit cleanly before expiry "
+            f"with priorities. With 10 Hz position beacons and no priorities, "
             f"{_share(delivery('position beacons 10 Hz, first come first served'))} do.")
 
 
