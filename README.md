@@ -12,7 +12,7 @@ Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 
 
 <sub>Simulation of NH-503 near Una, Himachal Pradesh, with placeholder traffic. Driver response to the sign is an assumption; this drop is larger than published signs achieve (section 6).</sub>
 
-> **What is real and what is simulated.** Every result comes from a SUMO simulation of a real road (from OpenStreetMap) with **placeholder traffic**, or from a radio model. No road footage was filmed. No full unit has been built: the ESP32 firmware compiles (PlatformIO, ESP32 DevKit) but is untested on boards. A two-board bench test of the alert format passed (300 of 300 alerts delivered, `results/README.md`); it used bench sketches, not the full box firmware, and the full units are not built yet. How drivers respond to the sign is an assumption from published studies, and every chart says so. We build to [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md).
+> **What we tested.** Two ESP32 boards delivered 300 of 300 alerts in a [short-range bench test](results/README.md) using test sketches. The full firmware compiles for the ESP32 DevKit but has yet to run on the boards. The traffic results come from SUMO simulations of real roads mapped by OpenStreetMap with **placeholder traffic**. We used a separate model to study radio congestion. We have no road footage or field measurements of how drivers respond to the sign. We vary that assumption using published studies. See the [project plan](docs/FINAL_PLAN.md).
 
 ## 1. Theme and problem
 
@@ -92,12 +92,12 @@ pip install -r requirements.txt
 python scripts/reproduce.py
 ```
 
-This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. Expected: pytest `231 passed, 1 skipped`, node `22 pass` (skipped without Node), every experiment `PASS`, and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
+This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. With all dependencies installed, check for zero pytest failures, 22 passing Node tests, a pass for each experiment and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
 
 **Or step by step**, each writing the files named in section 6:
 
 ```bash
-pytest                                    # 231 passed, 1 skipped, about 20 s
+pytest                                    # no failures expected, skips depend on installed tools
 node --test phone/rules.test.mjs          # 22 pass; give the file, Node 24 on Windows will not take a folder
 python sim/experiments.py crossing        # results/crossing.csv, crossing.png (about 25 s)
 python sim/experiments.py recheck         # results/recheck.csv, recheck.png (about 7 s)
@@ -161,7 +161,7 @@ Enclosures, mounting, the battery, the charge controller, the 12 V to 5 V conver
 - **Display.** One P10 module gives 160 mm digits, legible to about 58 m; a 2 x 2 array gives 320 mm digits, legible to about 115 m (30 ft per inch of letter height). Reading time is still set by the 40 m measurement line: 2.4 s at 60 km/h.
 - **Radar.** The LD2451 has no target IDs, so the sign firmware tracks every vehicle itself and measures each once. The RFbeam K-MD7 (8 tracked targets, cars typically at 150 m) is the longer-range option, price not checked.
 
-**Hardware design files.** [Retrofit wiring](hardware/wiring_retrofit.svg) and [sign unit wiring](hardware/wiring_sign.svg), drawn from the pin numbers in the firmware (**design, not yet built**). Firmware: [firmware/](firmware). No build photos: nothing has been built.
+**Hardware design files.** [Retrofit wiring](hardware/wiring_retrofit.svg) and [sign unit wiring](hardware/wiring_sign.svg), drawn from the pin numbers in the firmware (**design, not yet built**). Firmware: [firmware/](firmware). The bench test used two boards. The complete roadside and in-car units remain unbuilt.
 
 **Pilot plan.** Approvals, site choice, randomised sign-on and sign-off blocks, the primary metric and cost per site (what is priced and what is not): [docs/PILOT.md](docs/PILOT.md).
 
@@ -247,20 +247,20 @@ The sign and the recheck unit log every pass locally; the logs are compared offl
 
 ### Load, priorities and duty cycle
 
-`results/radio_load.csv`, `radio_load.png`; Angad sir's questions. Radio model, 5 seeds of 30 simulated seconds per setting. ESP-NOW broadcast has no acknowledgement, so a sender cannot know its alert collided and cannot retry it: each alert is sent twice, blindly, and counts as delivered if either copy went out alone. These are modelled transmissions, not measured receipts, and a delivered alert is not proof of a useful warning.
+Each setting uses five 30-second runs. The model allows up to two blind broadcasts per alert. An alert counts once if a copy finishes without a collision before expiry. An urgent interruption preserves the earlier alert’s copy count and success status. A clean transmission does not establish receipt. See [the results](results/radio_load.csv) and [assumptions](docs/ASSUMPTIONS.md).
 
-| 500 vehicles in range, Highest-priority alerts | Delivered | 95% arrive within |
+| Urgent alerts with 500 vehicles | Mean success rate | Mean p95 delay on success |
 |---|---:|---:|
 | Short alerts, one channel, no priorities | 84.0% | 44 ms |
-| Short alerts, priority queuing | 84.8% | 6 ms |
-| Short alerts, priorities + 3 channels | 97.5% | 5 ms |
-| Short alerts, priorities + random time slots (1 of 200) | 77.2% | 0.83 s |
+| Short alerts, priority queuing | 82.4% | 5 ms |
+| Short alerts, priorities + 3 channels | 97.7% | 5 ms |
+| Short alerts, priorities + random time slots (1 of 200) | 76.9% | 0.88 s |
 | 10 Hz position beacons, no priorities | under 0.1% | |
-| 10 Hz beacons + priorities + 3 channels | 12.6% | |
+| 10 Hz beacons + priorities + 3 channels | 10.9% | |
 
-Short event alerts mostly get through. Continuous position broadcasting swamps the channel. A vehicle hears only its own channel, so channels work only if each serves a local group, for example one direction of travel.
+On one channel, priority cut the average 95th-percentile delay from 44 to 5 ms among successful alerts. The success rate fell from 84.0% to 82.4%. Both columns average run-level results. Sending ten position updates per second per vehicle crowded out urgent alerts. A vehicle hears only its own channel, so channels work only if each serves a local group, for example one direction of travel.
 
-Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
+Between sign units, a 16-byte alert takes 51 ms on air at SF7, so our chosen 1% airtime budget allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
 
 ![Radio load](results/radio_load.png)
 
@@ -293,7 +293,7 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 | Interactive crossing simulator (also embedded on the site) | https://vehilink.vercel.app/simulator/ |
 | 2-minute video | [TBD, link after the final cut on Sun 20 Dec] |
 | Pitch deck, 10 slides | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
-| Earlier deck | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
+| Illustrated standalone deck, 10 slides | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
 | Wiring diagrams | [Retrofit box](hardware/wiring_retrofit.svg) · [Sign unit](hardware/wiring_sign.svg) (design, not yet built) |
 | Pilot plan | [docs/PILOT.md](docs/PILOT.md) |
 | Design and plan | [FINAL_PLAN](docs/FINAL_PLAN.md) · [TRD](docs/TRD.md) · [ASSUMPTIONS](docs/ASSUMPTIONS.md) · [SOURCES](docs/SOURCES.md) |
