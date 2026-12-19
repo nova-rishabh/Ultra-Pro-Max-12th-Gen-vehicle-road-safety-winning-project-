@@ -34,6 +34,15 @@ The recheck unit is the same box without the sign. Installed cost per site (moun
 
 ## Wiring
 
+Wiring diagrams (**design, not yet built**), drawn from the pin numbers in the firmware by `python hardware/wiring_svg.py`:
+
+- [Retrofit box](wiring_retrofit.svg)
+- [Radar sign unit](wiring_sign.svg) (the recheck unit is the same box without the panel and display)
+
+![Retrofit box wiring](wiring_retrofit.svg)
+
+![Sign unit wiring](wiring_sign.svg)
+
 ### Retrofit box (`firmware/retrofit`)
 
 | From | To | Note |
