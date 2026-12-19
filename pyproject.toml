@@ -1,7 +1,8 @@
 [project]
 name = "velink"
 version = "0.1.0"
-description = "VE Link: roadside units for safer speeds on rural roads (Road Safety Hackathon 2027, Team T1)"
+description = "VehiLink: radar speed sign, crossing recheck and ESP32 hazard alerts for safer speeds on rural roads (Road Safety Hackathon 2027, Team T1)"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
 
 [tool.setuptools]
