@@ -1,4 +1,4 @@
-"""Run every check and rebuild every result the README cites, then print a PASS summary.
+"""Run the checks, rebuild the simulation results and report whether they match Git.
 
     python scripts/reproduce.py              # tests, all experiments, data files, results site
     python scripts/reproduce.py --quick      # tests and the results site only (about 30 s)
@@ -6,7 +6,7 @@
 
 Works on Linux, macOS and Windows; run it with the Python of your virtual environment. Without
 SUMO installed, the SUMO experiments are skipped and the committed CSVs in results/ are used.
-Exit code 0 when nothing failed.
+Except in quick mode, a mismatch or an unavailable Git comparison fails the run (exit 1).
 """
 
 from __future__ import annotations
@@ -49,16 +49,33 @@ def skip(name: str, why: str, rows: list[tuple[str, str, float]]) -> None:
     rows.append((name, f"SKIP ({why})", 0.0))
 
 
+def results_error() -> str | None:
+    """Return a diagnostic unless Git confirms the result files are unchanged."""
+    if not (ROOT / ".git").exists():
+        return "No Git checkout. Clone the repository to verify results or use --quick for tests and site only."
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all", "--",
+             "results/*.csv", "simulator/data.js", "animation/assets/sim.js"],
+            cwd=ROOT, capture_output=True, text=True, errors="replace",
+        )
+    except OSError as exc:
+        return f"Could not run Git: {exc}"
+    if result.returncode:
+        return f"git status failed (exit {result.returncode}): {result.stderr.strip()}"
+    if result.stdout:
+        return "Changed files: " + ", ".join(line[3:] for line in result.stdout.splitlines())
+    return None
+
+
 def compare_results(rows: list[tuple[str, str, float]]) -> None:
-    """Regenerated CSVs against the committed ones (git), so a judge sees the numbers reproduce."""
-    if shutil.which("git") is None or not (ROOT / ".git").exists():
-        skip("results match the repository", "not a git checkout", rows)
-        return
-    out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "results/*.csv", "simulator/data.js",
-                          "animation/assets/sim.js"], cwd=ROOT, capture_output=True, text=True).stdout.rstrip()
-    status = "PASS (identical)" if not out else "CHANGED: " + ", ".join(line[3:] for line in out.splitlines())
-    print(f"\n=== results match the repository: {status}")
-    rows.append(("results match the repository", status, 0.0))
+    name = "results match the repository"
+    error = results_error()
+    status = "FAIL" if error else "PASS (identical)"
+    print(f"\n=== {name}: {status}")
+    if error:
+        print(error)
+    rows.append((name, status, 0.0))
 
 
 def main() -> int:

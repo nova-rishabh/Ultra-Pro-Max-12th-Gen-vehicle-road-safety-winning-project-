@@ -12,7 +12,7 @@ Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 
 
 <sub>Simulation of NH-503 near Una, Himachal Pradesh, with placeholder traffic. Driver response to the sign is an assumption; this drop is larger than published signs achieve (section 6).</sub>
 
-> **What we tested.** Two ESP32 boards delivered 300 of 300 alerts in a [short-range bench test](results/README.md) using test sketches. The full firmware compiles for the ESP32 DevKit but has yet to run on the boards. The traffic results come from SUMO simulations of real roads mapped by OpenStreetMap with **placeholder traffic**. We used a separate model to study radio congestion. We have no road footage or field measurements of how drivers respond to the sign. We vary that assumption using published studies. See the [project plan](docs/FINAL_PLAN.md).
+> **What is real and what is simulated.** Two ESP32 boards running bench sketches [delivered 300 of 300 alerts](results/README.md) over a direct link at an unmeasured distance. The full firmware compiles but remains untested on boards, and the complete units remain unbuilt. The traffic results come from SUMO simulations of OpenStreetMap roads with **placeholder traffic** and an assumed driver response. We filmed no road footage. A separate radio model estimates delivery under load. See [the project plan](docs/FINAL_PLAN.md).
 
 ## 1. Theme and problem
 
@@ -92,12 +92,14 @@ pip install -r requirements.txt
 python scripts/reproduce.py
 ```
 
-This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. With all dependencies installed, check for zero pytest failures, 22 passing Node tests, a pass for each experiment and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
+This runs the tests, reruns the simulations and builds the results site in `site/`. Git checks `results/*.csv`, `simulator/data.js` and `animation/assets/sim.js` against the checkout. A clean comparison prints `PASS (identical)`. Changed, deleted or new data files trigger `RESULT: FAIL` and exit code 1. The script lists the affected paths. If Git cannot verify the files, the run also fails. PNG charts are excluded because font rendering can vary.
+
+Use `--quick` for tests and the site only (about 20 s). A quick pass skips regeneration and comparison. Add `--firmware` to compile the ESP32 firmware as well. To verify measured delivery, [rescore the recorded bench logs](results/README.md#verify-the-counts) separately.
 
 **Or step by step**, each writing the files named in section 6:
 
 ```bash
-pytest                                    # no failures expected, skips depend on installed tools
+pytest                                    # run the Python tests
 node --test phone/rules.test.mjs          # 22 pass; give the file, Node 24 on Windows will not take a folder
 python sim/experiments.py crossing        # results/crossing.csv, crossing.png (about 25 s)
 python sim/experiments.py recheck         # results/recheck.csv, recheck.png (about 7 s)
@@ -161,7 +163,7 @@ Enclosures, mounting, the battery, the charge controller, the 12 V to 5 V conver
 - **Display.** One P10 module gives 160 mm digits, legible to about 58 m; a 2 x 2 array gives 320 mm digits, legible to about 115 m (30 ft per inch of letter height). Reading time is still set by the 40 m measurement line: 2.4 s at 60 km/h.
 - **Radar.** The LD2451 has no target IDs, so the sign firmware tracks every vehicle itself and measures each once. The RFbeam K-MD7 (8 tracked targets, cars typically at 150 m) is the longer-range option, price not checked.
 
-**Hardware design files.** [Retrofit wiring](hardware/wiring_retrofit.svg) and [sign unit wiring](hardware/wiring_sign.svg), drawn from the pin numbers in the firmware (**design, not yet built**). Firmware: [firmware/](firmware). The bench test used two boards. The complete roadside and in-car units remain unbuilt.
+**Hardware design files.** [Retrofit wiring](hardware/wiring_retrofit.svg) and [sign unit wiring](hardware/wiring_sign.svg), drawn from the pin numbers in the firmware (**design, not yet built**). Firmware: [firmware/](firmware). No build photos are available. Only the two-board bench setup has been tested.
 
 **Pilot plan.** Approvals, site choice, randomised sign-on and sign-off blocks, the primary metric and cost per site (what is priced and what is not): [docs/PILOT.md](docs/PILOT.md).
 

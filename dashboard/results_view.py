@@ -303,21 +303,21 @@ def page_bench() -> None:
         received = int(runs["unique_received"].sum())
         duplicates = int(runs["duplicates"].sum())
         header("Bench test", f"{received} of {sent} messages reached the second board.",
-               f"The ESP32 DevKit sent alerts to an ESP32-C3 using test sketches. The receiver logged "
+               "The ESP32 DevKit sent alerts to an ESP32-C3 using test sketches. The receiver logged "
                f"{duplicates} duplicates. We did not measure range or test moving vehicles.",
                [("Bench test", False)])
         st.dataframe(runs[["mode", "attempts", "unique_received", "duplicates"]], hide_index=True)
-        return
     df = data.load_result("bench")
-    header("Bench test", "No bench log loaded." if df.empty else "Two boards, no router.",
-           "Two ESP32 boards, no router, no internet: a hazard alert sent and received at least 100 times, with "
-           "timings logged. The firmware and the logging script are ready.", [("Bench test", False)])
-    if df.empty:
-        card("Firmware: <code>firmware/retrofit</code>. Wiring and parts: <code>hardware/README.md</code>. "
-             "After a test, the command below turns the two serial logs into <code>results/bench.csv</code>.")
+    if not df.empty:
+        header("Retrofit firmware", "Full firmware log",
+               "The table summarises the two serial logs from the retrofit firmware.", [("Bench test", False)])
+        st.dataframe(df, hide_index=True)
+    elif runs.empty:
+        header("Bench test", "No bench log loaded.",
+               "See results/README.md to score the recorded two-board runs.", [])
+        card("For the full retrofit firmware, use the command below to turn two serial logs into "
+             "<code>results/bench.csv</code>.")
         st.code("python hardware/bench_log.py sender.log receiver.log", language="bash")
-        return
-    st.dataframe(df, hide_index=True)
 
 
 def page_bend() -> None:
@@ -349,3 +349,5 @@ def page_bend() -> None:
     st.caption("70 m is users' reported range for the HLK-LD2451, not our measurement; Hi-Link lists up to 100 m, so "
                "150 m needs a different sensor. \"In time\" = sign lit 2.5 s before entry, which may still be too late to stop.")
     table("bend", df)
+
+    

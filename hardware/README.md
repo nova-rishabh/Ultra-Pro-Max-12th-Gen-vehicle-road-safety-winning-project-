@@ -1,6 +1,6 @@
 # Hardware: parts, wiring and bench test
 
-**Status: designed, not built.** No one on the team is building boards (FINAL_PLAN section 9). The firmware in [`firmware/`](../firmware) is written for these parts. It compiles with PlatformIO but is untested on boards. There are no build photos.
+**Two boards tested. Complete units pending.** An ESP32 DevKit sent 300 alerts to an ESP32-C3 using dedicated sketches. The [recorded runs](../results/README.md) verified direct delivery at an unmeasured distance. The [full firmware](../firmware/) compiles but has yet to run on the assembled units. Build photos are still missing.
 
 ## Parts and prices
 
@@ -101,7 +101,15 @@ Wiring diagrams (**design, not yet built**), drawn from the pin numbers in the f
 | TM1637 CLK, DIO | ESP32 GPIO 13, 14 | |
 | MOSFET gate (panel) | ESP32 GPIO 26 | logic-level N-MOSFET, 12 V panel on the drain |
 
-## Bench test (not run)
+## Recorded ESP-NOW bench test
+
+On 19 December 2026, the receiver accepted 100 unique alerts in each of three runs. Two runs used standard mode and one used long-range mode. The receiver reported zero duplicates and zero queue drops. We did not measure range, latency or performance in moving vehicles.
+
+[Three-run CSV](../results/VehiLink_Three_Run_Results.csv) · [Score the recorded logs](../results/README.md#verify-the-counts) · [Repeat the test](../results/README.md#repeat-the-bench-test)
+
+## Planned test of two complete retrofit boxes
+
+The following procedure needs full packet logs. The recorded runs above use the summary scorer supplied with the evidence.
 
 Two retrofit boxes, no router, no internet. Press the button on one at least 100 times; log both serial ports on one laptop; then:
 
