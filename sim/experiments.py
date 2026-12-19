@@ -467,7 +467,7 @@ def bend_chart(rows: list[dict]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     cfg = load_config()
-    p = argparse.ArgumentParser(description="VE Link experiments (TRD section 6).")
+    p = argparse.ArgumentParser(description="VehiLink experiments (TRD section 6).")
     p.add_argument("name", choices=[*EXPERIMENTS, "all"])
     p.add_argument("--seeds", type=int, default=len(cfg["sim"]["seeds"]), help="how many seeds, from 1")
     p.add_argument("--minutes", type=float, default=cfg["sim"]["minutes"])

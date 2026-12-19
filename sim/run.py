@@ -579,7 +579,7 @@ def parse_set(items: list[str]) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="One VE Link simulation run (TRD section 5).")
+    p = argparse.ArgumentParser(description="One VehiLink simulation run (TRD section 5).")
     p.add_argument("--scenario", choices=["village", "curve"], required=True)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--minutes", type=float, default=None)

@@ -92,12 +92,12 @@ pip install -r requirements.txt
 python scripts/reproduce.py
 ```
 
-This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. Expected: pytest `210 passed, 1 skipped`, node `22 pass` (skipped without Node), every experiment `PASS`, and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
+This runs the tests, re-runs every experiment in section 6, checks that the regenerated CSVs match the ones in `results/`, and builds the results site in `site/`. It ends with a summary and `RESULT: PASS`. Expected: pytest `231 passed, 1 skipped`, node `22 pass` (skipped without Node), every experiment `PASS`, and `results match the repository: PASS (identical)`. The charts (`results/*.png`) may differ by a few pixels of font smoothing; the numbers do not. Add `--quick` for tests and the site only (about 20 s), or `--firmware` to compile the ESP32 firmware as well.
 
 **Or step by step**, each writing the files named in section 6:
 
 ```bash
-pytest                                    # 210 passed, 1 skipped, about 20 s
+pytest                                    # 231 passed, 1 skipped, about 20 s
 node --test phone/rules.test.mjs          # 22 pass; give the file, Node 24 on Windows will not take a folder
 python sim/experiments.py crossing        # results/crossing.csv, crossing.png (about 25 s)
 python sim/experiments.py recheck         # results/recheck.csv, recheck.png (about 7 s)
@@ -108,7 +108,7 @@ python sim/radio_load.py                  # results/radio_load.csv, lora_budget.
 python dashboard/static_site.py           # site/index.html, the results site (open it in a browser)
 ```
 
-**Without SUMO** (for example an Intel Mac, which has no SUMO wheel): `pip install -r requirements-core.txt`, then `python scripts/reproduce.py`. The SUMO tests and experiments are reported as skipped (pytest `196 passed, 15 skipped`), the results site is built from the committed CSVs in `results/`, and the radio-load model still runs, since it needs no SUMO. Under 2 minutes in all.
+**Without SUMO** (for example an Intel Mac, which has no SUMO wheel): `pip install -r requirements-core.txt`, then `python scripts/reproduce.py`. The SUMO tests and experiments are reported as skipped, the results site is built from the committed CSVs in `results/`, and the radio-load model still runs, since it needs no SUMO. Under 2 minutes in all.
 
 **More to look at:**
 - One simulation run: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set crossing.sign=always` (under a second; output in `sim/out/`; the same command works in bash, PowerShell and cmd).
@@ -285,7 +285,7 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 | Pilot plan | [docs/PILOT.md](docs/PILOT.md) |
 | Design and plan | [FINAL_PLAN](docs/FINAL_PLAN.md) · [TRD](docs/TRD.md) · [ASSUMPTIONS](docs/ASSUMPTIONS.md) · [SOURCES](docs/SOURCES.md) |
 
-The simulator replays 16 SUMO vehicles (sign off, and on at 20, 30 and 50% driver response). It has a driver view, side-by-side compare, radar faults, rain, a hazard relay, and a priorities and radio-load panel from `results/`. Source: `simulator/index.html`; data from `python sim/simulator_data.py`. The crossing animation is in `animation/` (HyperFrames): rebuild with `python sim/animation_data.py`, then `npx hyperframes render` in `animation/`.
+The simulator replays 16 SUMO vehicles (sign off, and on at 20, 30 and 50% driver response). It has a driver view, side-by-side compare, radar faults, rain, a hazard relay, and a priorities and radio-load panel from `results/`. Source: `simulator/index.html`; data from `python sim/simulator_data.py`. The crossing animation is in `animation/` (HyperFrames): rebuild with `python sim/animation_data.py`, then `npm run render` in `animation/`.
 
 ## 8. Team contributions
 
