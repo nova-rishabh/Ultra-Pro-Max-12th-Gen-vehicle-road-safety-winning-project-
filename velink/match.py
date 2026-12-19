@@ -24,8 +24,12 @@ def _travel_time_s(gap_m: float, speed_kmh: float) -> float | None:
 
 
 def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_s: float,
-          window_frac: float, ambiguity_s: float) -> MatchResult:
-    """The caller removes a matched report from `upstream` (consumed, never matched twice)."""
+          window_frac: float, ambiguity_s: float, warned_floor_kmh: float | None = None) -> MatchResult:
+    """The caller removes a matched report from `upstream` (consumed, never matched twice).
+
+    A warned vehicle may slow down after its reading, so with `warned_floor_kmh` set its expected
+    arrival is a range: from its measured speed down to that floor. Inside the range the miss is zero,
+    so a slowed driver and the vehicle behind tie and the result is "ambiguous", not a wrong match."""
     same_dir = [u for u in upstream if u.direction == new.direction
                 and (u.tag_hash is None or new.tag_hash is None or u.tag_hash == new.tag_hash)]  # else another vehicle
     if new.tag_hash is not None:
@@ -39,7 +43,10 @@ def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_
         if travel is None:
             continue
         window = max(window_min_s, window_frac * travel)
-        miss = abs(new.t - (u.t + travel))
+        earliest = latest = u.t + travel
+        if u.warned and warned_floor_kmh is not None and u.speed_kmh > warned_floor_kmh:
+            latest = u.t + gap_m / (warned_floor_kmh / KMH_PER_MS)
+        miss = max(earliest - new.t, new.t - latest, 0.0)
         if miss <= window:
             candidates.append((miss, u))
 

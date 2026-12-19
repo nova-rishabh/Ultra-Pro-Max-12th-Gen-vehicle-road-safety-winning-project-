@@ -198,6 +198,19 @@ def score_mix(run: dict[str, Any], v2v_share: float, v2v_range_m: float) -> dict
             "share_units": share(n["units"]), "share_v2v": share(n["v2v"]), "share_both": share(n["both"])}
 
 
+def score_bend_pairs(run: dict[str, Any]) -> dict[str, Any]:
+    """Per encounter (pair of opposing vehicles), not per side: both drivers warned in time by the
+    roadside units, only one, or neither. A pair is the unit of risk at the bend (19 Dec review)."""
+    counts = {"pairs": 0, "pairs_both": 0, "pairs_one": 0, "pairs_neither": 0}
+    for r in run["encounters"]:
+        warned = (r["warned_units_a"] == "True") + (r["warned_units_b"] == "True")
+        counts["pairs"] += 1
+        counts[("pairs_neither", "pairs_one", "pairs_both")[warned]] += 1
+    n = counts["pairs"]
+    return {**counts, **{f"share_{k}": (counts[k] / n if n else math.nan)
+                         for k in ("pairs_both", "pairs_one", "pairs_neither")}}
+
+
 # ---------------------------------------------------------------------- crossing and recheck (FINAL_PLAN M2, M3)
 
 def _recheck_passes(run: dict[str, Any]) -> list[dict]:
@@ -217,7 +230,12 @@ def score_crossing(run: dict[str, Any]) -> dict[str, Any]:
     truth = _recheck_truth(run)
     measured = crossing_stats([e["speed_kmh"] for e in _recheck_passes(run)], limit, len(truth))
     true_over = sum(float(r["true_speed_kmh"]) > limit for r in truth)
-    return {**measured, "true_share_over": true_over / len(truth) if truth else math.nan}
+    signs = [e for e in run["events"] if e["kind"] == "sign" and e["unit"] == run["meta"]["crossing"]["sign_unit"]]
+    warnings = len(signs)
+    hours = run["meta"].get("minutes", 60.0) / 60.0
+    return {**measured, "true_share_over": true_over / len(truth) if truth else math.nan,
+            "advisories_per_hour": warnings / hours if hours else math.nan,
+            "generic_share": sum(e["text"] == "Slow down" for e in signs) / warnings if warnings else math.nan}
 
 
 def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
@@ -227,7 +245,8 @@ def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
     meta = run["meta"]
     cross, limit = meta["crossing"], meta["limit_kmh"]
     windows = [Window(*w) for w in cross["windows"]]
-    vid_at_sign = {e["t"]: e.get("vid") for e in run["events"]
+    # keyed by time and speed: two sign readings can share a timestamp (two lanes, one step)
+    vid_at_sign = {(e["t"], e["speed_kmh"]): e.get("vid") for e in run["events"]
                    if e["kind"] == "pass" and e["unit"] == cross["sign_unit"]}
     rows = []
     def state_at(t: float) -> bool | None:
@@ -244,5 +263,6 @@ def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
                      "ambiguous": sum(e["match"] == "ambiguous" for e in passes),
                      "unmatched": sum(e["match"] == "none" for e in passes),
                      "mean_slowdown_kmh": float(np.mean(drops)) if drops else math.nan,
-                     "wrong_matches": sum(vid_at_sign.get(e["matched_t"]) != e.get("vid") for e in confident)})
+                     "wrong_matches": sum(vid_at_sign.get((e["matched_t"], e["matched_speed_kmh"])) != e.get("vid")
+                                             for e in confident)})
     return rows

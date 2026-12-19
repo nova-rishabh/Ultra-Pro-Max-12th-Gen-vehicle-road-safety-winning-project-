@@ -1,6 +1,7 @@
 // Hazard alert wire format, the same bytes as velink/messages.py (docs/TRD.md section 13).
 // Little-endian, 14-byte header + at most 32 bytes of payload. Header-only so both firmwares share it.
 #pragma once
+#include <math.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -64,6 +65,55 @@ inline bool decode(const uint8_t* in, size_t n, Alert& a) {
   if (a.len > MAX_PAYLOAD || n < HEADER_BYTES + a.len) return false;
   memcpy(a.payload, in + HEADER_BYTES, a.len);
   return true;
+}
+
+// Where a location-bound alert applies: the first PLACE_BYTES of its payload, the same bytes as
+// velink.messages.encode_place. Without it a receiver cannot tell whether the hazard is on its road,
+// ahead of it or in its direction of travel (19 Dec review).
+constexpr size_t PLACE_BYTES = 11;
+constexpr uint8_t FLAG_GNSS_POSITION = 1, FLAG_GNSS_TIME = 2;
+
+struct Place {
+  double lat, lon;     // degrees
+  float headingDeg;    // direction of travel, clockwise from north
+  uint8_t flags;
+};
+
+inline size_t encodePlace(const Place& p, uint8_t* out) {
+  put32(out, uint32_t(int32_t(lround(p.lat * 1e7))));
+  put32(out + 4, uint32_t(int32_t(lround(p.lon * 1e7))));
+  float h = fmodf(p.headingDeg, 360.0f);
+  if (h < 0) h += 360.0f;
+  put16(out + 8, uint16_t(lroundf(h * 100.0f)));
+  out[10] = p.flags;
+  return PLACE_BYTES;
+}
+
+inline bool decodePlace(const Alert& a, Place& p) {
+  if (a.len < PLACE_BYTES) return false;
+  p.lat = int32_t(get32(a.payload)) / 1e7;
+  p.lon = int32_t(get32(a.payload + 4)) / 1e7;
+  p.headingDeg = get16(a.payload + 8) / 100.0f;
+  p.flags = a.payload[10];
+  return true;
+}
+
+enum Relevance { RELEVANT, UNVERIFIED, TOO_FAR, BEHIND, OTHER_DIRECTION };
+
+inline float angleBetween(float a, float b) { float d = fmodf(a - b + 540.0f, 360.0f) - 180.0f; return fabsf(d); }
+
+// Same rule as velink.messages.relevance. `me` is null when the box has no GNSS fix.
+inline Relevance relevance(const Place* hazard, const Place* me, float radiusM, float coneDeg) {
+  if (!hazard || !me || !(hazard->flags & FLAG_GNSS_POSITION) || !(me->flags & FLAG_GNSS_POSITION)) return UNVERIFIED;
+  const double R = 6371000.0, D = M_PI / 180.0;
+  double la1 = me->lat * D, la2 = hazard->lat * D, dla = la2 - la1, dlo = (hazard->lon - me->lon) * D;
+  double h = sin(dla / 2) * sin(dla / 2) + cos(la1) * cos(la2) * sin(dlo / 2) * sin(dlo / 2);
+  double dist = 2 * R * asin(fmin(1.0, sqrt(h)));
+  double bearing = fmod(atan2(sin(dlo) * cos(la2), cos(la1) * sin(la2) - sin(la1) * cos(la2) * cos(dlo)) / D + 360.0, 360.0);
+  if (dist > radiusM) return TOO_FAR;
+  if (angleBetween(hazard->headingDeg, me->headingDeg) > coneDeg) return OTHER_DIRECTION;
+  if (dist > 0 && angleBetween(float(bearing), me->headingDeg) > coneDeg) return BEHIND;
+  return RELEVANT;
 }
 
 enum Verdict { ACCEPTED, EXPIRED, DUPLICATE };
