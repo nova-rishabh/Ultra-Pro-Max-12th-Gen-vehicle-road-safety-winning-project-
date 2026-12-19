@@ -1,4 +1,4 @@
-"""Sweeps: python sim/experiments.py crossing|recheck|crossing_rain|bend|mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
+"""Sweeps: python sim/experiments.py crossing|recheck|rebound|crossing_rain|bend|mix|measure|fines|wrongway|offline|rain|all [--seeds N] [--minutes M] [--jobs J].
 Writes results/<name>.csv and .png (TRD section 6). T23.
 
 Every row carries `placeholder`: True while the road network or the traffic is a placeholder.
@@ -234,6 +234,23 @@ def exp_recheck(opts: argparse.Namespace) -> list[dict]:
     return out
 
 
+REBOUND_RELEASE_S = [8.0, 16.0, 20.0, 23.0]  # around the 22.5 s a responder needs for 250 m at 40 km/h
+
+
+def exp_rebound(opts: argparse.Namespace) -> list[dict]:
+    """Drivers who speed up again: the sign on at the central response, with each responder's old
+    maximum restored this long after the warning. Release 0 is the central case (cap kept)."""
+    grid = [{**crossing_base(), "crossing.sign": "never"}, {**crossing_base(), "crossing.sign": "always"}]
+    grid += [{**crossing_base(), "crossing.sign": "always", "drivers.release_after_s": r} for r in REBOUND_RELEASE_S]
+
+    def rows(settings: dict, seed: int, r: dict) -> list[dict]:
+        return [{"sign": settings["crossing.sign"], "release_after_s": settings.get("drivers.release_after_s", 0.0),
+                 "seed": seed, **scoring.score_crossing(r)}]
+    out = collect("village", grid, opts, rows)
+    write_csv(RESULTS / "rebound.csv", out)
+    return out
+
+
 RAIN_P_DETECT = [0.6, 0.8, 0.95]  # worst case, heavy rain, clear (docs/ASSUMPTIONS.md)
 BEND_RADAR_RANGE = [70.0, 100.0, 150.0]  # FINAL_PLAN S5
 
@@ -258,7 +275,8 @@ def exp_bend(opts: argparse.Namespace) -> list[dict]:
     grid = [{"radar.range_m": rng} for rng in BEND_RADAR_RANGE]
 
     def rows(settings: dict, seed: int, r: dict) -> list[dict]:
-        return [{"radar_range_m": settings["radar.range_m"], "seed": seed, **scoring.score_mix(r, 0.0, 0.0)}]
+        return [{"radar_range_m": settings["radar.range_m"], "seed": seed, **scoring.score_mix(r, 0.0, 0.0),
+                 **scoring.score_bend_pairs(r)}]
     out = collect("curve", grid, opts, rows)
     write_csv(RESULTS / "bend.csv", out)
     bend_chart(out)
@@ -266,7 +284,7 @@ def exp_bend(opts: argparse.Namespace) -> list[dict]:
 
 
 EXPERIMENTS: dict[str, Callable[[argparse.Namespace], list[dict]]] = {
-    "crossing": exp_crossing, "recheck": exp_recheck, "crossing_rain": exp_crossing_rain, "bend": exp_bend,
+    "crossing": exp_crossing, "recheck": exp_recheck, "rebound": exp_rebound, "crossing_rain": exp_crossing_rain, "bend": exp_bend,
     "fines": exp_fines, "measure": exp_measure, "mix": exp_mix,
     "offline": exp_offline, "rain": exp_rain, "wrongway": exp_wrongway,
 }
@@ -449,7 +467,7 @@ def bend_chart(rows: list[dict]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     cfg = load_config()
-    p = argparse.ArgumentParser(description="VE Link experiments (TRD section 6).")
+    p = argparse.ArgumentParser(description="VehiLink experiments (TRD section 6).")
     p.add_argument("name", choices=[*EXPERIMENTS, "all"])
     p.add_argument("--seeds", type=int, default=len(cfg["sim"]["seeds"]), help="how many seeds, from 1")
     p.add_argument("--minutes", type=float, default=cfg["sim"]["minutes"])

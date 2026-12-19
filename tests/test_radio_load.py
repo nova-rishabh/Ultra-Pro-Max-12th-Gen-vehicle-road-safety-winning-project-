@@ -36,12 +36,11 @@ def test_priorities_cut_the_delay_of_the_highest_level(cfg):
     assert prio[Priority.HIGHEST]["median_delay_ms"] < fifo[Priority.HIGHEST]["median_delay_ms"]
 
 
-def test_continuous_beacons_swamp_the_channel_and_priorities_protect_the_highest_level(cfg):
-    calm = simulate(200, cfg, priority=False, channels=1, slots=False, rng=np.random.default_rng(3))
-    fifo = simulate(200, cfg, priority=False, channels=1, slots=False, rng=np.random.default_rng(3), beacons=True)
+def test_continuous_beacons_swamp_the_channel_even_with_priorities(cfg):
+    # Blind repeats, no backoff: priorities cannot rescue the highest level from 10 Hz beacons.
+    calm = simulate(200, cfg, priority=True, channels=1, slots=False, rng=np.random.default_rng(3))
     prio = simulate(200, cfg, priority=True, channels=1, slots=False, rng=np.random.default_rng(3), beacons=True)
-    assert fifo[Priority.LOW]["delivery"] < calm[Priority.LOW]["delivery"]
-    assert prio[Priority.HIGHEST]["delivery"] > fifo[Priority.HIGHEST]["delivery"]
+    assert prio[Priority.HIGHEST]["delivery"] < 0.5 * calm[Priority.HIGHEST]["delivery"]
 
 
 def test_more_channels_carry_more_beacon_load(cfg):

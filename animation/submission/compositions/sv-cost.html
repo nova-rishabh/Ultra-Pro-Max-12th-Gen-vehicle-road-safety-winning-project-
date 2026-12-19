@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-co-wrap { position: absolute; left: 192px; top: 150px; width: 1540px; }
+    #sv-co-e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-co-big { margin-top: 14px; font-size: 200px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+    #sv-co-k { margin-top: 18px; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; }
+    #sv-co-parts { margin-top: 44px; display: flex; gap: 70px; }
+    .sv-co-p .v { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; }
+    .sv-co-p .l { margin-top: 4px; font-size: 24px; color: #6e6e73; }
+    #sv-co-box .v { color: #248a3d; }
+    #sv-co-note { position: absolute; left: 192px; top: 880px; width: 1540px; font-size: 24px; line-height: 1.45; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-cost" data-width="1920" data-height="1080">
+    <div id="sv-co-wrap" class="clip" data-start="0" data-duration="5.8">
+      <div id="sv-co-e">Cost · priced parts, Indian retail, 18 to 19 Dec 2026</div>
+      <div id="sv-co-big">₹9,364</div>
+      <div id="sv-co-k">parts for one crossing: sign + recheck, before batteries</div>
+      <div id="sv-co-parts">
+        <div class="sv-co-p" id="sv-co-sign"><div class="v"></div><div class="l">radar sign unit (A)</div></div>
+        <div class="sv-co-p" id="sv-co-rc"><div class="v"></div><div class="l">recheck unit (B)</div></div>
+        <div class="sv-co-p" id="sv-co-box"><div class="v"></div><div class="l">retrofit box (C), per vehicle, optional</div></div>
+      </div>
+    </div>
+    <div id="sv-co-note" class="clip" data-start="0" data-duration="5.8">Component subtotals, not an installed cost: enclosures, mounting, batteries, charge controller, calibration and upkeep are not priced. Source: README section 5, docs/PILOT.md.</div>
+  </div>
+  <script>
+    (function () {
+      const S = window.VIDEO.sourced;
+      document.getElementById("sv-co-big").textContent = S.cost_crossing_inr.text;
+      document.querySelector("#sv-co-sign .v").textContent = S.cost_sign_unit_inr.text;
+      document.querySelector("#sv-co-rc .v").textContent = S.cost_recheck_unit_inr.text;
+      document.querySelector("#sv-co-box .v").textContent = S.cost_box_inr.text;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(["#sv-co-e", "#sv-co-big", "#sv-co-k"], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.1);
+      tl.fromTo(".sv-co-p", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.25 }, 1.4);
+      tl.fromTo("#sv-co-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.8);
+      tl.to(["#sv-co-wrap", "#sv-co-note"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 5.45);
+      window.__timelines["sv-cost"] = tl;
+    })();
+  </script>
+</template>

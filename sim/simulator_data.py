@@ -106,7 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     order = sorted((v["tA"], vid) for vid, v in arms["never"].items() if v["tA"] >= WARMUP_S)
     keep = [vid for _, vid in order if all(vid in arm for arm in arms.values())][: a.vehicles]
     t0 = arms["never"][keep[0]]["tA"] - LEAD_S
-    data = {"seed": a.seed, "limit_kmh": cfg["rules"]["limit_kmh"], "gap_m": cfg["stretch"]["gap_m"],
+    data = {"seed": a.seed, "limit_kmh": cfg["rules"]["limit_kmh"], "gap_m": cfg["stretch"]["gap_m"], "sign_hold_s": cfg["stretch"]["sign_hold_s"],
+            "measure_offset_m": cfg["stretch"]["measure_offset_m"],
             "central_response": cfg["crossing"]["compliance"], "responses": responses,
             "arms": {k: [{**{f: arm[vid][f] for f in ("vid", "cls", "a", "b", "aRead", "bRead", "warned")},
                           "at": round(arm[vid]["tA"] - t0, 2), "arrived": round(arm[vid]["tB"] - t0, 2)}

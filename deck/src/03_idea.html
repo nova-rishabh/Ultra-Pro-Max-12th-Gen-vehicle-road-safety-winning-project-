@@ -1,0 +1,28 @@
+<section class="slide">
+  <style>
+    .i-cols { display:grid; grid-template-columns: repeat(3, 1fr); gap:36px; margin-top:52px; }
+    .i-cols .card { padding:44px 44px 40px; min-height:360px; display:flex; flex-direction:column; }
+    .i-cols .tag { width:64px; height:64px; border-radius:18px; background:var(--ink); color:#fff; font-size:34px; font-weight:800;
+      display:flex; align-items:center; justify-content:center; margin-bottom:24px; }
+    .i-cols .card.new { background:#E8F1FD; }
+    .i-cols .card.new .tag { background:var(--blue); }
+    .i-cols .need { margin-top:auto; padding-top:20px; font-size:22px; font-weight:600; color:var(--secondary); }
+    .i-cols .new .need { color:var(--blue); }
+    .i-who { display:flex; gap:56px; margin-top:40px; font-size:25px; color:var(--secondary); line-height:1.4; }
+    .i-who b { color:var(--ink); font-weight:600; display:block; font-size:25px; margin-bottom:4px; }
+  </style>
+  <div class="eyebrow">The idea, and what is new</div>
+  <h1>Warn every driver today.<br><span class="soft">Then measure whether it worked.</span></h1>
+  <div class="i-cols">
+    <div class="card"><div class="tag">A</div><h3>Radar sign</h3><p>Measures each approaching vehicle and lights up at once with its speed and "SLOW DOWN".</p><div class="need">Nothing needed in the car</div></div>
+    <div class="card new"><div class="tag">B</div><h3>Recheck at the crossing</h3><p>A second radar measures speed where people cross, so every site measures its own effect: sign on against sign off.</p><div class="need">What is new: proof per site</div></div>
+    <div class="card"><div class="tag">C</div><h3>ESP32 retrofit box</h3><p>Older vehicles swap short hazard alerts over ESP-NOW. No SIM, no router, no mobile data.</p><div class="need">Optional, {{cost_box}} in parts</div></div>
+  </div>
+  <div class="i-who">
+    <div><b>Road authority</b>installs A and B, reads the crossing data</div>
+    <div><b>Every driver</b>sees the sign; buys nothing</div>
+    <div><b>Villagers crossing</b>face slower traffic</div>
+    <div><b>Owners of older vehicles</b>can add the box</div>
+  </div>
+  <div class="footer"><span>It measures and warns. It identifies no one: no number plates, no driver records. India's draft V2V rule covers only vehicles made from 1 Oct 2028.</span><span class="page">__PAGE__</span></div>
+</section>

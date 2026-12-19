@@ -114,15 +114,16 @@ class MatchResult:
     method: str                    # "tag", "time", "ambiguous", "none"
 
 def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_s: float,
-          window_frac: float, ambiguity_s: float) -> MatchResult: ...
+          window_frac: float, ambiguity_s: float, warned_floor_kmh: float | None = None) -> MatchResult: ...
 ```
 Algorithm:
 1. Keep only upstream reports with the same `direction`, and drop those whose tag differs from the new one: two different tags are two vehicles.
 2. If `new.tag_hash` is not None and an upstream report has the same `tag_hash`: return it, method `"tag"`.
 3. Otherwise, for each upstream report `u`: expected arrival `t_exp = u.t + gap_m / (u.speed_kmh / 3.6)`. Window `w = max(window_min_s, window_frac * gap_m / (u.speed_kmh / 3.6))`. Candidates: `|new.t - t_exp| <= w`.
+   If `u.warned` and `warned_floor_kmh` is set (and below `u.speed_kmh`), the expected arrival is the range from `t_exp` to `u.t + gap_m / (warned_floor_kmh / 3.6)`; the miss is the distance from `new.t` to that range (zero inside it). A driver who slows for the sign then ties with the vehicle behind and the result is ambiguous, not a wrong pair.
 4. One candidate: method `"time"`. None: `"none"`. Several: take the nearest only if the second nearest is more than `ambiguity_s` further away, else `"ambiguous"` (no match).
 5. A matched upstream report is consumed (can't match twice).
-Defaults in config: `window_min_s = 1.5`, `window_frac = 0.2`, `ambiguity_s = 1.0`.
+Defaults in config: `window_min_s = 1.5`, `window_frac = 0.2`, `ambiguity_s = 1.0`, `warned_floor_kmh = 36.0`.
 
 ### velink/lora.py
 ```python
@@ -313,8 +314,8 @@ Sent over ESP-NOW between retrofit boxes and over LoRa between sign units. One a
 | 7 to 10 | created time, uint32 ms | GNSS time, mod 2^32 |
 | 11 to 12 | lifetime, uint16 in 0.1 s | expiry = created + lifetime (at most 6553 s) |
 | 13 | payload length | at most 32 |
-| 14 on | payload | e.g. speed, distance, direction |
+| 14 on | payload | location-bound types (bend, fog, hazard) start with an 11-byte Place: lat, lon (int32, 1e-7 degrees), heading (uint16, 0.01 degrees), flags (bit 0 position from GNSS, bit 1 time from GNSS); then e.g. speed, distance |
 
 Little-endian. Header 14 bytes, so an alert is 14 to 46 bytes: far inside ESP-NOW's 250-byte payload, and at SF7, 125 kHz a 16-byte alert takes about 51 ms of LoRa airtime (`sim/radio_load.py`).
 
-Receivers (`Receiver`) drop an alert that has expired or that repeats a sender and sequence already held. `Receiver.status` returns `WARN` or `NO_INFORMATION`. There is no "all clear": a missing or stale alert means no information. Senders queue alerts in `TxQueue`: highest priority first, oldest first within a priority; an alert that expires while waiting is dropped. Clocks: both ends use GNSS time. The retrofit firmware has no GNSS yet, so on receipt it restarts an alert's lifetime from its own clock: an alert's age in the sender's queue is lost, and only an alert sent with lifetime 0 counts as expired.
+Receivers (`Receiver`) drop an alert that has expired or that repeats a sender and sequence already held. `Receiver.status` returns `WARN` or `NO_INFORMATION`. There is no "all clear": a missing or stale alert means no information. Senders queue alerts in `TxQueue`: highest priority first, oldest first within a priority; an alert that expires while waiting is dropped. Clocks: both ends use GNSS time. The retrofit firmware has no GNSS yet, so on receipt it restarts an alert's lifetime from its own clock: an alert's age in the sender's queue is lost, and only an alert sent with lifetime 0 counts as expired. Relevance (`velink.messages.relevance`, `alert::relevance`): an alert is shown with the buzzer only if its Place and the receiver's own Place both come from GNSS, the hazard is within `alerts.relevance_radius_m` and within `alerts.relevance_cone_deg` of the receiver's heading, and the reporter's heading is within the same angle of the receiver's. Otherwise it is too far, behind, in the other direction, or unverified (shown as an unverified report, never with the buzzer). Alerts are not authenticated: sender trust, replay protection and rate limits are open. ESP-NOW broadcast has no acknowledgement, so a sender sends each alert `radio_load.repeats` times and never retries after a collision.

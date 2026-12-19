@@ -103,7 +103,9 @@ def missing(name: str, command: str) -> bool:
 def pct(x: float) -> str:
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "–"
-    return f"{x:.1%}" if 0 < x < 0.095 or 0.995 < x < 1 else f"{x:.0%}"  # keep 0.6% and 99.9% from rounding away
+    if 0 < x < 0.001:
+        return "under 0.1%"  # 10 Hz beacons deliver about 0.07%; "0.1%" would round it up
+    return f"{x:.1%}" if 0 < x < 0.095 or 0.995 < x < 1 else f"{x:.0%}"  # keep small and near-100% shares from rounding away
 
 
 def table(name: str, df: pd.DataFrame) -> None:
@@ -234,9 +236,10 @@ def page_radio() -> None:
     def at_most(mode: str, key: str) -> float:
         return df[(df["vehicles"] == most) & (df["mode"] == mode) & (df["priority"] == "highest")][key].mean()
 
-    header("Radio load", "Short alerts fit. Constant beacons don't.",
+    header("Radio load", "Short alerts mostly get through. Constant beacons don't.",
            "Angad sir's questions: about 500 vehicles, four priorities, small packets, several channels, and India's "
-           "duty-cycle rule. ESP-NOW between retrofit boxes; LoRa between sign units.",
+           "duty-cycle rule. ESP-NOW between retrofit boxes; LoRa between sign units. Broadcast has no "
+           "acknowledgement, so each alert is sent twice, blindly; these are modelled transmissions, not receipts.",
            [("Simulation, radio model", False)])
     tiles([(f"Highest priority delivered, {most} vehicles", pct(at_most("priorities", "delivery")),
             "with priority queuing, one channel", "blue"),
@@ -317,8 +320,14 @@ def page_bend() -> None:
         table("bend", df)
         return
     agg = df.groupby("radar_range_m")["share_units"].agg(["mean", "min", "max"]).reset_index()
-    tiles([(f"Radar range {r.radar_range_m:.0f} m", pct(r.mean), "of drivers in an encounter warned in time",
-            "blue" if i == 0 else "") for i, r in enumerate(agg.itertuples())])
+    if "pairs" in df:  # per encounter: the pair is the unit of risk
+        pairs = df.groupby("radar_range_m")[["pairs", "pairs_both", "pairs_one"]].sum().reset_index()
+        tiles([(f"Radar range {r.radar_range_m:.0f} m", pct(r.pairs_both / r.pairs),
+                f"of encounters with both drivers warned in time; one only in {pct(r.pairs_one / r.pairs)}",
+                "blue" if i == 0 else "") for i, r in enumerate(pairs.itertuples())])
+    else:
+        tiles([(f"Radar range {r.radar_range_m:.0f} m", pct(r.mean), "of drivers in an encounter warned in time",
+                "blue" if i == 0 else "") for i, r in enumerate(agg.itertuples())])
     band = alt.Chart(agg).mark_area(opacity=0.12, color=BLUE).encode(
         x=alt.X("radar_range_m:Q", title="Radar range (m)", axis=alt.Axis(values=list(agg["radar_range_m"]))),
         y=alt.Y("min:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%"), title=None), y2="max:Q")
@@ -326,5 +335,6 @@ def page_bend() -> None:
         x="radar_range_m:Q", y="mean:Q",
         tooltip=[alt.Tooltip("radar_range_m:Q", title="range m"), alt.Tooltip("mean:Q", format=".0%")])
     st.altair_chart((band + line).properties(height=CHART_H, title="Drivers warned in time"), use_container_width=True)
-    st.caption("70 m is users' reported range for the HLK-LD2451, not our measurement.")
+    st.caption("70 m is users' reported range for the HLK-LD2451, not our measurement; Hi-Link lists up to 100 m, so "
+               "150 m needs a different sensor. \"In time\" = sign lit 2.5 s before entry, which may still be too late to stop.")
     table("bend", df)

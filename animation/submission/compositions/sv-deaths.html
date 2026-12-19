@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-deaths-wrap { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
+    #sv-deaths-eyebrow { font-size: 30px; font-weight: 700; color: #0071e3; }
+    #sv-deaths-num { margin-top: 18px; font-size: 250px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+    #sv-deaths-sub { margin-top: 34px; font-size: 48px; font-weight: 500; color: #1d1d1f; letter-spacing: -0.02em; }
+    #sv-deaths-src { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-size: 24px; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-deaths" data-width="1920" data-height="1080">
+    <div id="sv-deaths-wrap" class="clip" data-start="0" data-duration="6">
+      <div id="sv-deaths-eyebrow">India · 2024</div>
+      <div id="sv-deaths-num">1,77,175</div>
+      <div id="sv-deaths-sub">people died on India's roads.</div>
+    </div>
+    <div id="sv-deaths-src" class="clip" data-start="0" data-duration="6">Source: MoRTH, Road Accidents in India 2024</div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VIDEO.sourced;
+      const num = document.getElementById("sv-deaths-num");
+      document.getElementById("sv-deaths-src").textContent = "Source: " + V.deaths_2024.source;
+      const tl = gsap.timeline({ paused: true });
+            // The number is on screen from frame 0 (the thumbnail) and settles in.
+      num.textContent = V.deaths_2024.text;
+      tl.fromTo(["#sv-deaths-eyebrow", "#sv-deaths-num"], { scale: 1.04 }, { scale: 1, duration: 1.6, ease: "power3.out" }, 0);
+      tl.fromTo("#sv-deaths-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 1.6);
+      tl.fromTo("#sv-deaths-src", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 1.9);
+      tl.to(["#sv-deaths-wrap > *", "#sv-deaths-src"], { opacity: 0, y: -20, duration: 0.4, ease: "power2.in", stagger: 0.03 }, 5.5);
+      window.__timelines["sv-deaths"] = tl;
+    })();
+  </script>
+</template>

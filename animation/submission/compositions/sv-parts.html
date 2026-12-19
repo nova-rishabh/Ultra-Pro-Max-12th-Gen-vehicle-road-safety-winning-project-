@@ -1,0 +1,90 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-parts-title { position: absolute; left: 192px; top: 70px; }
+    #sv-parts-title .e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-parts-title .t { margin-top: 8px; font-size: 64px; font-weight: 700; letter-spacing: -0.04em; }
+    #sv-parts-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .sv-card { position: absolute; top: 700px; width: 470px; }
+    .sv-card .badge { display: inline-flex; width: 52px; height: 52px; border-radius: 26px; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; background: #0071e3; }
+    .sv-card .h { margin-top: 16px; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+    .sv-card .b { margin-top: 10px; font-size: 25px; line-height: 1.38; color: #6e6e73; }
+    #sv-card-a { left: 192px; }
+    #sv-card-b { left: 725px; }
+    #sv-card-c { left: 1258px; }
+    #sv-card-c .badge { background: #1d1d1f; }
+    .sv-lbl { font-family: Inter, sans-serif; font-weight: 700; }
+  </style>
+  <div id="root" data-composition-id="sv-parts" data-width="1920" data-height="1080">
+    <div id="sv-parts-title" class="clip" data-start="0" data-duration="12.8">
+      <div class="e">VehiLink</div>
+      <div class="t">Three parts. It measures and warns.</div>
+    </div>
+    <svg id="sv-parts-svg" class="clip" data-start="0" data-duration="12.8" viewBox="0 0 1920 1080" data-layout-ignore>
+      <!-- road -->
+      <rect id="sv-road" x="192" y="520" width="1536" height="84" rx="14" fill="#2c2c2e" />
+      <line x1="200" y1="562" x2="1720" y2="562" stroke="#ffffff" stroke-width="3" stroke-dasharray="26 22" opacity="0.6" />
+      <text x="200" y="640" class="sv-lbl" font-size="20" fill="#6e6e73">traffic →</text>
+      <!-- A: radar sign -->
+      <g id="sv-g-a">
+        <rect x="508" y="400" width="8" height="120" fill="#8e8e93" />
+        <rect x="430" y="330" width="164" height="84" rx="10" fill="#1d1d1f" />
+        <text x="512" y="370" text-anchor="middle" class="sv-lbl" font-size="34" fill="#ffd60a">44</text>
+        <text x="512" y="400" text-anchor="middle" class="sv-lbl" font-size="16" fill="#ffd60a">SLOW DOWN</text>
+        <path d="M512 520 L420 604 L604 604 Z" fill="#0071e3" opacity="0.18" />
+        <circle cx="474" cy="300" r="26" fill="#ffffff" stroke="#ff3b30" stroke-width="7" />
+        <text x="474" y="309" text-anchor="middle" class="sv-lbl" font-size="24" fill="#1d1d1f">40</text>
+      </g>
+      <!-- B: recheck unit, 250 m on -->
+      <g id="sv-g-b">
+        <rect x="1100" y="420" width="8" height="100" fill="#8e8e93" />
+        <rect x="1082" y="392" width="44" height="34" rx="8" fill="#0071e3" />
+        <path d="M1104 520 L1020 604 L1188 604 Z" fill="#0071e3" opacity="0.18" />
+        <g fill="#ffffff"><rect x="1160" y="524" width="12" height="76" /><rect x="1180" y="524" width="12" height="76" /><rect x="1200" y="524" width="12" height="76" /><rect x="1220" y="524" width="12" height="76" /></g>
+        <text x="1196" y="505" text-anchor="middle" class="sv-lbl" font-size="18" fill="#6e6e73">crossing</text>
+      </g>
+      <g id="sv-g-dim">
+        <line x1="512" y1="470" x2="1104" y2="470" stroke="#aeaeb2" stroke-width="2" />
+        <line x1="512" y1="460" x2="512" y2="480" stroke="#aeaeb2" stroke-width="2" />
+        <line x1="1104" y1="460" x2="1104" y2="480" stroke="#aeaeb2" stroke-width="2" />
+        <text x="808" y="458" text-anchor="middle" class="sv-lbl" font-size="22" fill="#6e6e73">250 m</text>
+      </g>
+      <!-- C: two vehicles with the retrofit box -->
+      <g id="sv-g-c">
+        <rect x="1420" y="538" width="74" height="34" rx="8" fill="#ffffff" />
+        <rect x="1600" y="538" width="74" height="34" rx="8" fill="#ffffff" />
+        <rect x="1446" y="546" width="22" height="18" rx="3" fill="#34c759" />
+        <rect x="1626" y="546" width="22" height="18" rx="3" fill="#34c759" />
+        <path d="M1500 470 Q1547 440 1594 470" fill="none" stroke="#34c759" stroke-width="4" />
+        <path d="M1514 488 Q1547 466 1580 488" fill="none" stroke="#34c759" stroke-width="4" />
+        <text x="1547" y="430" text-anchor="middle" class="sv-lbl" font-size="20" fill="#248a3d">ESP-NOW</text>
+      </g>
+    </svg>
+    <div id="sv-card-a" class="sv-card clip" data-start="0" data-duration="12.8">
+      <span class="badge">A</span>
+      <div class="h">Radar sign</div>
+      <div class="b">Warns every driver over the limit, at once. Works with zero equipped vehicles.</div>
+    </div>
+    <div id="sv-card-b" class="sv-card clip" data-start="0" data-duration="12.8">
+      <span class="badge">B</span>
+      <div class="h">Recheck unit</div>
+      <div class="b">A second radar at the crossing measures speed again, to check the warning worked.</div>
+    </div>
+    <div id="sv-card-c" class="sv-card clip" data-start="0" data-duration="12.8">
+      <span class="badge">C</span>
+      <div class="h">ESP32 retrofit box</div>
+      <div class="b">Short hazard alerts between vehicles over ESP-NOW. No SIM, no router. Design only.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#sv-parts-title > *", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.1);
+    tl.fromTo(["#sv-road"], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.2);
+    tl.fromTo("#sv-parts-svg > line, #sv-parts-svg > text", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.3);
+    tl.fromTo(["#sv-g-a", "#sv-card-a"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.12 }, 1.2);
+    tl.fromTo(["#sv-g-b", "#sv-g-dim", "#sv-card-b"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.12 }, 6.0);
+    tl.fromTo(["#sv-g-c", "#sv-card-c"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.12 }, 9.6);
+    tl.to(["#sv-parts-title", "#sv-parts-svg", ".sv-card"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 12.4);
+    window.__timelines["sv-parts"] = tl;
+  </script>
+</template>

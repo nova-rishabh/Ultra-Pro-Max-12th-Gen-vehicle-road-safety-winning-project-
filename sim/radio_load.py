@@ -4,8 +4,9 @@ Writes results/radio_load.csv, results/lora_budget.csv and results/radio_load.pn
 ESP-NOW between retrofit boxes: every vehicle hears every other (no hidden vehicles), all alerts
 are the same size, and time runs in slots of one frame. A vehicle with an alert waiting sends it in
 a slot with probability 1/cw; a slot with two or more senders on the same channel is lost for all
-of them (broadcast, no acknowledgement, no capture), and each sender doubles its window (binary
-exponential backoff, reset after a success). Modes add (i) priority queuing with shorter windows for
+of them (broadcast, no acknowledgement, no capture). A sender never learns of a collision, so it
+cannot retry one: it sends every alert `repeats` times, blindly, and the alert counts as delivered if
+any copy went out alone (19 Dec review: the old model retried after collisions it could not see). Modes add (i) priority queuing with shorter windows for
 higher levels, (ii) several channels (vehicles split evenly), or short time slots (each vehicle draws
 one slot per frame and sends only in it, with probability tdma_send_p). Simplifications:
 docs/ASSUMPTIONS.md.
@@ -113,8 +114,9 @@ def simulate(n: int, cfg: dict[str, Any], priority: bool, channels: int, slots: 
     queues, waiting = _Queues(n, priority), set()
     arrivals = _arrivals(n, cfg, beacons, rng)
     my_slot = rng.integers(0, max(tdma, 1), n).tolist()
-    stage = [0] * n  # backoff stage of each vehicle's current head alert
-    stage_for: list[tuple[int, float, float] | None] = [None] * n  # the alert that stage belongs to
+    copies = [0] * n  # copies of each vehicle's current head alert sent so far
+    copies_for: list[tuple[int, float, float] | None] = [None] * n  # the alert those copies belong to
+    got_through = [False] * n  # a copy of the head alert went out alone
     delivered: list[tuple[int, float, float]] = []  # (priority, created, delay)
     nxt = 0
     for step in range(int(cfg["seconds"] / frame)):
@@ -130,29 +132,28 @@ def simulate(n: int, cfg: dict[str, Any], priority: bool, channels: int, slots: 
             if head is None:
                 waiting.discard(v)
             else:
-                if stage_for[v] != head:  # a new head alert starts with a fresh window
-                    stage_for[v], stage[v] = head, 0
-                if not _sends(v, step, head[0], tdma, my_slot, stage, send_p, cfg, rng):
+                if copies_for[v] != head:  # a new head alert
+                    copies_for[v], copies[v], got_through[v] = head, 0, False
+                if not _sends(v, step, head[0], tdma, my_slot, send_p, cfg, rng):
                     continue
                 senders.setdefault(v % channels, []).append(v)
         for group in senders.values():
-            if len(group) == 1:
-                v = group[0]
-                p, created, _ = queues.q[v][0]
-                queues.pop(v)
-                stage[v] = 0
-                delivered.append((p, created, now + frame - created))
-            else:
-                for v in group:
-                    stage[v] = min(stage[v] + 1, cfg["backoff_max_stage"])
+            for v in group:
+                p, created, _ = queues.head(v, now)
+                if len(group) == 1 and not got_through[v]:
+                    got_through[v] = True
+                    delivered.append((p, created, now + frame - created))
+                copies[v] += 1
+                if copies[v] >= cfg["repeats"]:
+                    queues.pop(v)
     return _summary(arrivals, delivered, life, cfg["seconds"])
 
 
-def _sends(v: int, step: int, level: int, tdma: int, my_slot: list[int], stage: list[int],
+def _sends(v: int, step: int, level: int, tdma: int, my_slot: list[int],
            send_p: dict[int, float], cfg: dict[str, Any], rng: np.random.Generator) -> bool:
     if tdma:
         return my_slot[v] == step % tdma and rng.random() < cfg["tdma_send_p"]
-    return rng.random() < send_p[level] / 2 ** stage[v]
+    return rng.random() < send_p[level]
 
 
 def _summary(arrivals: list[tuple[float, int, int]], delivered: list[tuple[int, float, float]],
@@ -226,10 +227,11 @@ def chart(rows: list[dict[str, Any]], lora: list[dict[str, Any]]) -> None:
     c.set_yticks([])
     c.spines["bottom"].set_visible(True)
     finish(fig, RESULTS / "radio_load.png",
-           "Short alerts fit 500 vehicles on one channel; 10 Hz position beacons do not",
+           "Short alerts mostly get through; 10 Hz position beacons swamp the channel",
            "Highest-priority alerts on ESP-NOW, and the LoRa budget of one sign unit under India's 1% rule.",
            "Simulation (radio model): everyone in range, no hidden vehicles, no capture; alert rates assumed; "
-           "5 seeds of 30 s. With channels, a vehicle hears only its own channel. Time-slot results are in the CSV.",
+           "5 seeds of 30 s. Each alert broadcast twice, blindly (no acknowledgement). With channels, a vehicle hears only "
+           "its own channel. Modelled transmissions, not receipts. Time-slot results are in the CSV.",
            right=0.95, wspace=0.5)
 
 

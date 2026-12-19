@@ -1,0 +1,61 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-fa-title { position: absolute; left: 192px; top: 56px; }
+    #sv-fa-title .e { font-size: 26px; font-weight: 700; color: #ff3b30; }
+    #sv-fa-title .t { margin-top: 8px; font-size: 60px; font-weight: 700; letter-spacing: -0.04em; }
+    .sv-fa { position: absolute; width: 750px; height: 206px; border-radius: 20px; background: #f5f5f7; padding: 22px 30px; border: 3px solid transparent; }
+    .sv-fa .k { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; }
+    .sv-fa .v { margin-top: 2px; font-size: 54px; font-weight: 700; letter-spacing: -0.035em; color: #ff3b30; font-variant-numeric: tabular-nums; }
+    .sv-fa .v.grey { color: #6e6e73; }
+    .sv-fa .d { margin-top: 4px; font-size: 22px; line-height: 1.38; color: #6e6e73; }
+    #sv-fa-0 { left: 192px; top: 220px; }
+    #sv-fa-1 { left: 978px; top: 220px; }
+    #sv-fa-2 { left: 192px; top: 440px; }
+    #sv-fa-3 { left: 978px; top: 440px; }
+    #sv-fa-4 { left: 192px; top: 660px; }
+    #sv-fa-5 { left: 978px; top: 660px; }
+    #sv-fa-note { position: absolute; left: 192px; top: 888px; width: 1540px; font-size: 24px; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-fails" data-width="1920" data-height="1080">
+    <div id="sv-fa-title" class="clip" data-start="0" data-duration="14.2">
+      <div class="e">Where it fails · simulation unless stated</div>
+      <div class="t">What we can't show yet</div>
+    </div>
+    <div id="sv-fa-0" class="sv-fa clip" data-start="0" data-duration="14.2"><div class="k">Drivers speed up again</div><div class="v" id="sv-fa-0-v"></div><div class="d" id="sv-fa-0-d"></div></div>
+    <div id="sv-fa-1" class="sv-fa clip" data-start="0" data-duration="14.2"><div class="k">Heavy rain</div><div class="v" id="sv-fa-1-v"></div><div class="d" id="sv-fa-1-d"></div></div>
+    <div id="sv-fa-2" class="sv-fa clip" data-start="0" data-duration="14.2"><div class="k">Radar range at a blind bend</div><div class="v" id="sv-fa-2-v"></div><div class="d" id="sv-fa-2-d"></div></div>
+    <div id="sv-fa-3" class="sv-fa clip" data-start="0" data-duration="14.2"><div class="k">One sign, two lanes</div><div class="v" id="sv-fa-3-v"></div><div class="d" id="sv-fa-3-d"></div></div>
+    <div id="sv-fa-4" class="sv-fa clip" data-start="0" data-duration="14.2"><div class="k">Rural road layout</div><div class="v grey">Not modelled</div><div class="d">One direction of traffic; no overtaking, parked vehicles, cattle or pedestrians.</div></div>
+    <div id="sv-fa-5" class="sv-fa clip" data-start="0" data-duration="14.2"><div class="k">Night, real radios, real boards</div><div class="v grey">Untested</div><div class="d">No night test, no board built. Traffic and driver response are placeholders.</div></div>
+    <div id="sv-fa-note" class="clip" data-start="0" data-duration="14.2">Sources: results/rebound.csv, crossing_rain.csv, bend.csv, crossing.csv. Full list: README section 6.</div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VIDEO, C = V.crossing, rb = V.rebound, rain = V.rain["0.8"], b = V.bend;
+      const set = (id, v, d) => { document.getElementById(id + "-v").textContent = v; document.getElementById(id + "-d").textContent = d; };
+      set("sv-fa-0", `${C.on.share_over.mean}% → ${rb["20"]}%`,
+        `Sign-on share above the limit if warned drivers return to their old speed 20 s later.`);
+      set("sv-fa-1", `${Math.round(rain.valid_share)}% read`,
+        `of vehicles get a crossing reading at an assumed 80% radar detection.`);
+      set("sv-fa-2", `${b["70"].both_warned}%`,
+        `of encounters with both drivers warned in time, 70 m radar (${b["100"].both_warned}% at 100 m; LD2451 rated to 100 m).`);
+      set("sv-fa-3", `${Math.round(C.on.generic_share)}% generic`,
+        `of warnings show "Slow down" with no number (two vehicles in the zone). Effect untested.`);
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sv-fa-title > *", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.06 }, 0.1);
+      tl.fromTo(".sv-fa", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.18 }, 0.6);
+      tl.fromTo("#sv-fa-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.8);
+      // highlight each card while the voice names it
+      const hl = (id, at, until) => {
+        tl.fromTo(id, { borderColor: "rgba(255,59,48,0)" }, { borderColor: "rgba(255,59,48,1)", duration: 0.3 }, at);
+        tl.to(id, { borderColor: "rgba(255,59,48,0)", duration: 0.3 }, until);
+      };
+      hl("#sv-fa-0", 1.6, 6.9);
+      hl("#sv-fa-1", 7.0, 8.5);
+      hl("#sv-fa-2", 8.6, 13.8);
+      tl.to(["#sv-fa-title", ".sv-fa", "#sv-fa-note"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 13.8);
+      window.__timelines["sv-fails"] = tl;
+    })();
+  </script>
+</template>

@@ -21,15 +21,20 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-import sumo
-
 HERE = Path(__file__).resolve().parent
 ROADS = HERE / "roads.toml"
-NETCONVERT = Path(sumo.SUMO_HOME) / "bin" / "netconvert"
 FAST_EDGE_SPEED_MS = 27.78  # edge limit set high so each vehicle's own max speed decides
 EARTH_RADIUS_M = 6371008.8
 MAX_START_OFFSET_M = 20.0  # a start point further from the road than this is a mistake in roads.toml
 LatLon = tuple[float, float]
+
+
+
+def netconvert() -> Path:
+    """SUMO's netconvert from the pip package. Imported here so the pure helpers load without SUMO."""
+    import sumo  # noqa: PLC0415
+
+    return Path(sumo.SUMO_HOME) / "bin" / "netconvert"
 
 
 def distance_m(a: LatLon, b: LatLon) -> float:
@@ -114,7 +119,7 @@ def build(name: str, road: dict[str, Any], out_dir: Path = HERE) -> Path:
         nod, edg = Path(tmp) / "n.nod.xml", Path(tmp) / "e.edg.xml"
         nod.write_text(nodes, encoding="utf-8")
         edg.write_text(edges, encoding="utf-8")
-        subprocess.run([str(NETCONVERT), "--node-files", str(nod), "--edge-files", str(edg),
+        subprocess.run([str(netconvert()), "--node-files", str(nod), "--edge-files", str(edg),
                         "--proj.utm", "true", "--lefthand", "true", "--no-turnarounds", "true",
                         "--output-file", str(out)], check=True)
     text = out.read_text(encoding="utf-8")  # netconvert's header has a timestamp and this machine's paths

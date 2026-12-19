@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-problem-head { position: absolute; left: 192px; top: 30px; display: flex; align-items: baseline; gap: 20px; }
+    #sv-problem-head b { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+    #sv-problem-head span { font-size: 24px; color: #6e6e73; }
+    #sv-problem-frame { position: absolute; left: 192px; top: 92px; width: 1536px; height: 864px; border-radius: 22px; overflow: hidden; background: #111; box-shadow: 0 24px 60px rgba(0,0,0,.16); }
+    #sv-problem-video { position: absolute; left: 192px; top: 92px; width: 1536px; height: 864px; border-radius: 22px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="sv-problem" data-width="1920" data-height="1080">
+    <div id="sv-problem-head" class="clip" data-start="0" data-duration="8">
+      <b>A village crossing, posted limit only</b><span>VehiLink simulator · sign off · schematic road</span>
+    </div>
+    <div id="sv-problem-frame" class="clip" data-start="0" data-duration="8"></div>
+    <video id="sv-problem-video" class="clip" src="assets/screens/sim_problem.mp4" data-start="0" data-duration="8" data-playback-rate="0.72"
+           data-media-start="0" muted playsinline></video>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#sv-problem-head", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+    tl.fromTo(["#sv-problem-frame", "#sv-problem-video"], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0);
+    tl.to(["#sv-problem-head", "#sv-problem-frame", "#sv-problem-video"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 7.6);
+    window.__timelines["sv-problem"] = tl;
+  </script>
+</template>
