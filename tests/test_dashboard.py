@@ -11,7 +11,7 @@ import pytest
 from dashboard import data
 
 APP = Path(__file__).resolve().parent.parent / "dashboard" / "app.py"
-PAGES = ["Map", "Village", "Curve", "Records", "Results"]
+PAGES = ["Crossing replay", "Recheck", "Radio load", "Bench test", "Blind bend", "Blind bend run", "Map"]
 LIMIT = 40.0
 
 
@@ -30,10 +30,10 @@ def _write_run(root: Path, run_id: str, meta: dict, events: list[dict], *,
 
 
 def _pass(unit: str, t: float, speed: float, warned: bool, src: str | None = None,
-          src_t: float | None = None, match: str = "first") -> dict:
+          src_t: float | None = None, match: str = "first", src_speed: float | None = None) -> dict:
     return {"t": t, "kind": "pass", "unit": unit, "speed_kmh": speed, "direction": 1, "tagged": True,
             "over_limit": speed > LIMIT, "warned": warned, "match": match, "vid": "v",
-            "matched_src": src, "matched_t": src_t, "matched_speed_kmh": None}
+            "matched_src": src, "matched_t": src_t, "matched_speed_kmh": src_speed}
 
 
 VILLAGE_META = {
@@ -54,9 +54,9 @@ VILLAGE_EVENTS = [
     _pass("U1", 20.0, 55.0, True),
     _pass("U1", 30.0, 52.0, True),
     _pass("U1", 40.0, 35.0, False),
-    _pass("U2", 28.0, 38.0, False, "U1", 10.0, "tag"),
-    _pass("U2", 38.0, 54.0, True, "U1", 20.0, "time"),
-    _pass("U3", 56.0, 50.0, True, "U2", 38.0, "tag"),
+    _pass("U2", 28.0, 38.0, False, "U1", 10.0, "tag", 60.0),
+    _pass("U2", 38.0, 54.0, True, "U1", 20.0, "time", 55.0),
+    _pass("U3", 56.0, 50.0, True, "U2", 38.0, "tag", 54.0),
     {"t": 56.5, "kind": "violation", "unit": "U3", "record_id": "U3-R1", "units": ["U1", "U2", "U3"],
      "times": [20.0, 38.0, 56.0], "speeds": [55.0, 54.0, 50.0]},
     {"t": 20.0, "kind": "radio", "unit": "U1", "msg_id": "U1:1", "src": "U1", "dst": "U2",
@@ -115,10 +115,30 @@ def test_village_per_sign_counts_warned_matched_and_slowed(filled: tuple[Path, P
     assert pd.isna(table.loc["U3"].matched_next)  # last unit has no next unit
 
 
+def test_village_per_sign_tells_apart_vehicles_measured_at_the_same_moment(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    slowed = {**_pass("U2", 30.0, 38.0, False, "U1", 10.0, "tag"), "matched_speed_kmh": 60.0}
+    _write_run(runs, "village-1-pair", VILLAGE_META,
+               [_pass("U1", 10.0, 60.0, True), _pass("U1", 10.0, 52.0, True), slowed])
+    u1 = data.village_per_sign(data.load_run(data.RUNS_DIR / "village-1-pair")).set_index("unit").loc["U1"]
+    assert (u1.warned, u1.matched_next, u1.unmatched_next, u1.slowed) == (2, 1, 1, 1)
+
+
 def test_curve_encounters_marks_both_warned(filled: tuple[Path, Path]) -> None:
     enc = data.curve_encounters(data.load_run(data.RUNS_DIR / "curve-1-aaaa"))
     assert list(enc["both_warned"]) == [False, True]
     assert enc["warned_units_a"].dtype == bool
+
+
+def test_curve_encounters_give_each_encounter_the_worse_drivers_outcome(dirs: tuple[Path, Path]) -> None:
+    runs, _ = dirs
+    _write_run(runs, "curve-1-bbbb", CURVE_META, [], encounters=(
+        "vid_a,vid_b,t_overlap_start,t_overlap_end,warned_units_a,warned_units_b,late_units_a,late_units_b,dist_a_m,dist_b_m\n"
+        "a,b,1,2,True,True,False,False,50,60\n"     # both in time
+        "c,d,3,4,True,False,False,True,50,60\n"     # d warned, but late
+        "e,f,5,6,False,False,True,False,50,60\n"))  # e late, f never warned
+    enc = data.curve_encounters(data.load_run(runs / "curve-1-bbbb"))
+    assert list(enc["outcome"]) == [data.OUTCOME_IN_TIME, data.OUTCOME_LATE, data.OUTCOME_MISSED]
 
 
 def test_run_placeholder_flag(filled: tuple[Path, Path]) -> None:
@@ -155,7 +175,7 @@ def test_map_page_draws_georeferenced_roads(dirs: tuple[Path, Path]) -> None:
                                        "road_shape": [[31.0, 77.0], [31.1, 77.1]]}, VILLAGE_EVENTS)
     at = _page("Map")
     assert not at.exception
-    assert any("NH-1" in s.value for s in at.subheader)
+    assert any("NH-1" in m.value for m in at.markdown)
 
 
 def test_map_page_copes_with_units_that_have_no_position(dirs: tuple[Path, Path]) -> None:
@@ -186,7 +206,7 @@ def _page(name: str):
 def test_pages_show_a_hint_when_there_is_no_data(dirs: tuple[Path, Path], page: str) -> None:
     at = _page(page)
     assert not at.exception
-    assert any("python sim/" in c.value for c in at.code)
+    assert any(c.value.startswith("python ") for c in at.code)
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -195,6 +215,47 @@ def test_pages_render_with_data(filled: tuple[Path, Path], page: str) -> None:
     assert not at.exception
 
 
-def test_placeholder_results_get_a_red_banner(filled: tuple[Path, Path]) -> None:
-    at = _page("Results")
-    assert len([e for e in at.error if "PLACEHOLDER" in e.value]) == 1  # offline only, not clean
+def test_placeholder_results_are_labelled(filled: tuple[Path, Path]) -> None:
+    _, results = filled
+    pd.DataFrame({"sign": ["never", "always"], "driver_response": [0.0, 0.3], "share_over": [0.8, 0.5],
+                  "placeholder": [True, True]}).to_csv(results / "crossing.csv", index=False)
+    at = _page("Crossing replay")
+    assert any("PLACEHOLDER" in m.value for m in at.markdown)
+    assert any("radar sign on, 50%" in m.value for m in at.markdown)
+
+
+# ---------------------------------------------------------------- result pages (FINAL_PLAN S4)
+
+def test_crossing_answer_reads_the_central_driver_response(dirs: tuple[Path, Path]) -> None:
+    rows = pd.DataFrame({"sign": ["never", "never", "always", "always", "always"],
+                         "driver_response": [0.0, 0.0, 0.3, 0.3, 0.5],
+                         "share_over": [0.8, 0.7, 0.5, 0.6, 0.1]})
+    assert data.crossing_answer(rows, central=0.3) == (
+        "With the radar sign on, 55% of vehicles crossed above the limit, against 75% with the posted limit only.")
+
+
+def test_recheck_answer_compares_windows(dirs: tuple[Path, Path]) -> None:
+    rows = pd.DataFrame({"sign_on": [True, False, True, False], "share_over": [0.5, 0.8, 0.6, 0.7]})
+    assert data.recheck_answer(rows) == (
+        "At the crossing, 55% of vehicles were above the limit in sign-on windows and 75% in sign-off windows.")
+
+
+def test_result_pages_render_with_their_csvs(dirs: tuple[Path, Path]) -> None:
+    _, results = dirs
+    results.mkdir(parents=True)
+    modes = ["one channel, first come first served", "priorities", "priorities + 3 channels",
+             "position beacons 10 Hz, first come first served", "position beacons 10 Hz + priorities",
+             "position beacons 10 Hz + priorities + 3 channels"]
+    pd.DataFrame([{"vehicles": n, "mode": m, "seed": 1, "priority": p, "sent": 10, "delivered": 9, "delivery": 0.9,
+                   "median_delay_ms": 3.0, "p95_delay_ms": 9.0}
+                  for n in (50, 500) for m in modes for p in ("highest", "low")]).to_csv(results / "radio_load.csv", index=False)
+    pd.DataFrame({"sf": [7, 8], "bw_khz": [125, 125], "payload_bytes": [16, 16], "airtime_ms": [51.5, 92.7],
+                  "duty_cycle": [0.01, 0.01], "alerts_per_hour": [699, 388]}).to_csv(results / "lora_budget.csv", index=False)
+    pd.DataFrame({"seed": [1, 1], "sign_on": [True, False], "share_over": [0.5, 0.8], "mean_kmh": [43.0, 47.0],
+                  "confident": [10, 12], "ambiguous": [5, 4], "unmatched": [2, 1], "wrong_matches": [3, 1],
+                  "placeholder": [True, True]}).to_csv(results / "recheck.csv", index=False)
+    pd.DataFrame({"radar_range_m": [70.0, 150.0], "seed": [1, 1], "share_units": [0.6, 0.9],
+                  "placeholder": [True, True]}).to_csv(results / "bend.csv", index=False)
+    for page in ("Radio load", "Recheck", "Blind bend"):
+        at = _page(page)
+        assert not at.exception, page

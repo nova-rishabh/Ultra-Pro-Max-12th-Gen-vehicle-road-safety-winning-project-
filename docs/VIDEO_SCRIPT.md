@@ -1,5 +1,7 @@
 # Demo video script (task T20)
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (working name VE Link and the mix, fines and measure charts, which are no longer used). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Two minutes or less: 20 s problem, 70 s working solution, 30 s impact. Flow 2 (village stretch) leads; Flow 1 (blind curve) is secondary (DECISIONS.md, 15 Dec).
 
 Rules for this script (PLAN.md sections 11 and 12, AGENTS.md):

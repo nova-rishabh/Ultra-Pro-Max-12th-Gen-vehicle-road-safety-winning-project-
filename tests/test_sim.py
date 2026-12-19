@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from sim.drivers import DriverModel
-from sim.scoring import load_run, score_fines, score_measure, score_mix, score_offline
+from sim.scoring import load_run, score_fines, score_matching, score_measure, score_mix, score_offline
 from sim.sensors import Radar, TagReader, VehicleState, fake_epc
 from sim.traffic import load_traffic, schedule
 from sim.truth import CurveTruth, Labels, Truth
@@ -106,6 +106,18 @@ def test_score_mix_counts_both_sides():
     assert (s1["warned_v2v"], s1["warned_both"]) == (1, 1)
 
 
+def test_score_mix_tells_late_from_missed():
+    """Idea presentation p.10: count late and missed warnings for roadside units, V2V and both."""
+    run = {"meta": {"seed": 1}, "encounters": [
+        {"vid_a": "a", "vid_b": "b", "warned_units_a": "False", "warned_units_b": "False",
+         "late_units_a": "True", "late_units_b": "False",
+         "dist_a_m": "400", "dist_b_m": "400", "dist_enter_a_m": "250", "dist_enter_b_m": "350"}]}
+    s0 = score_mix(run, 0.0, 300.0)
+    assert (s0["late_units"], s0["late_v2v"], s0["late_both"], s0["missed_both"]) == (1, 0, 1, 1)
+    s1 = score_mix(run, 1.0, 300.0)
+    assert (s1["late_units"], s1["late_v2v"], s1["late_both"], s1["missed_both"]) == (1, 1, 1, 1)
+
+
 # ---------------------------------------------------------------------- short real runs
 
 @pytest.fixture(scope="module")
@@ -148,3 +160,45 @@ def test_curve_run_writes_encounters(tmp_path):
     assert r["encounters"], "expected some hidden-vehicle encounters in 5 minutes"
     assert score_mix(r, 0.0, 300.0)["warned_v2v"] == 0
     assert not math.isnan(score_mix(r, 1.0, 300.0)["share_v2v"])
+
+
+# Review findings on the speed-up and the sweep ranges (15 Dec)
+
+def test_last_unit_near_the_road_end_does_not_crash(tmp_path):
+    """Five units put the last one at 1250 m, the end of the road, where vehicles leave the simulation."""
+    from sim.run import run
+    r = load_run(run("village", 1, 2.0, {"stretch.units": 5}, out_root=tmp_path, quiet=True))
+    assert any(t["unit_id"] == "U5" for t in r["truth"])
+
+
+def test_unit_past_the_road_end_is_refused_clearly(tmp_path):
+    from sim.run import run
+    with pytest.raises(ValueError, match="past the end of the road"):
+        run("village", 1, 1.0, {"stretch.gap_m": 500.0}, out_root=tmp_path, quiet=True)
+
+
+@pytest.mark.parametrize("overrides", [{}, {"sim.step_s": 0.5, "radar.range_m": 40.0}])
+def test_watching_only_near_vehicles_misses_no_crossing(tmp_path, overrides):
+    from sim.run import Simulation
+    fast = Simulation("village", 1, 3.0, overrides)
+    fast.run(tmp_path / "fast")
+    slow = Simulation("village", 1, 3.0, overrides)
+    slow.watch = None  # reads every vehicle at every step
+    slow.run(tmp_path / "slow")
+    for name in ("truth.csv", "events.jsonl"):
+        assert (tmp_path / "fast" / name).read_text() == (tmp_path / "slow" / name).read_text()
+
+
+def test_minutes_as_int_or_float_give_the_same_run_id(tmp_path):
+    from sim.run import run
+    assert run("curve", 1, 1, {}, out_root=tmp_path, quiet=True) == run("curve", 1, 1.0, {}, out_root=tmp_path, quiet=True)
+
+
+def test_score_matching_counts_wrong_matches():
+    def e(unit, t, vid, match="first", src=None, src_t=None):
+        return {"kind": "pass", "unit": unit, "t": t, "speed_kmh": 50.0, "vid": vid, "match": match,
+                "matched_src": src, "matched_t": src_t, "matched_speed_kmh": 50.0 if src else None}
+    s = score_matching({"events": [e("U1", 1.0, "a"), e("U1", 2.0, "b"), e("U2", 19.0, "a", "tag", "U1", 1.0),
+                                   e("U2", 20.0, "c", "time", "U1", 2.0), e("U2", 30.0, "d", "ambiguous"),
+                                   e("U2", 40.0, "f", "none")]})
+    assert s == {"tag_matches": 1, "tag_wrong": 0, "time_matches": 1, "time_wrong": 1, "ambiguous": 1, "no_match": 1}

@@ -43,3 +43,11 @@ def test_is_wrong_way():
     assert is_wrong_way(-1, +1, 30, 5)
     assert not is_wrong_way(-1, +1, 3, 5)
     assert not is_wrong_way(+1, +1, 30, 5)
+
+
+def test_violation_needs_times_in_order():
+    def chain(*times):
+        return [PassReport(u, t, 50.0, 1, "tag", True, True) for u, t in zip(("U1", "U2", "U3"), times)]
+    order = ["U1", "U2", "U3"]
+    assert is_violation(chain(0.0, 18.0, 36.0), 40.0, 0.10, order)
+    assert not is_violation(chain(300.0, 18.0, 336.0), 40.0, 0.10, order)

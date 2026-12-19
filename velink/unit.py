@@ -16,7 +16,8 @@ it holds no tag hashes.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import math
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from velink.match import KMH_PER_MS, match
@@ -36,6 +37,7 @@ class _Pending:
     speed_kmh: float
     direction: int
     over_limit: bool
+    warned: bool
 
 
 @dataclass
@@ -51,12 +53,14 @@ class _State:
     tracks: dict[int, _Track] = field(default_factory=dict)
     pending: list[_Pending] = field(default_factory=list)
     tags: list[TagRead] = field(default_factory=list)
-    upstream_pool: list[PassReport] = field(default_factory=list)
+    upstream_pool: list[PassReport] = field(default_factory=list)  # could still be matched by arrival time
+    upstream_tagged: dict[str, PassReport] = field(default_factory=dict)  # by tag hash, oldest first
     history: dict[str, PassReport] = field(default_factory=dict)
     recent: list[float] = field(default_factory=list)  # measurement times of recently finalised passes
     sign: SignState | None = None
     msg_count: int = 0
     record_count: int = 0
+    next_drop: float = -math.inf  # nothing held goes stale before this time, so there is nothing to scan for
 
 
 class RoadsideUnit:
@@ -77,7 +81,10 @@ class RoadsideUnit:
         self.is_gateway = is_gateway
         self.allowed_direction = allowed_direction
         self.limit_kmh: float = config["rules"]["limit_kmh"]
-        self.tolerance: float = config["rules"]["tolerance"]
+        # The radar margin goes on top of the legal tolerance, so a reading that is only slightly high
+        # can't turn a driver at the threshold into a violator.
+        self.tolerance: float = (config["rules"]["tolerance"]
+                                 + config["rules"]["radar_margin_kmh"] / config["rules"]["limit_kmh"])
         self.wrong_way_min_kmh: float = config["rules"]["wrong_way_min_speed_kmh"]
         self.stretch_cfg: dict[str, Any] = config["stretch"]
         self.match_cfg: dict[str, Any] = config["match"]
@@ -85,6 +92,7 @@ class RoadsideUnit:
         self.keep_s: float = config["fastag"]["keep_s"]
         self.tag_store = TagStore(self.keep_s)
         self.log: list[dict[str, Any]] = []
+        self.sign_enabled = True  # False: the unit measures but its sign stays dark (a recheck unit, or a sign-off window)
         self._state = _State()
 
     # ------------------------------------------------------------------ inputs
@@ -97,6 +105,7 @@ class RoadsideUnit:
 
     def on_tag(self, r: TagRead) -> list[Out]:
         self._state.tags.append(r)
+        self._expires(r.t + 2 * self.stretch_cfg["tag_window_s"])
         return []
 
     def on_message(self, env: Envelope, t: float) -> list[Out]:
@@ -114,11 +123,12 @@ class RoadsideUnit:
         """Called every sim step: finalise measured passes, expire signs, purge tag hashes."""
         out: list[Out] = []
         tag_window = self.stretch_cfg["tag_window_s"]
-        ready = [p for p in self._state.pending if t - p.t >= tag_window]
+        ready = [p for p in self._state.pending if t - p.t >= tag_window] if self._state.pending else []
         for p in ready:
             self._state.pending.remove(p)
             out += self._finalise_pass(p, t)
             self._state.recent.append(p.t)
+            self._expires(p.t + 2 * tag_window)
         self._drop_stale(t)
         if self._state.sign is not None and self._state.sign.until_t <= t:
             self._state.sign = None
@@ -160,8 +170,9 @@ class RoadsideUnit:
             return []
         track.measured = True
         over = is_over_limit(r.speed_kmh, self.limit_kmh)
-        self._state.pending.append(_Pending(r.track_id, r.t, r.speed_kmh, r.direction, over))
-        if not over:
+        warn = over and self.sign_enabled
+        self._state.pending.append(_Pending(r.track_id, r.t, r.speed_kmh, r.direction, over, warn))
+        if not warn:
             return []
         text = f"Your speed {r.speed_kmh:.0f} km/h. Slow down"
         until = r.t + self.stretch_cfg["sign_hold_s"]
@@ -201,22 +212,33 @@ class RoadsideUnit:
     def _match_upstream(self, own: PassReport) -> tuple[str, PassReport | None]:
         if self.upstream is None:
             return "first", None
-        result = match(own, self._state.upstream_pool, self.stretch_cfg["gap_m"],
+        # A tag match holds even when the time is off (TRD section 4): a driver who slows down for the
+        # sign arrives later than their old speed predicts, after their report has left the time pool.
+        same_tag = self._state.upstream_tagged.get(own.tag_hash) if own.tag_hash is not None else None
+        candidates = self._state.upstream_pool if same_tag is None else [same_tag]
+        result = match(own, candidates, self.stretch_cfg["gap_m"],
                        self.match_cfg["window_min_s"], self.match_cfg["window_frac"],
                        self.match_cfg["ambiguity_s"])
         if result.report is not None:
-            self._state.upstream_pool.remove(result.report)
+            self._consume(result.report)
         return result.method, result.report
+
+    def _consume(self, report: PassReport) -> None:
+        """A matched report can't match again, by time or by tag."""
+        if report in self._state.upstream_pool:
+            self._state.upstream_pool.remove(report)
+        if report.tag_hash is not None and self._state.upstream_tagged.get(report.tag_hash) == report:
+            del self._state.upstream_tagged[report.tag_hash]
 
     def _finalise_pass(self, p: _Pending, t: float) -> list[Out]:
         tag = self._attach_tag(p)
         if tag is not None:
             self.tag_store.seen(tag, p.t)
-        own = PassReport(self.unit_id, p.t, p.speed_kmh, p.direction, tag, p.over_limit, p.over_limit)
+        own = PassReport(self.unit_id, p.t, p.speed_kmh, p.direction, tag, p.over_limit, p.warned)
         method, matched = self._match_upstream(own)
         self.log.append({"t": p.t, "kind": "pass", "track_id": p.track_id, "speed_kmh": p.speed_kmh,
                          "direction": p.direction, "tagged": tag is not None, "over_limit": p.over_limit,
-                         "warned": p.over_limit, "match": method,
+                         "warned": p.warned, "match": method,
                          "matched_src": matched.src if matched else None,
                          "matched_t": matched.t if matched else None,
                          "matched_speed_kmh": matched.speed_kmh if matched else None})
@@ -259,24 +281,58 @@ class RoadsideUnit:
             return
         if report.src == env.src:
             self._state.upstream_pool.append(report)
+            self._expires(self._pool_expires(report))
+            if report.tag_hash is not None:
+                self._state.upstream_tagged.pop(report.tag_hash, None)  # keeps the dict in time order
+                self._state.upstream_tagged[report.tag_hash] = report
         elif report.tag_hash is not None:
             self._state.history[report.tag_hash] = report  # the upstream unit's own upstream report
+            self._expires(self._history_expires(report))
 
-    def _still_expected(self, report: PassReport, t: float, hops: int) -> bool:
-        """Could the vehicle in `report`, sent from `hops` units upstream, still reach this unit?"""
+    def _last_expected(self, report: PassReport, hops: int) -> float:
+        """The latest time the vehicle in `report`, sent from `hops` units upstream, could be finalised here
+        and still fit the time window."""
         if report.speed_kmh <= 0:
-            return False
+            return -math.inf
         travel = hops * self.stretch_cfg["gap_m"] / (report.speed_kmh / KMH_PER_MS)
         window = max(self.match_cfg["window_min_s"], self.match_cfg["window_frac"] * travel)
-        return t - (report.t + travel) <= window + self.stretch_cfg["tag_window_s"]
+        return report.t + travel + window + self.stretch_cfg["tag_window_s"]
+
+    def _pool_expires(self, report: PassReport) -> float:
+        """A tag hash is never kept longer than keep_s, however slow its vehicle is."""
+        last = self._last_expected(report, 1)
+        return last if report.tag_hash is None else min(last, report.t + self.keep_s)
+
+    def _tag_expires(self, report: PassReport) -> float:
+        """Until when a tag match makes sense: later than this it is a stop or another trip."""
+        slowest = self.stretch_cfg["gap_m"] / (self.stretch_cfg["tag_min_speed_kmh"] / KMH_PER_MS)
+        return report.t + min(slowest + self.stretch_cfg["tag_window_s"], self.keep_s)
+
+    def _history_expires(self, report: PassReport) -> float:
+        """As above for history from two units upstream, which only a driver still over the violation
+        threshold can turn into a record. They may have eased off since, but not to below it."""
+        slowest = min(report.speed_kmh, self.limit_kmh * (1.0 + self.tolerance))
+        return min(self._last_expected(replace(report, speed_kmh=slowest), 2), report.t + self.keep_s)
+
+    def _expires(self, t: float) -> None:
+        self._state.next_drop = min(self._state.next_drop, t)
 
     def _drop_stale(self, t: float) -> None:
-        tag_window = self.stretch_cfg["tag_window_s"]
-        self._state.upstream_pool = [u for u in self._state.upstream_pool if self._still_expected(u, t, 1)]
+        s = self._state
+        while s.upstream_tagged and t > self._tag_expires(next(iter(s.upstream_tagged.values()))):
+            del s.upstream_tagged[next(iter(s.upstream_tagged))]
+        if t <= s.next_drop:
+            return
+        keep_tag_s = 2 * self.stretch_cfg["tag_window_s"]
+        s.upstream_pool = [u for u in s.upstream_pool if t <= self._pool_expires(u)]
         # History comes from two units upstream; a stale entry must never join a later chain.
-        self._state.history = {h: r for h, r in self._state.history.items() if self._still_expected(r, t, 2)}
-        self._state.tags = [tr for tr in self._state.tags if t - tr.t <= 2 * tag_window]
-        self._state.recent = [r for r in self._state.recent if t - r <= 2 * tag_window]
+        s.history = {h: r for h, r in s.history.items() if t <= self._history_expires(r)}
+        s.tags = [tr for tr in s.tags if t <= tr.t + keep_tag_s]
+        s.recent = [r for r in s.recent if t <= r + keep_tag_s]
+        s.next_drop = min([self._pool_expires(u) for u in s.upstream_pool]
+                          + [self._history_expires(r) for r in s.history.values()]
+                          + [tr.t + keep_tag_s for tr in s.tags] + [r + keep_tag_s for r in s.recent],
+                          default=math.inf)
 
     # ------------------------------------------------------------------ records and radio
 

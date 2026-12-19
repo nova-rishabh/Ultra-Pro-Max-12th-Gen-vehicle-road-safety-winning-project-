@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -203,3 +204,100 @@ def test_match_real_empty_truth(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert match_real.main(["--truth", str(truth), "--out", str(out)]) == 0
     assert "no hand-matched vehicles yet" in capsys.readouterr().out.lower()
     assert not out.exists()
+
+
+# Regressions and speed-ups (15 Dec)
+
+def test_vehicle_hidden_for_a_few_frames_keeps_its_track() -> None:
+    """20 px a frame, hidden for 4 frames: it reappears 100 px on, which is still 20 px a frame."""
+    lines = (((100.0, 0.0), (100.0, 99.0)), ((300.0, 0.0), (300.0, 99.0)))
+    state = sfv.TrackerState()
+    for frame in range(20):
+        hidden = 8 <= frame < 12
+        blobs = [] if hidden else [sfv.Blob((20.0 * frame, 50.0), 900.0)]
+        state = sfv.step(state, blobs, frame, lines, PARAMS)
+    tracks = state.finished + state.live
+    assert len(tracks) == 1
+    assert (tracks[0].frame_a, tracks[0].frame_b) == (pytest.approx(5.0), pytest.approx(15.0))
+
+
+@pytest.mark.parametrize("rightward", [True, False])
+def test_crop_and_scale_do_not_change_the_measurement(tmp_path: Path, rightward: bool) -> None:
+    path = make_clip(tmp_path, rightward)
+    full = sfv.measure(path, entry_for(path), PARAMS)[0]
+    fast = sfv.measure(path, entry_for(path), replace(PARAMS, scale=0.5, roi_along_m=6.0, roi_across_m=3.0))[0]
+    assert fast["direction"] == full["direction"]
+    assert fast["speed_kmh"] == pytest.approx(full["speed_kmh"], rel=0.02)
+    assert fast["bbox_area_px"] == pytest.approx(full["bbox_area_px"], rel=0.25)
+
+
+def test_region_covers_both_lines_with_room_for_a_long_vehicle() -> None:
+    entry = {"line_a": [[600, 500], [600, 850]], "line_b": [[1300, 500], [1300, 850]], "distance_m": 20.0}
+    x0, y0, x1, y1 = sfv.region(entry, (1080, 1920), replace(PARAMS, roi_along_m=12.0, roi_across_m=4.0))
+    assert (x0, x1) == (180, 1720) and (y0, y1) == (360, 990)  # 35 px per metre
+
+
+def test_sync_offset_handles_vehicles_going_from_b_to_a() -> None:
+    entry_b = {"fps": 30.0}
+    away = {"vehicle_id": 1, "t_b": 40.0, "speed_kmh": 50.0, "direction": -1, "frame_a": 1200.0, "frame_b": 1200.0}
+    truth = [{"vehicle_note": "sync bus", "frame_A": "1200", "frame_B": "600"}]  # at B first, 18 s before A
+    offset = match_real.suggested_sync_offset(truth, [away], entry_b, 250.0, 15.0)
+    assert offset == pytest.approx(40.0 - 18.0 - 20.0)
+
+
+def test_check_pairs_only_vehicles_going_the_same_way() -> None:
+    entry = {"fps": 30.0, "distance_m": 20.0}
+    vehicles = [{"frame_a": 101.0, "frame_b": 61.0, "direction": -1, "speed_kmh": 54.0},
+                {"frame_a": 104.0, "frame_b": 154.0, "direction": 1, "speed_kmh": 43.2}]
+    rows = check.compare([{"vehicle_note": "car", "frame_a": "100", "frame_b": "150"}], vehicles, entry, 15.0)
+    assert rows[0]["sw_speed_kmh"] == 43.2
+
+
+def test_missing_video_is_reported(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="Cannot open video"):
+        sfv.measure(tmp_path / "none.mp4", entry_for(tmp_path / "none.mp4"), PARAMS)
+
+
+LANES = (((100.0, 0.0), (100.0, 99.0)), ((300.0, 0.0), (300.0, 99.0)))
+
+
+def test_a_new_vehicle_is_not_taken_for_one_that_just_left() -> None:
+    """A car leaves at the right edge; two frames later another enters there, going the other way."""
+    state = sfv.TrackerState()
+    for frame in range(50):
+        right, left = 20.0 * frame, 400.0 - 20.0 * (frame - 22)
+        blobs = [sfv.Blob((x, y), 900.0) for x, y, seen in
+                 ((right, 60.0, frame <= 19), (left, 40.0, frame >= 22 and left >= 0)) if seen]
+        state = sfv.step(state, blobs, frame, LANES, PARAMS)
+    crossed = [t for t in state.finished + state.live if t.frame_a is not None and t.frame_b is not None]
+    assert len(crossed) == 2
+
+
+def test_a_hidden_vehicle_is_not_swapped_for_one_going_the_other_way() -> None:
+    state = sfv.TrackerState()
+    for frame in range(8):
+        state = sfv.step(state, [sfv.Blob((20.0 * frame, 60.0), 900.0)], frame, LANES, PARAMS)
+    for frame in (8, 9):
+        state = sfv.step(state, [], frame, LANES, PARAMS)
+    state = sfv.step(state, [sfv.Blob((90.0, 60.0), 900.0)], 10, LANES, PARAMS)  # behind where it was
+    assert len(state.live) == 2
+
+
+def test_lines_outside_the_picture_are_reported() -> None:
+    entry = {"file": "x.mp4", "line_a": [[5000, 5], [5000, 90]], "line_b": [[5200, 5], [5200, 90]], "distance_m": 20.0}
+    with pytest.raises(ValueError, match="outside the picture"):
+        sfv.region(entry, (100, 200), replace(PARAMS, roi_along_m=1.0, roi_across_m=1.0))
+
+
+@pytest.mark.parametrize("size", [(21, 21), (40, 12), (26, 22)])
+@pytest.mark.parametrize("scale", [1.0, 0.5])
+def test_smallest_vehicles_are_kept_at_every_scale(size: tuple[int, int], scale: float) -> None:
+    """Just over min_area_px = 400 at full resolution, so it must be found at half resolution too."""
+    work = replace(PARAMS, min_area_px=400.0, scale=scale).scaled()
+    subtractor = sfv.make_subtractor(work)
+    frame = np.full((120, 160, 3), GREY, np.uint8)
+    box = (0, 0, 160, 120)
+    for _ in range(5):
+        sfv.detect_blobs(subtractor, sfv.working_frame(frame, box, scale), work)
+    frame[40:40 + size[1], 60:60 + size[0]] = WHITE
+    assert len(sfv.detect_blobs(subtractor, sfv.working_frame(frame, box, scale), work)) == 1

@@ -5,7 +5,7 @@ Usage: python road-video/check.py [--video NAME] [--vehicles road-video/out/<ste
            [--truth road-video/ground_truth.csv] [--calibration road-video/calibration.json] [--out results/video.csv]
 
 Hand speed = distance_m * fps / |frame_b - frame_a| * 3.6. Each hand-timed vehicle is paired with the software
-vehicle whose frame_a is nearest, within [video] frame_tolerance frames. --video defaults to the first
+vehicle going the same way whose frame_a is nearest, within [video] frame_tolerance frames. --video defaults to the first
 calibration.json entry. Writes results/video.csv (one row per hand-timed vehicle).
 """
 
@@ -35,6 +35,12 @@ def hand_speed_kmh(frame_a: float, frame_b: float, distance_m: float, fps: float
     return distance_m * fps / abs(frame_b - frame_a) * calib.KMH_PER_MS
 
 
+def same_way(vehicles: list[dict[str, Any]], frame_a: float, frame_b: float) -> list[dict[str, Any]]:
+    """The vehicles that crossed the two lines in the same order as the hand-timed one."""
+    direction = 1 if frame_a < frame_b else -1
+    return [v for v in vehicles if v["direction"] == direction]
+
+
 def nearest_vehicle(frame: float, vehicles: list[dict[str, Any]], key: str,
                     tolerance: float) -> dict[str, Any] | None:
     """The vehicle whose `key` frame is nearest `frame`, if within `tolerance` frames."""
@@ -52,7 +58,7 @@ def compare(truth: list[dict[str, str]], vehicles: list[dict[str, Any]], entry: 
     for t in truth:
         frame_a, frame_b = float(t["frame_a"]), float(t["frame_b"])
         hand = hand_speed_kmh(frame_a, frame_b, distance, fps)
-        sw = nearest_vehicle(frame_a, vehicles, "frame_a", tolerance)
+        sw = nearest_vehicle(frame_a, same_way(vehicles, frame_a, frame_b), "frame_a", tolerance)
         sw_speed = None if sw is None else sw["speed_kmh"]
         rows.append({"vehicle_note": t["vehicle_note"], "hand_speed_kmh": hand, "sw_speed_kmh": sw_speed,
                      "abs_error_kmh": None if sw_speed is None else abs(sw_speed - hand)})

@@ -31,7 +31,6 @@ import calib  # noqa: E402
 from velink.config import load_config  # noqa: E402
 
 MOG2_FOREGROUND = 255  # OpenCV MOG2 mask value for foreground (shadows are 127)
-MASK_ON = 255
 DECIMALS = 3
 FPS_MISMATCH = 0.01  # warn if the file's fps differs from calibration.json by more than this
 
@@ -48,13 +47,23 @@ class VideoParams:
     min_area_px: float
     max_match_px: float
     max_missed_frames: int
+    scale: float = 1.0                # 1.0 works at full resolution
+    roi_along_m: float = math.inf     # infinite: no crop
+    roi_across_m: float = math.inf
 
     @classmethod
     def from_config(cls, config: dict[str, Any]) -> VideoParams:
         v = config["video"]
         return cls(int(v["mog2_history"]), float(v["mog2_var_threshold"]), bool(v["detect_shadows"]),
                    int(v["kernel_px"]), float(v["min_area_px"]), float(v["max_match_px"]),
-                   int(v["max_missed_frames"]))
+                   int(v["max_missed_frames"]), float(v["scale"]), float(v["roi_along_m"]),
+                   float(v["roi_across_m"]))
+
+    def scaled(self) -> VideoParams:
+        """The pixel sizes at the working resolution. config gives them at full resolution."""
+        kernel = max(3, round(self.kernel_px * self.scale)) if self.kernel_px >= 3 else self.kernel_px
+        return replace(self, kernel_px=kernel, min_area_px=self.min_area_px * self.scale ** 2,
+                       max_match_px=self.max_match_px * self.scale)
 
 
 @dataclass(frozen=True)
@@ -72,6 +81,12 @@ class Track:
     area_px: float  # largest bounding-box area seen
     frame_a: float | None = None
     frame_b: float | None = None
+    step: Point = (0.0, 0.0)  # how far it moved per frame when last seen
+
+    @property
+    def expected(self) -> Point:
+        """Where it should be now: where it was last seen, or further on if it has been hidden."""
+        return (self.centroid[0] + self.step[0] * self.missed, self.centroid[1] + self.step[1] * self.missed)
 
 
 # Geometry
@@ -101,6 +116,44 @@ def _segment(entry: dict[str, Any], key: str) -> Segment:
     return (float(x0), float(y0)), (float(x1), float(y1))
 
 
+# Working region: only the road around the two lines matters
+
+def region(entry: dict[str, Any], shape: tuple[int, int], params: VideoParams) -> tuple[int, int, int, int]:
+    """x0, y0, x1, y1 of the part of the picture to process: both lines plus a margin along and across
+    the road. The margin is in metres, using the calibrated distance between the lines, so a long
+    vehicle is whole in the picture while its centre crosses a line."""
+    height, width = shape
+    if not (math.isfinite(params.roi_along_m) and math.isfinite(params.roi_across_m)):
+        return 0, 0, width, height
+    a, b = _segment(entry, "line_a"), _segment(entry, "line_b")
+    dx, dy = ((b[0][i] + b[1][i] - a[0][i] - a[1][i]) / 2.0 for i in (0, 1))
+    between = math.hypot(dx, dy)
+    if between == 0:
+        raise ValueError(f"{entry.get('file', '?')}: line_a and line_b are in the same place in calibration.json")
+    px_per_m = between / float(entry["distance_m"])
+    ux, uy = abs(dx) / between, abs(dy) / between
+    margin_x = px_per_m * (params.roi_along_m * ux + params.roi_across_m * uy)
+    margin_y = px_per_m * (params.roi_along_m * uy + params.roi_across_m * ux)
+    xs, ys = [p[0] for p in a + b], [p[1] for p in a + b]
+    box = (max(0, math.floor(min(xs) - margin_x)), max(0, math.floor(min(ys) - margin_y)),
+           min(width, math.ceil(max(xs) + margin_x)), min(height, math.ceil(max(ys) + margin_y)))
+    if box[0] >= box[2] or box[1] >= box[3]:
+        raise ValueError(f"{entry.get('file', '?')}: line_a and line_b are outside the picture ({width} x {height} pixels)")
+    return box
+
+
+def to_working(line: Segment, box: tuple[int, int, int, int], scale: float) -> Segment:
+    (xa, ya), (xb, yb) = line
+    return (((xa - box[0]) * scale, (ya - box[1]) * scale), ((xb - box[0]) * scale, (yb - box[1]) * scale))
+
+
+def working_frame(frame: np.ndarray, box: tuple[int, int, int, int], scale: float) -> np.ndarray:
+    part = frame[box[1]:box[3], box[0]:box[2]]
+    if scale == 1.0:
+        return part
+    return cv2.resize(part, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+
+
 # Detection
 
 def make_subtractor(params: VideoParams) -> cv2.BackgroundSubtractorMOG2:
@@ -108,18 +161,24 @@ def make_subtractor(params: VideoParams) -> cv2.BackgroundSubtractorMOG2:
                                               detectShadows=params.detect_shadows)
 
 
+def pixel_area(contour: np.ndarray) -> float:
+    """Pixels covered, edge included. contourArea runs through the middle of the edge pixels, which
+    undercounts small vehicles, and more so at half resolution."""
+    return cv2.contourArea(contour) + cv2.arcLength(contour, True) / 2.0 + 1.0
+
+
 def detect_blobs(subtractor: cv2.BackgroundSubtractorMOG2, frame: np.ndarray, params: VideoParams) -> list[Blob]:
     # Steady-state rate from the first frames on: MOG2's warm-up rate (1/frame number) would absorb
     # slow vehicles seen early in the clip into the background.
     raw = subtractor.apply(frame, learningRate=1.0 / params.history)
-    mask = np.where(raw == MOG2_FOREGROUND, MASK_ON, 0).astype(np.uint8)
+    mask = cv2.inRange(raw, MOG2_FOREGROUND, MOG2_FOREGROUND)  # 255 where foreground, else 0
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (params.kernel_px, params.kernel_px))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     blobs = []
     for contour in contours:
-        if cv2.contourArea(contour) < params.min_area_px:
+        if pixel_area(contour) < params.min_area_px:
             continue
         x, y, w, h = cv2.boundingRect(contour)
         blobs.append(Blob((x + w / 2.0, y + h / 2.0), float(w * h)))
@@ -128,13 +187,20 @@ def detect_blobs(subtractor: cv2.BackgroundSubtractorMOG2, frame: np.ndarray, pa
 
 # Tracking
 
+def _turned_back(track: Track, blob: Blob) -> bool:
+    """A vehicle that comes back from hiding behind where it was last seen is another vehicle."""
+    dx, dy = blob.centroid[0] - track.centroid[0], blob.centroid[1] - track.centroid[1]
+    return track.missed > 0 and dx * track.step[0] + dy * track.step[1] < 0
+
+
 def associate(tracks: list[Track], blobs: list[Blob], max_px: float
               ) -> tuple[list[tuple[Track, Blob]], list[Track], list[Blob]]:
-    """Greedy nearest-neighbour pairs within max_px; returns (pairs, unmatched tracks, unmatched blobs)."""
+    """Greedy nearest-neighbour pairs within max_px of where each track is expected; returns
+    (pairs, unmatched tracks, unmatched blobs)."""
     candidates = sorted(
-        (math.dist(t.centroid, b.centroid), ti, bi)
+        (math.dist(t.expected, b.centroid), ti, bi)
         for ti, t in enumerate(tracks) for bi, b in enumerate(blobs)
-        if math.dist(t.centroid, b.centroid) <= max_px
+        if math.dist(t.expected, b.centroid) <= max_px and not _turned_back(t, b)
     )
     used_t: set[int] = set()
     used_b: set[int] = set()
@@ -159,7 +225,9 @@ def advance(track: Track, blob: Blob, frame: int, line_a: Segment, line_b: Segme
     """Move a track to its new detection, recording the first crossing of each line."""
     frame_a = track.frame_a if track.frame_a is not None else _crossing_frame(track, blob, frame, line_a)
     frame_b = track.frame_b if track.frame_b is not None else _crossing_frame(track, blob, frame, line_b)
-    return replace(track, centroid=blob.centroid, frame=frame, missed=0,
+    frames = frame - track.frame
+    moved = ((blob.centroid[0] - track.centroid[0]) / frames, (blob.centroid[1] - track.centroid[1]) / frames)
+    return replace(track, centroid=blob.centroid, frame=frame, missed=0, step=moved,
                    area_px=max(track.area_px, blob.area_px), frame_a=frame_a, frame_b=frame_b)
 
 
@@ -175,8 +243,10 @@ def step(state: TrackerState, blobs: list[Blob], frame: int, lines: tuple[Segmen
     pairs, lost, new = associate(list(state.live), blobs, params.max_match_px)
     moved = [advance(t, b, frame, *lines) for t, b in pairs]
     aged = [replace(t, missed=t.missed + 1) for t in lost]
-    kept = [t for t in aged if t.missed <= params.max_missed_frames]
-    ended = [t for t in aged if t.missed > params.max_missed_frames]
+    # A lost vehicle that has crossed both lines is finished: waiting for it could only catch another one.
+    over = [t.missed > params.max_missed_frames or (t.frame_a is not None and t.frame_b is not None) for t in aged]
+    kept = [t for t, done in zip(aged, over) if not done]
+    ended = [t for t, done in zip(aged, over) if done]
     born = [Track(state.next_id + i, b.centroid, frame, 0, b.area_px) for i, b in enumerate(new)]
     return TrackerState(tuple(moved + kept + born), state.finished + tuple(ended), state.next_id + len(born))
 
@@ -225,12 +295,20 @@ def iter_frames(video_path: Path, expected_fps: float) -> Iterator[np.ndarray]:
 def measure(video_path: Path | str, entry: dict[str, Any], params: VideoParams) -> list[dict[str, Any]]:
     """Every vehicle that crossed both lines, as vehicles.csv rows sorted by first crossing."""
     calib.validate_entry(entry)
-    lines = (_segment(entry, "line_a"), _segment(entry, "line_b"))
-    subtractor = make_subtractor(params)
+    if not 0.0 < params.scale <= 1.0:
+        raise ValueError(f"[video] scale must be above 0 and at most 1, not {params.scale}")
+    work = params.scaled()
+    subtractor = make_subtractor(work)
     state = TrackerState()
     for frame_no, frame in enumerate(iter_frames(Path(video_path), float(entry["fps"]))):
-        state = step(state, detect_blobs(subtractor, frame, params), frame_no, lines, params)
-    return rows_from_tracks(list(state.finished + state.live), entry)
+        if frame_no == 0:
+            box = region(entry, frame.shape[:2], params)
+            lines = (to_working(_segment(entry, "line_a"), box, params.scale),
+                     to_working(_segment(entry, "line_b"), box, params.scale))
+        blobs = detect_blobs(subtractor, working_frame(frame, box, params.scale), work)
+        state = step(state, blobs, frame_no, lines, work)
+    tracks = [replace(t, area_px=t.area_px / params.scale ** 2) for t in state.finished + state.live]
+    return rows_from_tracks(tracks, entry)
 
 
 def resolve_video(name: str, entry: dict[str, Any]) -> Path:

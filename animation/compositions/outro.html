@@ -1,0 +1,20 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    #outro-name { font-size: 150px; font-weight: 700; letter-spacing: -0.05em; }
+    #outro-line { margin-top: 22px; font-size: 38px; color: #6e6e73; line-height: 1.4; max-width: 1300px; }
+    #outro-url { margin-top: 48px; font-size: 30px; font-weight: 700; color: #0071e3; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <div id="outro-name" class="clip" data-start="0.1" data-duration="5.9">VehiLink</div>
+    <div id="outro-line" class="clip" data-start="0.35" data-duration="5.65">The sign warns every driver. A second sensor checks it worked. An ESP32 box passes hazard alerts without mobile data.</div>
+    <div id="outro-url" class="clip" data-start="0.7" data-duration="5.3" data-var-text="siteUrl">vehilink.vercel.app</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#outro-name", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 0.1);
+    tl.fromTo("#outro-line", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.35);
+    tl.fromTo("#outro-url", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.7);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

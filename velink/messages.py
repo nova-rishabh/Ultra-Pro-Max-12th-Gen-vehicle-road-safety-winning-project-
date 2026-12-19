@@ -1,4 +1,4 @@
-"""Message types exchanged by roadside units. Design: docs/TRD.md section 3.
+"""Message types exchanged by roadside units and retrofit boxes. Design: docs/TRD.md sections 3 and 13.
 
 Times are seconds since run start, speeds km/h, positions metres along the road,
 direction +1 or -1 along the road's reference direction.
@@ -7,7 +7,11 @@ PAYLOAD_BYTES is our designed compact binary size, used only for LoRa airtime.
 
 from __future__ import annotations
 
+import heapq
+import itertools
+import struct
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import ClassVar, Union
 
 
@@ -118,3 +122,130 @@ class Envelope:
 
 
 Out = Union[Envelope, SignState, AuthorityRecord]
+
+
+# Hazard alerts with priorities (FINAL_PLAN M1). Sent over ESP-NOW between retrofit boxes and over
+# LoRa between sign units. Byte layout: docs/TRD.md section 13.
+
+ESPNOW_MAX_PAYLOAD = 250  # bytes per ESP-NOW frame (Espressif, ESP-NOW v1; docs/SOURCES.md)
+ALERT_MAX_PAYLOAD = 32    # design: keeps every alert one short frame
+_HEADER = struct.Struct("<BIHIHB")  # type|priority, sender, seq, created ms, lifetime ds, payload length
+MS_PER_S = 1000
+DS_PER_S = 10
+
+
+class Priority(IntEnum):
+    """Lower value goes first."""
+    HIGHEST = 0  # oncoming vehicle at a blind bend
+    HIGH = 1     # slower vehicle ahead in fog, or a hazard ahead
+    MEDIUM = 2   # speed advisory from a sign unit
+    LOW = 3      # statistics and logs
+
+
+class AlertType(IntEnum):
+    ONCOMING_AT_BEND = 1
+    SLOW_VEHICLE_IN_FOG = 2
+    HAZARD_AHEAD = 3
+    SPEED_ADVISORY = 4
+    STATISTICS = 5
+
+
+PRIORITY_OF = {
+    AlertType.ONCOMING_AT_BEND: Priority.HIGHEST,
+    AlertType.SLOW_VEHICLE_IN_FOG: Priority.HIGH,
+    AlertType.HAZARD_AHEAD: Priority.HIGH,
+    AlertType.SPEED_ADVISORY: Priority.MEDIUM,
+    AlertType.STATISTICS: Priority.LOW,
+}
+
+
+@dataclass(frozen=True)
+class Alert:
+    """`sender_id` is random per trip, never a plate. Times are seconds on a shared clock (GNSS time)."""
+    type: AlertType
+    sender_id: int
+    seq: int
+    created_t: float
+    expires_t: float
+    payload: bytes = b""
+
+    @property
+    def priority(self) -> Priority:
+        return PRIORITY_OF[self.type]
+
+
+def encode(a: Alert) -> bytes:
+    if len(a.payload) > ALERT_MAX_PAYLOAD:
+        raise ValueError(f"payload of {len(a.payload)} bytes; at most {ALERT_MAX_PAYLOAD}")
+    lifetime_ds = round((a.expires_t - a.created_t) * DS_PER_S)
+    head = _HEADER.pack(int(a.type) << 4 | int(a.priority) << 2, a.sender_id, a.seq,
+                        round(a.created_t * MS_PER_S) & 0xFFFFFFFF, lifetime_ds, len(a.payload))
+    return head + a.payload
+
+
+def decode(data: bytes) -> Alert:
+    first, sender, seq, created_ms, lifetime_ds, n = _HEADER.unpack_from(data)
+    payload = data[_HEADER.size:_HEADER.size + n]
+    if len(payload) != n:
+        raise ValueError("truncated alert")
+    created = created_ms / MS_PER_S
+    return Alert(AlertType(first >> 4), sender, seq, created, created + lifetime_ds / DS_PER_S, payload)
+
+
+class Status(IntEnum):
+    """What a receiver knows about one alert type. There is deliberately no "all clear": a missing or
+    stale alert means no information, so the driver keeps their own caution (TRD section 13)."""
+    WARN = 1
+    NO_INFORMATION = 0
+
+
+class Receiver:
+    """Drops expired alerts and repeats (same sender and sequence); keeps the rest until they expire."""
+
+    def __init__(self) -> None:
+        self._held: dict[tuple[int, int], Alert] = {}
+
+    def accept(self, a: Alert, now: float) -> str:
+        """Returns "accepted", "expired" or "duplicate"."""
+        self._forget(now)
+        if now >= a.expires_t:
+            return "expired"
+        key = (a.sender_id, a.seq)
+        if key in self._held:
+            return "duplicate"
+        self._held[key] = a
+        return "accepted"
+
+    def active(self, now: float) -> list[Alert]:
+        """Unexpired alerts, highest priority first, newest first within a priority."""
+        self._forget(now)
+        return sorted(self._held.values(), key=lambda a: (a.priority, -a.created_t))
+
+    def status(self, alert_type: AlertType, now: float) -> Status:
+        return Status.WARN if any(a.type == alert_type for a in self.active(now)) else Status.NO_INFORMATION
+
+    def _forget(self, now: float) -> None:
+        """An expired alert's key can go too: a late repeat of it is dropped as expired anyway."""
+        self._held = {k: a for k, a in self._held.items() if now < a.expires_t}
+
+
+class TxQueue:
+    """Alerts waiting for the radio: highest priority first, oldest first within a priority."""
+
+    def __init__(self) -> None:
+        self._heap: list[tuple[int, float, int, Alert]] = []
+        self._order = itertools.count()
+
+    def push(self, a: Alert) -> None:
+        heapq.heappush(self._heap, (int(a.priority), a.created_t, next(self._order), a))
+
+    def pop(self, now: float) -> Alert | None:
+        """The next alert to send, skipping (and dropping) any that expired while waiting."""
+        while self._heap:
+            a = heapq.heappop(self._heap)[3]
+            if now < a.expires_t:
+                return a
+        return None
+
+    def __len__(self) -> int:
+        return len(self._heap)

@@ -1,5 +1,7 @@
 # TRD: VE Link (working name)
 
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (FASTag reads, violation records, the fines experiments and the toll relay; section 13 on hazard alerts is current). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+
 Technical requirements and design. What to build is in [PRD.md](PRD.md); tests in [TEST_PLAN.md](TEST_PLAN.md); who does what and when in [TASKS.md](TASKS.md). Every number used below as a model parameter lives in [ASSUMPTIONS.md](ASSUMPTIONS.md) and `config/default.toml`.
 
 Version 1.0, Mon 14 Dec 2026. Changes go through [DECISIONS.md](DECISIONS.md).
@@ -99,7 +101,7 @@ class TagStore:
 def is_over_limit(speed_kmh: float, limit_kmh: float) -> bool: ...                     # speed > limit
 def is_violation_speed(speed_kmh: float, limit_kmh: float, tolerance: float) -> bool: ...  # speed > limit * (1 + tolerance)
 def is_violation(chain: list[PassReport], limit_kmh: float, tolerance: float, unit_order: list[str]) -> bool: ...
-    # True only if: len(chain) >= 3, the last three are at consecutive units in unit_order,
+    # True only if: len(chain) >= 3, the last three are at consecutive units in unit_order and in time order,
     # all three have the same non-None tag_hash, and all three speeds are violation speeds.
 def is_wrong_way(direction: int, allowed_direction: int, speed_kmh: float, min_speed_kmh: float) -> bool: ...
 ```
@@ -115,7 +117,7 @@ def match(new: PassReport, upstream: list[PassReport], gap_m: float, window_min_
           window_frac: float, ambiguity_s: float) -> MatchResult: ...
 ```
 Algorithm:
-1. Keep only upstream reports with the same `direction`.
+1. Keep only upstream reports with the same `direction`, and drop those whose tag differs from the new one: two different tags are two vehicles.
 2. If `new.tag_hash` is not None and an upstream report has the same `tag_hash`: return it, method `"tag"`.
 3. Otherwise, for each upstream report `u`: expected arrival `t_exp = u.t + gap_m / (u.speed_kmh / 3.6)`. Window `w = max(window_min_s, window_frac * gap_m / (u.speed_kmh / 3.6))`. Candidates: `|new.t - t_exp| <= w`.
 4. One candidate: method `"time"`. None: `"none"`. Several: take the nearest only if the second nearest is more than `ambiguity_s` further away, else `"ambiguous"` (no match).
@@ -132,7 +134,7 @@ Semtech formula (AN1200.13): `Tsym = 2**sf / bw`; `Tpre = (preamble + 4.25) * Ts
 ```python
 class Link:
     def __init__(self, loss: float, retries: int, backoff_s: float, rng: Generator,
-                 sf: int = 7, bw_hz: float = 125e3): ...
+                 sf: int = 7, bw_hz: float = 125e3, cr: int = 1, preamble: int = 8): ...
     def send(self, env: Envelope, t: float) -> float | None: ...
         # time the message is delivered to the next hop (t + airtime + ack airtime + backoffs),
         # or None if all attempts were lost. Each attempt is lost with probability `loss`.
@@ -155,10 +157,10 @@ class RoadsideUnit:
 ```
 Behaviour by role:
 - **curve:** on a radar reading of a vehicle approaching the curve (direction toward the curve, first reading of that track), send a `Detection` to `partner` with `eta_s = distance_to_blind_zone / speed`. On receiving a `Detection`, light own sign "Vehicle coming, {speed} km/h" until `t + eta_s + blind_zone_length / speed + 2 s`.
-- **stretch:** a vehicle is measured once, when it crosses the unit's measurement line (`measure_offset_m` before the unit). Attach any `TagRead` for that vehicle within `tag_window_s`. If over the limit, light own sign with the driver's speed for `sign_hold_s`. Match against upstream `PassReport`s (`match.py`); extend the vehicle's chain; if `is_violation(chain)`, emit a `Violation` (with `photo=True`), flag the tag hash, and forward it toward the gateway. Send own `PassReport` to `downstream`.
+- **stretch:** a vehicle is measured once, when it crosses the unit's measurement line (`measure_offset_m` before the unit). Attach any `TagRead` for that vehicle within `tag_window_s`. If over the limit, light own sign with the driver's speed for `sign_hold_s`. Match against upstream `PassReport`s (`match.py`); extend the vehicle's chain; if `is_violation(chain)`, with `radar_margin_kmh` added on top of the tolerance, emit a `Violation` (with `photo=True`), flag the tag hash, and forward it toward the gateway. Send own `PassReport` to `downstream`.
 - **wrong way (stretch on a divided road):** if `is_wrong_way(...)` on two consecutive readings of a track, emit a `WrongWay` toward the gateway.
 - **gateway:** turns each `Violation` and `WrongWay` into an `AuthorityRecord` (written by the sim to `authority_inbox.jsonl`).
-- **every unit:** forwards records not addressed to it one hop toward the gateway; stores tag hashes only through `TagStore`.
+- **every unit:** forwards records not addressed to it one hop toward the gateway; stores tag hashes in `TagStore` and in the reports it still needs for matching. No hash of a non-violator is kept longer than `keep_s`; a report is usable for a tag match until a vehicle averaging `tag_min_speed_kmh` would have arrived.
 
 ### Compliance (who slowed), computed from unit outputs only
 For each `PassReport` at unit k with `warned = True` that was matched at unit k+1: slowed if `speed at k+1 <= limit`. Measured share = slowed / matched. Unmatched warned vehicles are counted separately, never guessed. `sim/experiments.py` computes this from `events.jsonl`; the truth comes from `truth.py`.
@@ -200,8 +202,8 @@ For each `PassReport` at unit k with `warned = True` that was matched at unit k+
 
 | Name | Scenario | Swept | Columns written |
 |---|---|---|---|
-| `mix` | curve | `v2v_share` 0, 0.1, 0.25, 0.5, 1.0 | v2v_share, seed, encounters, warned_units, warned_v2v, warned_both, share_units, share_v2v, share_both |
-| `measure` | village | `true_compliance` 0, 0.25, 0.5, 0.75, 1.0 | true_compliance, seed, warned, matched, unmatched, measured_share, true_share, error |
+| `mix` | curve | `v2v_share` 0, 0.1, 0.25, 0.5, 1.0 | v2v_share, seed, encounters, warned_units, warned_v2v, warned_both, late_units, late_v2v, late_both, missed_both, share_units, share_v2v, share_both (late: after the reaction point but before the blind zone; idea presentation p.10) |
+| `measure` | village | `true_compliance` 0, 0.25, 0.5, 0.75, 1.0 | true_compliance, seed, warned, matched, unmatched, measured_share, true_share, error, and how many tag and time matches joined two different vehicles |
 | `fines` | village | `radar_speed_sd_kmh` 0.5, 1, 2, 3; `tag_read_p` 0.7, 0.9, 1.0; volume x1, x2 | settings, seed, violations, false_fines, true_repeat_speeders_tagged, recall |
 | `wrongway` | village | injection rate | rate, seed, injected, detected, false_alarms |
 | `offline` | village | `lora_loss` 0, 0.05, 0.1, 0.2 | loss, seed, records, delivered, median_delay_s, max_delay_s |
@@ -248,3 +250,71 @@ One file, one section per area, names exactly as used in code. Every value has a
 | Time-matching mixes up vehicles in dense traffic | It's measured (`ambiguous`, false fines) and reported, not hidden |
 | `libsumo` prints a pyarrow version warning (pyarrow comes with Streamlit) | Harmless in our check: a libsumo run of 50 steps worked on 15 Dec. If libsumo misbehaves, run the sim in a venv without Streamlit, or use `traci` |
 | Runs too slow for 10 seeds | Drop to 5 seeds and say so |
+
+## 12. Offline vehicle relay and roadside coverage (idea presentation pages 5 to 8)
+
+The idea presentation (`docs/VE_Link_Official_Idea_Presentation.pdf`) is the spec for this
+section (DECISIONS.md, 15 Dec). Two ways to run it:
+
+```sh
+python sim/deck.py all                                          # the presentation's runs, pages 5 to 8, on a straight road
+python sim/run.py --scenario village --seed 1 --minutes 5 --relay   # the same rules in SUMO traffic on the village road
+streamlit run dashboard/app.py
+```
+
+`sim/deck.py` steps a few scripted cars through `sim.relay.RelayRun` at 0.1 s and writes
+`sim/out/deck/<name>.json`. `tests/test_deck.py` checks every time the presentation gives
+(A-001 at 00:20, B's copy at 00:23, the reader at 00:50, the two-hop copy at 00:37 and
+delivery at 00:45, 3 min 20 s of cooldown left at 01:00, A-002 at 04:20). In SUMO, relay mode
+uses the driver response model; the placeholder warnings still apply, and it does not
+estimate real enforcement outcomes. Use `--set v2v.share=0.5` for partial participation.
+
+1. **Speed checks (`velink.relay.Onboard`).** The vehicle's device checks its speed against the
+   stored limit every 10 s. A check above the limit is a warning; one at or below it clears the
+   count. The third warning in a row records an incident (`A-001`, a label shown only on that
+   car). Then the run of warnings is finished: a new incident needs a return to the limit and
+   three fresh warnings. The cooldown, 240 s from one incident to the next, belongs to the
+   vehicle, so it follows it across zones. A third warning inside the cooldown is dropped,
+   never delayed or charged later; the event records the time left.
+2. **Roadside coverage (`velink.roadside.RoadsideZone`).** Inside a unit's zone the unit sends
+   the warnings by radio and the car confirms each one. At the third, the unit records the case
+   (time, speeds, limit), keeps it, and sends a receipt to that car only. No relay copy is
+   made. Neighbouring units exchange the zone limit. A car without a radio only sees the sign.
+   Every radio message is in `RelayRun.messages`, so tests check who received what.
+3. **Copies.** A UUID identifies the incident. It and `subject_ref` are keyed hashes (HMAC) with
+   a key only the origin and the authority know, so a carrier cannot find the vehicle by trying
+   candidates. A copy passes only to a vehicle going the same way after 0.8 s of unbroken radio
+   contact. Each incident starts with four copies to hand out; with forwarding on, a giver
+   passes half of what it has left to the receiver (binary spray), so copies can take more than
+   one hop and never reach more than four vehicles. A copy older than 180 s is not passed on.
+4. **Toll reader.** A carrier or the origin crossing the toll delivers its copies. The SQLite
+   ledger keeps the first copy of each event ID; later copies are duplicates. A copy that
+   disagrees is listed as a conflict for a person. An expired copy or an offline reader
+   delivers nothing; local warnings still work.
+
+The event log separates `relay_warning`, `relay_incident`, `relay_copy`, `relay_delivery`,
+`relay_cooldown`, `relay_expired`, `relay_reader_offline`, `relay_left`, `roadside_record` and
+`roadside_sign`. `in_transit` counts records still on the road when the run ends and
+`undelivered` those that can no longer arrive.
+
+Only synthetic references are used. The incident's times and speeds are readable by a carrier:
+they are not encrypted. There is no live FASTag access, encryption, authentication, toll
+integration or monetary deduction. Local vehicle state lasts one run.
+
+## 13. Hazard alerts with priorities (FINAL_PLAN M1, `velink/messages.py`)
+
+Sent over ESP-NOW between retrofit boxes and over LoRa between sign units. One alert is one frame.
+
+| Bytes | Field | Notes |
+|---|---|---|
+| 0 | type (high 4 bits), priority (bits 3 to 2), version (bits 1 to 0, now 0) | priority is fixed by type: oncoming vehicle at a blind bend = Highest; slower vehicle in fog, hazard ahead = High; speed advisory = Medium; statistics = Low |
+| 1 to 4 | sender ID, uint32 | random per trip, never a plate |
+| 5 to 6 | sequence number, uint16 | |
+| 7 to 10 | created time, uint32 ms | GNSS time, mod 2^32 |
+| 11 to 12 | lifetime, uint16 in 0.1 s | expiry = created + lifetime (at most 6553 s) |
+| 13 | payload length | at most 32 |
+| 14 on | payload | e.g. speed, distance, direction |
+
+Little-endian. Header 14 bytes, so an alert is 14 to 46 bytes: far inside ESP-NOW's 250-byte payload, and at SF7, 125 kHz a 16-byte alert takes about 51 ms of LoRa airtime (`sim/radio_load.py`).
+
+Receivers (`Receiver`) drop an alert that has expired or that repeats a sender and sequence already held. `Receiver.status` returns `WARN` or `NO_INFORMATION`. There is no "all clear": a missing or stale alert means no information. Senders queue alerts in `TxQueue`: highest priority first, oldest first within a priority; an alert that expires while waiting is dropped. Clocks: both ends use GNSS time. The retrofit firmware has no GNSS yet, so on receipt it restarts an alert's lifetime from its own clock: an alert's age in the sender's queue is lost, and only an alert sent with lifetime 0 counts as expired.

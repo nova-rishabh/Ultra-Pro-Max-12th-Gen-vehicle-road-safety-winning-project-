@@ -18,3 +18,9 @@ sim/out/
 .env
 .DS_Store
 road-video/out/
+
+# PlatformIO build output
+.pio/
+
+# Static dashboard build (dashboard/static_site.py), deployed to Vercel
+site/

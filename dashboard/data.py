@@ -123,7 +123,8 @@ def village_per_sign(run: Run) -> pd.DataFrame:
     order = list(run.units.sort_values("position_m")["unit_id"])
     next_unit = dict(zip(order, order[1:]))
     later = passes[passes["matched_src"].notna()] if "matched_src" in passes else passes.iloc[0:0]
-    by_source = {(r.matched_src, r.matched_t): r for r in later.itertuples()}
+    # Two vehicles side by side are measured at the same moment, so the speed is part of the key.
+    by_source = {(r.matched_src, r.matched_t, r.matched_speed_kmh): r for r in later.itertuples()}
     rows = []
     for uid in order:
         here = passes[passes["unit"] == uid]
@@ -131,7 +132,7 @@ def village_per_sign(run: Run) -> pd.DataFrame:
         has_next = uid in next_unit
         matched = slowed = 0
         for w in warned.itertuples():
-            nxt = by_source.get((uid, w.t))
+            nxt = by_source.get((uid, w.t, w.speed_kmh))
             if has_next and nxt is not None and nxt.unit == next_unit[uid]:
                 matched += 1
                 slowed += bool(nxt.speed_kmh <= run.limit_kmh)
@@ -151,14 +152,27 @@ def _as_bool(series: pd.Series) -> pd.Series:
     return series.astype(str).str.lower().eq("true")
 
 
+OUTCOME_IN_TIME, OUTCOME_LATE, OUTCOME_MISSED = "Both warned in time", "A driver warned late", "A driver not warned"
+
+
 def curve_encounters(run: Run) -> pd.DataFrame:
-    """Encounters with boolean "warned" columns and whether both drivers were warned."""
+    """Encounters with boolean "warned" and "late" columns, whether both drivers were warned in time,
+    and one outcome per encounter: the worse of the two drivers (not warned, then late, then in time)."""
     enc = run.encounters
     if enc.empty:
         return enc
-    sides = [c for c in ("warned_units_a", "warned_units_b") if c in enc]
-    out = enc.assign(**{c: _as_bool(enc[c]) for c in sides})
-    return out.assign(both_warned=out[sides].all(axis=1) if sides else False)
+    flags = [c for c in ("warned_units_a", "warned_units_b", "late_units_a", "late_units_b") if c in enc]
+    out = enc.assign(**{c: _as_bool(enc[c]) for c in flags})
+    sides = [c for c in ("warned_units_a", "warned_units_b") if c in out]
+    out = out.assign(both_warned=out[sides].all(axis=1) if sides else False)
+
+    def outcome(row: pd.Series) -> str:
+        drivers = [(bool(row.get(f"warned_units_{s}", False)), bool(row.get(f"late_units_{s}", False))) for s in "ab"]
+        if any(not warned and not late for warned, late in drivers):
+            return OUTCOME_MISSED
+        return OUTCOME_LATE if any(late and not warned for warned, late in drivers) else OUTCOME_IN_TIME
+
+    return out.assign(outcome=out.apply(outcome, axis=1))
 
 
 def list_results(results_dir: Path | None = None) -> list[str]:
@@ -177,3 +191,29 @@ def is_placeholder(df: pd.DataFrame) -> bool:
     if df.empty or "placeholder" not in df:
         return False
     return bool(_as_bool(df["placeholder"]).any())
+
+
+# ---------------------------------------------------------------- one-sentence answers (FINAL_PLAN S4)
+
+def crossing_answer(rows: pd.DataFrame, central: float) -> str:
+    on = rows[(rows["sign"] == "always") & (rows["driver_response"] == central)]["share_over"].mean()
+    off = rows[rows["sign"] == "never"]["share_over"].mean()
+    return (f"With the radar sign on, {on:.0%} of vehicles crossed above the limit, "
+            f"against {off:.0%} with the posted limit only.")
+
+
+def recheck_answer(rows: pd.DataFrame) -> str:
+    on_mask = _as_bool(rows["sign_on"])
+    on, off = rows[on_mask]["share_over"].mean(), rows[~on_mask]["share_over"].mean()
+    return (f"At the crossing, {on:.0%} of vehicles were above the limit in sign-on windows "
+            f"and {off:.0%} in sign-off windows.")
+
+
+def radio_answer(rows: pd.DataFrame) -> str:
+    most = rows["vehicles"].max()
+    at = rows[(rows["vehicles"] == most) & (rows["priority"] == "highest")]
+    def delivery(mode: str) -> float:
+        return at[at["mode"] == mode]["delivery"].mean()
+    return (f"With {most} vehicles in range, {delivery('priorities'):.0%} of Highest-priority alerts arrive in time "
+            f"with priorities; with 10 Hz position beacons and no priorities, "
+            f"{delivery('position beacons 10 Hz, first come first served'):.0%} do.")

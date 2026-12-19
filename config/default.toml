@@ -17,6 +17,22 @@ keep_s = 600.0            # design choice: non-violators' hashes deleted after 1
 share = 0.0               # swept 0 to 1; only new vehicles from Oct 2028 (docs/SOURCES.md)
 range_m = 300.0           # assumption
 
+[relay]
+enabled = false           # opt in with --relay for a village run
+demo_share = 1.0          # --relay default, override with --set v2v.share=...
+warning_interval_s = 10.0 # design (deck p.5): the device checks speed every 10 s
+max_carriers = 4          # design (deck p.1, p.6): at most four other vehicles carry copies of one incident
+cooldown_s = 240.0        # design (deck p.8): four minutes from one incident to the next, per vehicle
+contact_s = 0.8           # design (deck p.6): unbroken radio contact needed to pass a copy
+expiry_s = 180.0          # design (deck p.6): a copy older than three minutes is not delivered
+forwarding = true         # design (deck p.6): carriers may pass copies on; false = origin only
+reader_online = true      # the toll reader is working; false tests the offline case (deck p.6)
+secret = "velink-simulation-only"   # simulation only; a real authority keeps this secret and gives each vehicle its own key
+
+[fog]
+max_age_s = 1.0          # assumption: a vehicle message older than this is stale (no info, never "clear")
+warn_within_s = 10.0     # assumption: warn when the gap to a slower vehicle ahead would close within this time
+
 [drivers]
 reaction_s = 2.5          # commonly used reaction time; IRC source to be added
 true_compliance = 0.5     # swept 0 to 1; an input, never a result
@@ -27,14 +43,26 @@ slow_target_high = 1.0    # assumption
 [rules]
 limit_kmh = 40.0          # placeholder until the chosen road's posted limit is known
 tolerance = 0.10          # assumption: violation above limit * 1.10
+radar_margin_kmh = 2.0    # design: twice the radar speed noise; a fine needs more than limit * (1 + tolerance) + this
 wrong_way_min_speed_kmh = 5.0   # assumption
 
 [stretch]
 units = 4                 # design
-gap_m = 250.0             # assumption, swept 150 to 500
+gap_m = 250.0             # assumption, 150 to 330 fits four units on the chosen road
 measure_offset_m = 40.0   # design: measurement line 40 m before each unit, inside radar range
 tag_window_s = 1.0        # design: tag read attached if within 1 s of the measurement
 sign_hold_s = 4.0         # design
+tag_min_speed_kmh = 10.0  # assumption: slower than this between two units is a stop or another trip
+
+[crossing]
+enabled = false           # FINAL_PLAN M2/M3: village with a sign unit and a recheck unit at the crossing; sim/experiments.py crossing|recheck
+sign = "always"           # "never" = posted limit only, "always" = radar sign on, "windows" = alternating sign-on and sign-off windows
+sign_unit = "U1"          # design: the radar sign
+recheck_unit = "U2"       # design: the second sensor at the crossing, stretch.gap_m after the sign; it has no sign
+window_s = 600.0          # design (pilot protocol): length of each sign-on or sign-off window
+guard_s = 60.0            # design: readings this soon after a switch count in no window (250 m at 15 km/h takes 60 s)
+compliance = 0.3          # assumption, chosen so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed 2 to 4 mph (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph or more over by 12 to 20% at the curve start, 20 to 28% at its centre (Hallmark, Iowa State, 2014)
+compliance_range = [0.2, 0.5]   # sensitivity: about 1.8 and 4.9 km/h lower mean at the crossing
 
 [match]
 window_min_s = 1.5        # design
@@ -54,6 +82,37 @@ loss = 0.05               # assumption, swept 0 to 0.2
 retries = 3               # design
 backoff_s = 2.0           # design
 
+[radio_load]
+# FINAL_PLAN M4: ESP-NOW between retrofit boxes, LoRa between sign units. sim/radio_load.py
+vehicles = [50, 100, 200, 500]   # design: vehicles in radio range of each other (Angad sir: test about 500)
+bitrate_bps = 1000000.0   # ESP-NOW default PHY rate, 1 Mbit/s (Espressif docs; docs/SOURCES.md)
+preamble_s = 0.000192     # 802.11b long PLCP preamble and header, 192 us (IEEE 802.11)
+mac_overhead_bytes = 43   # assumption: 24-byte MAC header, 4-byte FCS, 15 bytes of ESP-NOW action-frame fields
+alert_bytes = 30          # design: 14-byte alert header (TRD section 13) + 16-byte payload
+seconds = 30.0            # simulated seconds per run; alerts made after seconds - lifetime are not scored
+rate_highest = 0.02       # assumption: alerts per vehicle per second (oncoming at a bend)
+rate_high = 0.05          # assumption (slow vehicle in fog, hazard ahead)
+rate_medium = 0.1         # assumption (speed advisory passed on)
+rate_low = 0.5            # assumption (statistics and logs)
+beacon_hz = 10.0          # contrast case only: continuous position broadcasting, Low priority (Angad sir's warning)
+life_highest = 2.0        # design: alert lifetime (s) by priority
+life_high = 5.0
+life_medium = 10.0
+life_low = 10.0
+cw_fifo = 16              # assumption: contention window without priorities (slots; send with probability 1/cw)
+cw_highest = 2            # design: with priorities, shorter windows for higher levels (like Wi-Fi EDCA)
+cw_high = 4
+cw_medium = 16
+cw_low = 32
+backoff_max_stage = 6     # design: after each collision a vehicle doubles its window, up to 2^6 times (like Wi-Fi)
+channels = 3              # design: 2.4 GHz channels 1, 6 and 11 do not overlap
+tdma_slots = 200          # design: time-slot mode, slots per frame; each vehicle draws its own slot at random
+tdma_send_p = 0.5         # design: in its own slot a vehicle sends with this probability, so two sharing a slot can't collide forever
+lora_alert_bytes = 16     # design: sign-unit alert over LoRa (14-byte header + 2-byte payload)
+lora_sfs = [7, 8, 9, 10, 11, 12]
+duty_cycle = 0.01         # our own limit: DoT G.S.R. 853(E), 10 Dec 2021, Table I gives 1% (Table II 2.5%, but needs adaptive power control); see docs/SOURCES.md
+duty_cycle_table2 = 0.025 # same rule, Table II (data acquisition incl. traffic lights, 500 mW e.r.p. with power control): 2.5% for a non-access-point device
+
 [sim]
 step_s = 0.1
 volume_factor = 1.0        # design: multiplies every class's hourly volume (fines experiment runs x1 and x2)
@@ -67,6 +126,16 @@ mog2_var_threshold = 16.0  # assumption: OpenCV MOG2 default, pixel-to-backgroun
 detect_shadows = true      # design: MOG2 marks shadows separately; they are dropped from the vehicle mask
 kernel_px = 5              # assumption: morphological open/close kernel size in pixels
 min_area_px = 400.0        # assumption: smallest contour counted as a vehicle; tune per video
-max_match_px = 60.0        # assumption: largest centroid jump between frames for the same vehicle
+max_match_px = 60.0        # assumption: largest centroid jump per frame for the same vehicle
+scale = 0.5                # design: work at half resolution (speed); 1.0 = full. Pixel sizes here are full-resolution
+roi_along_m = 12.0         # design: process only this far beyond the two lines, along the road (longest bus is about 12 m)
+roi_across_m = 4.0         # design: and this far across it
 max_missed_frames = 5      # assumption: frames a vehicle may go undetected before its track ends
 frame_tolerance = 15       # assumption: max frames between a hand-timed and a software crossing to pair them (0.5 s at 30 fps)
+
+[phone]
+gps_step_s = 1.0           # assumption: a phone's GPS gives about one fix a second (scripted drives in phone/)
+fog_me_kmh = 36.0          # design (deck p.2): this car's speed in the phone's fog demo
+fog_ahead_kmh = 18.0       # design (deck p.2): the slower car ahead
+fog_start_gap_m = 100.0    # design: demo starts outside the alert so the switch to a warning is visible
+fog_end_gap_m = 20.0       # design: demo stops here, as if the driver has slowed down

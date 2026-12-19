@@ -1,0 +1,21 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: Inter, sans-serif; }
+    #intro-eyebrow { font-size: 30px; font-weight: 700; color: #0071e3; letter-spacing: 0; margin-bottom: 28px; }
+    #intro-title { font-size: 128px; line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; color: #1d1d1f; }
+    #intro-sub { margin-top: 40px; font-size: 36px; line-height: 1.4; color: #6e6e73; max-width: 1400px; font-weight: 400; }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <div id="intro-eyebrow" class="clip" data-start="0" data-duration="6">VehiLink · simulation</div>
+    <div id="intro-title" class="clip" data-start="0" data-duration="6" data-hold>One crossing.<br />The same traffic, twice.</div>
+    <div id="intro-sub" class="clip" data-start="0.5" data-duration="5.5">A radar sign 250 m before a village crossing. A second radar at the crossing.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // The title is on screen from frame 0 (it is the thumbnail) and settles in.
+    tl.fromTo(["#intro-eyebrow", "#intro-title"], { scale: 1.03 }, { scale: 1, duration: 1.4, ease: "power3.out" }, 0);
+    tl.fromTo("#intro-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.5);
+    tl.to(["#intro-eyebrow", "#intro-title", "#intro-sub"], { opacity: 0, y: -24, duration: 0.45, ease: "power2.in", stagger: 0.04 }, 5.45);
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

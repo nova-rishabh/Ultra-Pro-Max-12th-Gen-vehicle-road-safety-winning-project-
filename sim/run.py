@@ -15,6 +15,7 @@ import json
 import sys
 import time
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -26,12 +27,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from sim.drivers import DriverModel  # noqa: E402
+from sim.relay import RelayRun  # noqa: E402
 from sim.sensors import Radar, TagReader, VehicleState, fake_epc  # noqa: E402
 from sim.traffic import (MIN_SPEED_FRACTION, Arrival, import_libsumo, load_traffic, schedule,  # noqa: E402
                          write_route_file)
 from sim.truth import CurveTruth, Labels, Truth, write_encounters  # noqa: E402
 from velink.config import load_config  # noqa: E402
 from velink.lora import Link  # noqa: E402
+from velink.match import Window, sign_windows  # noqa: E402
 from velink.messages import AuthorityRecord, Envelope, SignState, Violation  # noqa: E402
 from velink.unit import RoadsideUnit  # noqa: E402
 
@@ -40,6 +43,8 @@ NETWORKS = ROOT / "sim" / "network"
 OUT_ROOT = ROOT / "sim" / "out"
 KMH_PER_MS = 3.6
 NO_TAG_CLASSES = {"motorcycle"}  # FASTag is mandatory for four-wheelers and above only
+TOP_SPEED_MS = 27.78  # the speed limit of every edge (sim/network/build.py): nothing drives faster
+SKIP_SAFETY = 0.99   # look again slightly before a vehicle at its top speed could reach the next zone
 CURVE_SIGN_FOR_DIRECTION = {1: "CA", -1: "CB"}  # the sign each direction's drivers see
 
 
@@ -68,6 +73,43 @@ class RunState:
     speed_caps: list[tuple[float, str, float]] = field(default_factory=list)  # (when, vid, max m/s)
 
 
+class ZoneWatch:
+    """Which vehicles are close enough to a unit to matter at this step.
+
+    A vehicle never drives faster than the maximum speed it was given, so one that is 300 m before
+    the next unit can be left alone until it could have got there. Reading every vehicle at every
+    step took most of a village run. Vehicles must all drive in the +1 direction.
+    """
+
+    def __init__(self, specs: list[UnitSpec], reach_m: float, step_s: float):
+        """`reach_m` is how far from a unit a vehicle matters, with room for two steps of driving."""
+        self.zones = sorted((s.position_m - reach_m, s.position_m + reach_m) for s in specs)
+        self._left: set[str] = set()
+        self.step_s = step_s
+        self._due: dict[int, list[str]] = {}
+
+    def add(self, vid: str, step: int) -> None:
+        self._due.setdefault(step, []).append(vid)
+
+    def due(self, step: int) -> list[str]:
+        """Vehicles to look at now, in SUMO's own order (by id), so random draws stay the same."""
+        return sorted(vid for vid in self._due.pop(step, []) if vid not in self._left)
+
+    def left(self, vids: Iterable[str]) -> None:
+        """These vehicles have left the road, so SUMO no longer knows them."""
+        self._left.update(vids)
+
+    def place(self, vid: str, pos_m: float, top_speed_ms: float, step: int) -> bool:
+        """True if the vehicle is in a zone. Also plans when to look at it next, if ever."""
+        for start, end in self.zones:
+            if pos_m > end:
+                continue
+            wait = int((start - pos_m) / (top_speed_ms * self.step_s) * SKIP_SAFETY)
+            self.add(vid, step + max(1, wait))
+            return pos_m >= start
+        return False  # past the last unit
+
+
 def load_scenario(name: str) -> dict[str, Any]:
     with open(SCENARIOS / f"{name}.toml", "rb") as f:
         return tomllib.load(f)
@@ -94,7 +136,10 @@ def run_id_for(scenario: str, seed: int, minutes: float, overrides: dict[str, An
 class Simulation:
     def __init__(self, scenario: str, seed: int, minutes: float, overrides: dict[str, Any]):
         self.scenario, self.seed, self.minutes, self.overrides = scenario, seed, minutes, overrides
+        self.extra_sumo_args: list[str] = []  # e.g. FCD output for sim/animation_data.py; never changes the run
         self.config = load_config(overrides=overrides)
+        if self.config["relay"]["enabled"] and scenario != "village":
+            raise ValueError("Offline toll relay requires the village scenario")
         self.scen = load_scenario(scenario)
         if scenario == "curve":
             self.config["curve"]["blind_zone_m"] = self.scen["blind_end_m"] - self.scen["blind_start_m"]
@@ -119,9 +164,53 @@ class Simulation:
                             if scenario == "curve" else None)
         self.traffic = load_traffic(scenario)
         self.state = RunState()
+        if any(len(r["edges"]) != 1 for r in self.scen["routes"]):
+            raise ValueError("Each route must be one edge: positions are metres along it (sim/network/README.md)")
+        if scenario == "village" and self.specs[-1].position_m > self.scen["road_length_m"]:
+            raise ValueError(f"Unit {self.specs[-1].unit_id} would stand at {self.specs[-1].position_m:.0f} m, past the end "
+                             f"of the road ({self.scen['road_length_m']:.0f} m). Use fewer units or a smaller gap_m.")
+        self.edge_for_direction = {r["direction"]: r["edges"][0] for r in self.scen["routes"]}
+        reach = max(self.config["radar"]["range_m"], self.config["stretch"]["measure_offset_m"])
+        self.sense_reach_m = reach + 2 * TOP_SPEED_MS * self.step_s
+        self.watch = ZoneWatch(self.specs, self.sense_reach_m, self.step_s) if scenario == "village" else None
+        self.top_speed_ms: dict[str, float] = {}
+        self.relay = None
+        if self.config["relay"]["enabled"]:
+            toll = self.specs[-1].position_m
+            if not 0 < toll < self.scen["road_length_m"]:
+                raise ValueError("The toll must lie on the village road")
+            self.relay = RelayRun(run_id_for(scenario, seed, minutes, overrides), self.config, toll)
+            self.state.events = self.relay.events
+            self.state.inbox = self.relay.inbox
+            self.watch = None  # the relay looks at every vehicle, not only those near a unit
+        self.sign_plan = self._sign_plan()
         self.edge_length: dict[str, float] = {}
         self.unit_latlon: dict[str, tuple[float, float]] = {}
         self.road_shape: list[tuple[float, float]] = []  # (lat, lon) along the reference direction
+
+    def _sign_plan(self) -> list[Window] | None:
+        """Crossing runs: only the sign unit has a sign, lit always, never, or in alternating windows.
+        The first window's state comes from the seed, as a pilot would randomise it."""
+        cross = self.config["crossing"]
+        if not cross["enabled"]:
+            return None
+        if self.scenario != "village" or self.relay is not None:
+            raise ValueError("A crossing run needs the village scenario without the relay")
+        for uid in (cross["sign_unit"], cross["recheck_unit"]):
+            if uid not in self.units:
+                raise ValueError(f"crossing unit {uid} is not on the road (stretch.units = {len(self.units)})")
+        for uid, unit in self.units.items():
+            unit.sign_enabled = uid == cross["sign_unit"] and cross["sign"] != "never"
+        if cross["sign"] != "windows":
+            return None
+        first_on = bool(np.random.default_rng(self.seed).random() < 0.5)
+        return sign_windows(self.minutes * 60, cross["window_s"], first_on)
+
+    def _switch_sign(self, t: float) -> None:
+        if self.sign_plan is None:
+            return
+        on = next((w.sign_on for w in self.sign_plan if w.start <= t < w.end), False)
+        self.units[self.config["crossing"]["sign_unit"]].sign_enabled = on
 
     def _radar(self, s: UnitSpec) -> Radar:
         radar = self.config["radar"]
@@ -133,7 +222,7 @@ class Simulation:
         if (src, dst) not in self.links:
             lora = self.config["lora"]
             self.links[(src, dst)] = Link(lora["loss"], lora["retries"], lora["backoff_s"], self.rng_radio,
-                                          lora["sf"], lora["bw_hz"])
+                                          lora["sf"], lora["bw_hz"], lora["cr"], lora["preamble"])
         return self.links[(src, dst)]
 
     # ------------------------------------------------------------------ SUMO
@@ -143,7 +232,7 @@ class Simulation:
         net = NETWORKS / self.scen["network"]
         sumo.start(["sumo", "-n", str(net), "-r", str(route_file), "--step-length", str(self.step_s),
                     "--seed", str(self.seed), "--no-step-log", "true", "--no-warnings", "true",
-                    "--collision.action", "none", "--time-to-teleport", "-1"])
+                    "--collision.action", "none", "--time-to-teleport", "-1", *self.extra_sumo_args])
         for route in self.scen["routes"]:
             for edge in route["edges"]:
                 self.edge_length[edge] = sumo.lane.getLength(f"{edge}_0")
@@ -169,14 +258,27 @@ class Simulation:
         return lane_pos
 
     def _vehicle_states(self, sumo: Any) -> list[VehicleState]:
+        lane_pos, speed, labels = sumo.vehicle.getLanePosition, sumo.vehicle.getSpeed, self.truth.labels
         states = []
         for vid in sumo.vehicle.getIDList():
-            edge = sumo.vehicle.getRoadID(vid)
-            if edge not in self.edge_length:
-                continue
-            pos = self._road_pos(edge, sumo.vehicle.getLanePosition(vid))
-            states.append(VehicleState(vid, pos, sumo.vehicle.getSpeed(vid) * KMH_PER_MS,
-                                       self.truth.labels[vid].direction))
+            direction = labels[vid].direction
+            pos = self._road_pos(self.edge_for_direction[direction], lane_pos(vid))
+            states.append(VehicleState(vid, pos, speed(vid) * KMH_PER_MS, direction))
+        return states
+
+    def _states_near_units(self, sumo: Any, step: int) -> list[VehicleState]:
+        """Village only: the vehicles near a unit. Nothing in a village run depends on the others."""
+        watch = self.watch
+        assert watch is not None
+        watch.left(sumo.simulation.getArrivedIDList())
+        for vid in sumo.simulation.getDepartedIDList():
+            watch.add(vid, step)
+        states = []
+        for vid in watch.due(step):
+            pos = sumo.vehicle.getLanePosition(vid)
+            if watch.place(vid, pos, self.top_speed_ms[vid], step):
+                states.append(VehicleState(vid, pos, sumo.vehicle.getSpeed(vid) * KMH_PER_MS,
+                                           self.truth.labels[vid].direction))
         return states
 
     def _insert(self, sumo: Any, arrival: Arrival, n: int) -> None:
@@ -188,7 +290,8 @@ class Simulation:
         self.truth.add_vehicle(vid, labels)
         sumo.vehicle.add(vid, arrival.route, typeID=arrival.vclass, depart="now",
                          departLane="best", departSpeed="desired")
-        sumo.vehicle.setMaxSpeed(vid, arrival.speed_kmh / KMH_PER_MS)
+        self.top_speed_ms[vid] = arrival.speed_kmh / KMH_PER_MS
+        sumo.vehicle.setMaxSpeed(vid, self.top_speed_ms[vid])
 
     # ------------------------------------------------------------------ main loop
 
@@ -210,17 +313,32 @@ class Simulation:
                 self._step(sumo, step, t)
         finally:
             sumo.close()
+            if self.relay is not None:
+                self.relay.ledger.close()
         route_file.unlink(missing_ok=True)
         return self._write(out_dir, time.time() - wall)
 
     def _step(self, sumo: Any, step: int, t: float) -> None:
         self._apply_speed_caps(sumo, t)
-        vehicles = self._vehicle_states(sumo)
+        self._switch_sign(t)
+        vehicles = self._vehicle_states(sumo) if self.watch is None else self._states_near_units(sumo, step)
+        if self.relay is not None:
+            equipped = [v for v in vehicles if self.truth.labels[v.vid].v2v]
+            for vid in self.relay.step(t, equipped, left=sumo.simulation.getArrivedIDList()):
+                self._respond(sumo, vid, t)
+            for v in vehicles:
+                if self.truth.crossed(v, self.relay.toll_m):
+                    self.truth.record_crossing(v.vid, "toll", t, v.speed_kmh)
+            self.truth.end_step(vehicles)
+            return
         if self.curve_truth is not None:
             self.curve_truth.observe(step, t, vehicles)
         radar_view = vehicles + self._wrong_way_tracks()
         for spec in self.specs:
-            self._sense(sumo, spec, step, t, vehicles, radar_view)
+            low, high = spec.position_m - self.sense_reach_m, spec.position_m + self.sense_reach_m
+            near = [v for v in radar_view if low <= v.pos_m <= high]
+            if near:
+                self._sense(sumo, spec, step, t, near)
         self._deliver_radio(sumo, t)
         for uid, unit in self.units.items():
             self._handle(sumo, uid, unit.tick(t), t)
@@ -228,12 +346,13 @@ class Simulation:
                 self.curve_truth.sign_lit(uid, step)
         self.truth.end_step(vehicles)
 
-    def _sense(self, sumo: Any, spec: UnitSpec, step: int, t: float,
-               vehicles: list[VehicleState], radar_view: list[VehicleState]) -> None:
+    def _sense(self, sumo: Any, spec: UnitSpec, step: int, t: float, near: list[VehicleState]) -> None:
+        """One unit's sensors. Wrong-way tracks are in `near` too; having no earlier position in
+        the truth, they never count as crossing the line."""
         unit = self.units[spec.unit_id]
         if spec.role == "stretch":
             line = spec.position_m - self.config["stretch"]["measure_offset_m"] * spec.approach
-            for v in vehicles:
+            for v in near:
                 if not self.truth.crossed(v, line):
                     continue
                 self.truth.record_crossing(v.vid, spec.unit_id, t, v.speed_kmh)
@@ -241,7 +360,7 @@ class Simulation:
                 tag = self.readers[spec.unit_id].read(t, fake_epc(v.vid) if has_tag else None)
                 if tag is not None:
                     unit.on_tag(tag)
-        for reading in self.radars[spec.unit_id].readings(step, t, radar_view):
+        for reading in self.radars[spec.unit_id].readings(step, t, near):
             self._handle(sumo, spec.unit_id, unit.on_radar(reading), t)
 
     def _wrong_way_tracks(self) -> list[VehicleState]:
@@ -299,13 +418,16 @@ class Simulation:
         if vid is None or vid not in self.truth.labels:
             return
         self.truth.warned[(uid, vid)] = sign.t
+        self._respond(sumo, vid, sign.t)
+
+    def _respond(self, sumo: Any, vid: str, t: float) -> None:
         cmd = self.drivers.on_warned(vid, self.truth.labels[vid].complier)
         if cmd is None:
             return
         target_ms = min(cmd.target_kmh / KMH_PER_MS, sumo.vehicle.getSpeed(vid))  # never speeds anyone up
         sumo.vehicle.slowDown(vid, target_ms, cmd.duration_s)
         # Cap the max speed only once the ramp is over, so the 4 s slow-down isn't cut short.
-        self.state.speed_caps.append((sign.t + cmd.duration_s, vid, target_ms))
+        self.state.speed_caps.append((t + cmd.duration_s, vid, target_ms))
 
     def _apply_speed_caps(self, sumo: Any, t: float) -> None:
         due = [c for c in self.state.speed_caps if c[0] <= t]
@@ -343,7 +465,7 @@ class Simulation:
         unit_events = self._unit_events()
         created = {e["record_id"]: e["t"] for e in unit_events if e["kind"] in ("violation", "wrong_way")}
         for entry in self.state.inbox:
-            entry["t_created"] = created.get(entry["record_id"])
+            entry.setdefault("t_created", created.get(entry["record_id"]))
         events = sorted(unit_events + self.state.events, key=lambda e: e["t"])
         _write_jsonl(out_dir / "events.jsonl", events)
         _write_jsonl(out_dir / "authority_inbox.jsonl", self.state.inbox)
@@ -351,6 +473,10 @@ class Simulation:
             self._finish_curve(out_dir, unit_events)
         self.truth.write_csv(out_dir / "truth.csv")
         meta = self._run_meta(wall_s)
+        if self.relay is not None:
+            meta["relay"] = self.relay.summary()
+            meta["units"] = [{"unit_id": "toll", "role": "toll", "position_m": self.relay.toll_m,
+                              "is_gateway": True, **self._unit_place(self.specs[-1].unit_id)}]
         (out_dir / "run.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
         return meta
 
@@ -386,6 +512,9 @@ class Simulation:
                 "tolerance": self.config["rules"]["tolerance"],
                 "vehicles": len(self.truth.labels),
                 "wrong_way_injected": self.state.wrong_way_injected,
+                "crossing": ({**self.config["crossing"],
+                              "windows": [[w.start, w.end, w.sign_on] for w in self.sign_plan or []]}
+                             if self.config["crossing"]["enabled"] else None),
                 "wall_s": round(wall_s, 1)}
 
 
@@ -405,6 +534,9 @@ def run(scenario: str, seed: int, minutes: float | None = None, overrides: dict[
         out_root: Path = OUT_ROOT, quiet: bool = False) -> Path:
     """Run one simulation and return its output directory."""
     overrides = dict(overrides or {})
+    minutes = float(minutes if minutes is not None else load_config()["sim"]["minutes"])
+    if overrides.get("relay.enabled"):
+        overrides.setdefault("v2v.share", load_config()["relay"]["demo_share"])
     minutes = minutes if minutes is not None else load_config()["sim"]["minutes"]
     sim = Simulation(scenario, seed, minutes, overrides)
     if not quiet:
@@ -416,10 +548,10 @@ def run(scenario: str, seed: int, minutes: float | None = None, overrides: dict[
 
 def warn_placeholders(traffic: dict[str, Any], scen: dict[str, Any]) -> None:
     if traffic["source"] == "placeholder":
-        print("WARNING: placeholder traffic in sim/scenarios/traffic.toml. Results are not for the README.",
+        print("WARNING: placeholder traffic in sim/scenarios/traffic.toml. Label any result from this run as placeholder traffic.",
               file=sys.stderr)
     if scen.get("placeholder_network"):
-        print("WARNING: placeholder road network (task T03 not done). Results are not for the README.",
+        print("WARNING: placeholder road network (task T03 not done). Label any result from this run as a placeholder road.",
               file=sys.stderr)
 
 
@@ -440,11 +572,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--scenario", choices=["village", "curve"], required=True)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--minutes", type=float, default=None)
+    p.add_argument("--relay", action="store_true",
+                   help="Run offline vehicle-to-toll relay instead of roadside units (village only)")
     p.add_argument("--set", action="append", default=[], metavar="section.key=value")
     args = p.parse_args(argv)
-    out = run(args.scenario, args.seed, args.minutes, parse_set(args.set))
+    overrides = parse_set(args.set)
+    if args.relay:
+        if args.scenario != "village":
+            p.error("--relay requires --scenario village")
+        overrides["relay.enabled"] = True
+    out = run(args.scenario, args.seed, args.minutes, overrides)
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
     print(f"{out}  vehicles={meta['vehicles']}  wall={meta['wall_s']} s")
+    if "relay" in meta:
+        print("Offline relay (mock reviews only)", json.dumps(meta["relay"], sort_keys=True))
     return 0
 
 

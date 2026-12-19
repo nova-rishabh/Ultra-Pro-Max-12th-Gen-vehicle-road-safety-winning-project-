@@ -15,6 +15,8 @@ from typing import Any
 
 import numpy as np
 
+from velink.match import Window, crossing_stats, window_of
+
 
 def load_run(out_dir: Path) -> dict[str, Any]:
     meta = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
@@ -68,6 +70,20 @@ def score_measure(run: dict[str, Any]) -> dict[str, Any]:
             "true_share_matched": true_matched, "error_matched": measured - true_matched}
 
 
+def score_matching(run: dict[str, Any]) -> dict[str, int]:
+    """How often a match joined two different vehicles, by how it was made. The units can't know this."""
+    passes = [e for e in run["events"] if e["kind"] == "pass"]
+    at = {(e["unit"], e["t"], e["speed_kmh"]): e["vid"] for e in passes}
+    out = dict.fromkeys(("tag_matches", "tag_wrong", "time_matches", "time_wrong", "ambiguous", "no_match"), 0)
+    for e in passes:
+        if e["match"] in ("ambiguous", "none"):
+            out["ambiguous" if e["match"] == "ambiguous" else "no_match"] += 1
+        elif e["match"] in ("tag", "time"):
+            out[f"{e['match']}_matches"] += 1
+            out[f"{e['match']}_wrong"] += at[(e["matched_src"], e["matched_t"], e["matched_speed_kmh"])] != e["vid"]
+    return out
+
+
 def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float,
                  only: set[tuple[str, str]] | None = None) -> tuple[int, int]:
     """True count of warned vehicles slower than the limit at the next unit (optionally a subset)."""
@@ -90,6 +106,8 @@ def _true_slowed(run: dict[str, Any], next_unit: dict[str, str], limit: float,
 
 def score_fines(run: dict[str, Any]) -> dict[str, Any]:
     meta, events = run["meta"], run["events"]
+    if "relay" in meta:
+        raise ValueError("a relay run has no roadside violations to score")
     threshold = meta["limit_kmh"] * (1 + meta["tolerance"])
     speeds = _true_speeds(run["truth"])
     # Two vehicles side by side can cross a line in the same step, so the speed is part of the key.
@@ -137,7 +155,7 @@ def score_wrongway(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def score_offline(run: dict[str, Any]) -> dict[str, Any]:
-    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way")]
+    records = [e for e in run["events"] if e["kind"] in ("violation", "wrong_way", "relay_incident")]
     delays = [r["t_received"] - r["t_created"] for r in run["inbox"] if r.get("t_created") is not None]
     return {"records": len(records), "delivered": len(run["inbox"]),
             "median_delay_s": float(np.median(delays)) if delays else math.nan,
@@ -147,21 +165,84 @@ def score_offline(run: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------- mix (curve)
 
 def score_mix(run: dict[str, Any], v2v_share: float, v2v_range_m: float) -> dict[str, Any]:
-    """Relabel V2V after the run (TRD section 6 speed-up): traffic doesn't depend on V2V."""
+    """Relabel V2V after the run (TRD section 6 speed-up): traffic doesn't depend on V2V.
+
+    Each driver in an encounter is warned in time (a reaction time before the blind zone), late
+    (after that but before entering) or missed, by the roadside units, by V2V, and by both
+    together (idea presentation pages 3 and 10).
+    """
     encounters = run["encounters"]
     vids = sorted({r["vid_a"] for r in encounters} | {r["vid_b"] for r in encounters})
     rng = np.random.default_rng([run["meta"]["seed"], round(v2v_share * 1000)])
     equipped = dict(zip(vids, rng.random(len(vids)) < v2v_share))
-    sides = units = v2v = both = 0
+    n = {k: 0 for k in ("sides", "units", "v2v", "both", "late_units", "late_v2v", "late_both")}
     for r in encounters:
         pair_v2v = bool(equipped[r["vid_a"]] and equipped[r["vid_b"]])
         for side in ("a", "b"):
-            sides += 1
             u = r[f"warned_units_{side}"] == "True"
             v = pair_v2v and float(r[f"dist_{side}_m"]) <= v2v_range_m
-            units += u
-            v2v += v
-            both += u or v
-    share = (lambda n: n / sides) if sides else (lambda n: math.nan)
-    return {"encounters": len(encounters), "warned_units": units, "warned_v2v": v2v, "warned_both": both,
-            "share_units": share(units), "share_v2v": share(v2v), "share_both": share(both)}
+            lu = r.get(f"late_units_{side}") == "True"
+            lv = pair_v2v and not v and float(r.get(f"dist_enter_{side}_m", "inf")) <= v2v_range_m
+            n["sides"] += 1
+            n["units"] += u
+            n["v2v"] += v
+            n["both"] += u or v
+            n["late_units"] += lu
+            n["late_v2v"] += lv
+            n["late_both"] += not (u or v) and (lu or lv)
+    sides = n["sides"]
+    share = (lambda k: k / sides) if sides else (lambda k: math.nan)
+    return {"encounters": len(encounters), "warned_units": n["units"], "warned_v2v": n["v2v"], "warned_both": n["both"],
+            "late_units": n["late_units"], "late_v2v": n["late_v2v"], "late_both": n["late_both"],
+            "missed_both": sides - n["both"] - n["late_both"],
+            "share_units": share(n["units"]), "share_v2v": share(n["v2v"]), "share_both": share(n["both"])}
+
+
+# ---------------------------------------------------------------------- crossing and recheck (FINAL_PLAN M2, M3)
+
+def _recheck_passes(run: dict[str, Any]) -> list[dict]:
+    unit = run["meta"]["crossing"]["recheck_unit"]
+    return [e for e in run["events"] if e["kind"] == "pass" and e["unit"] == unit]
+
+
+def _recheck_truth(run: dict[str, Any]) -> list[dict]:
+    unit = run["meta"]["crossing"]["recheck_unit"]
+    return [r for r in run["truth"] if r["unit_id"] == unit]
+
+
+def score_crossing(run: dict[str, Any]) -> dict[str, Any]:
+    """What the recheck unit measured at the crossing, over the whole run. Eligible vehicles are all
+    that truly crossed its line; the true share over the limit is for comparison only."""
+    limit = run["meta"]["limit_kmh"]
+    truth = _recheck_truth(run)
+    measured = crossing_stats([e["speed_kmh"] for e in _recheck_passes(run)], limit, len(truth))
+    true_over = sum(float(r["true_speed_kmh"]) > limit for r in truth)
+    return {**measured, "true_share_over": true_over / len(truth) if truth else math.nan}
+
+
+def score_recheck(run: dict[str, Any]) -> list[dict[str, Any]]:
+    """Primary: crossing-speed statistics for all vehicles, sign-on windows against sign-off windows.
+    Secondary: slowdown between the two units for confident (time) matches only; ambiguous and
+    unmatched vehicles counted apart. `wrong_matches` uses the truth, which the units can't see."""
+    meta = run["meta"]
+    cross, limit = meta["crossing"], meta["limit_kmh"]
+    windows = [Window(*w) for w in cross["windows"]]
+    vid_at_sign = {e["t"]: e.get("vid") for e in run["events"]
+                   if e["kind"] == "pass" and e["unit"] == cross["sign_unit"]}
+    rows = []
+    def state_at(t: float) -> bool | None:
+        w = window_of(t, windows, cross["guard_s"])
+        return None if w is None else w.sign_on
+
+    for state in (True, False):
+        passes = [e for e in _recheck_passes(run) if state_at(e["t"]) is state]
+        eligible = sum(state_at(float(r["t_cross"])) is state for r in _recheck_truth(run))
+        confident = [e for e in passes if e["match"] == "time"]
+        drops = [e["matched_speed_kmh"] - e["speed_kmh"] for e in confident]
+        rows.append({"sign_on": state, **crossing_stats([e["speed_kmh"] for e in passes], limit, eligible),
+                     "confident": len(confident),
+                     "ambiguous": sum(e["match"] == "ambiguous" for e in passes),
+                     "unmatched": sum(e["match"] == "none" for e in passes),
+                     "mean_slowdown_kmh": float(np.mean(drops)) if drops else math.nan,
+                     "wrong_matches": sum(vid_at_sign.get(e["matched_t"]) != e.get("vid") for e in confident)})
+    return rows
