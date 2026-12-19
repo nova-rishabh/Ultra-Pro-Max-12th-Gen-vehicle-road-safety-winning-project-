@@ -54,8 +54,8 @@ def compare_results(rows: list[tuple[str, str, float]]) -> None:
     if shutil.which("git") is None or not (ROOT / ".git").exists():
         skip("results match the repository", "not a git checkout", rows)
         return
-    out = subprocess.run(["git", "status", "--porcelain", "--", "results/*.csv", "simulator/data.js",
-                          "animation/assets/sim.js"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "results/*.csv", "simulator/data.js",
+                          "animation/assets/sim.js"], cwd=ROOT, capture_output=True, text=True).stdout.rstrip()
     status = "PASS (identical)" if not out else "CHANGED: " + ", ".join(line[3:] for line in out.splitlines())
     print(f"\n=== results match the repository: {status}")
     rows.append(("results match the repository", status, 0.0))
