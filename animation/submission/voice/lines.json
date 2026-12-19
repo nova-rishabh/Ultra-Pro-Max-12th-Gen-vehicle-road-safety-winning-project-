@@ -1,0 +1,86 @@
+{
+ "_note": "Draft voice-over for submission.html. 'say' is what the TTS reads (numbers spelled out); 'caption' is what appears on screen; 'at' is the second the line starts in the video. Regenerate with python animation/scripts/make_voice.py. A human should record the final take from docs/VIDEO_SCRIPT_FINAL.md.",
+ "voice": "am_michael",
+ "speed": 1.2,
+ "total": 119,
+ "lines": [
+  {
+   "id": "v01",
+   "say": "In twenty twenty-four, India lost one lakh, seventy-seven thousand people on its roads.",
+   "caption": "In 2024, India lost 1,77,175 people on its roads.",
+   "at": 0.4
+  },
+  {
+   "id": "v02",
+   "say": "Seven in ten deaths were linked to over-speeding. Seven in ten were rural.",
+   "caption": "Seven in ten deaths were linked to over-speeding. Seven in ten were rural.",
+   "at": 6.3
+  },
+  {
+   "id": "v03",
+   "say": "At a village crossing, nothing tells a fast driver their speed. And nobody checks whether traffic slows.",
+   "caption": "At a village crossing, nothing tells a fast driver their speed. And nobody checks whether traffic slows.",
+   "at": 12.0
+  },
+  {
+   "id": "v04",
+   "say": "Three parts. A radar sign warns every speeding driver; nothing is fitted in the car. A second radar at the crossing checks if it worked. And an E S P thirty-two box swaps hazard alerts offline.",
+   "caption": "Three parts. A radar sign warns every speeding driver; nothing is fitted in the car. A second radar at the crossing checks if it worked. And an ESP32 box swaps hazard alerts offline.",
+   "at": 19.9
+  },
+  {
+   "id": "v05",
+   "say": "This is our simulator, replaying traffic from the repository. Over forty, the sign lights at once: the driver's speed, or slow down.",
+   "caption": "This is our simulator, replaying traffic from the repository. Over 40, the sign lights at once: the driver's speed, or \"Slow down\".",
+   "at": 32.6
+  },
+  {
+   "id": "v06",
+   "say": "In SUMO, on the real N H five oh three road shape, the same traffic runs twice. Placeholder traffic.",
+   "caption": "In SUMO, on the real NH-503 road shape, the same traffic runs twice. Placeholder traffic.",
+   "at": 41.2
+  },
+  {
+   "id": "v07",
+   "say": "Over ten seeds, seventy-seven percent crossed above forty with the posted limit alone. With the sign on, fifty-four, if thirty percent of warned drivers slow. Published signs do less: read it as optimistic.",
+   "caption": "Over ten seeds, 77% crossed above 40 with the posted limit alone. With the sign on, 54%, if 30% of warned drivers slow. Published signs do less: read it as optimistic.",
+   "at": 48.2
+  },
+  {
+   "id": "v08",
+   "say": "The recheck radar measures this without identifying anyone. Seventy-nine percent above the limit in sign-off windows, fifty-three in sign-on. Matching single vehicles is weak, so it stays secondary.",
+   "caption": "The recheck radar measures this without identifying anyone. 79% above the limit in sign-off windows, 53% in sign-on. Matching single vehicles is weak, so it stays secondary.",
+   "at": 61.4
+  },
+  {
+   "id": "v09",
+   "say": "We loaded one radio channel with five hundred vehicles. Eighty-four percent of top-priority alerts got through; with priorities and three channels, ninety-seven. Constant position beacons swamp it.",
+   "caption": "We loaded one radio channel with 500 vehicles. 84% of top-priority alerts got through; with priorities and three channels, 97%. Constant position beacons swamp it.",
+   "at": 73.6
+  },
+  {
+   "id": "v10",
+   "say": "The firmware compiles. No boards have been built or tested yet.",
+   "caption": "The firmware compiles. No boards have been built or tested yet.",
+   "at": 85.8
+  },
+  {
+   "id": "v11",
+   "say": "Where it fails. If drivers speed up again within twenty seconds, the effect at the crossing disappears. Rain costs readings. And a seventy-metre radar warns both drivers at a blind bend in only thirty-seven percent of encounters.",
+   "caption": "Where it fails. If drivers speed up again within 20 s, the effect at the crossing disappears. Rain costs readings. And a 70 m radar warns both drivers at a blind bend in only 37% of encounters.",
+   "at": 89.6
+  },
+  {
+   "id": "v12",
+   "say": "One crossing: about nine thousand four hundred rupees in parts. The box: six hundred and six.",
+   "caption": "One crossing: about ₹9,400 in parts. The box: ₹606.",
+   "at": 103.65
+  },
+  {
+   "id": "v13",
+   "say": "Next, a pilot at one crossing: the sign switched on and off in random blocks, measuring real speeds. We claim no crash reduction. We measure speed.",
+   "caption": "Next, a pilot at one crossing: the sign switched on and off in random blocks, measuring real speeds. We claim no crash reduction. We measure speed.",
+   "at": 109.7
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    .sv-stat { position: absolute; top: 250px; width: 700px; }
+    #sv-stat-a { left: 200px; }
+    #sv-stat-b { left: 1020px; }
+    .sv-stat .v { font-size: 170px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+    #sv-stat-a .v { color: #ff3b30; }
+    .sv-stat .k { margin-top: 26px; font-size: 40px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
+    .sv-stat .track { margin-top: 40px; height: 14px; width: 640px; border-radius: 7px; background: #f5f5f7; overflow: hidden; }
+    .sv-stat .fill { height: 100%; width: 0; border-radius: 7px; background: #1d1d1f; }
+    #sv-stat-a .fill { background: #ff3b30; }
+    .sv-stat .s { margin-top: 18px; font-size: 24px; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-stats" data-width="1920" data-height="1080">
+    <div id="sv-stat-a" class="sv-stat clip" data-start="0" data-duration="5.6">
+      <div class="v">70.28%</div>
+      <div class="k">of road deaths were linked to over-speeding</div>
+      <div class="track"><div class="fill" id="sv-stat-a-fill"></div></div>
+      <div class="s">MoRTH 2024, Table 3.1</div>
+    </div>
+    <div id="sv-stat-b" class="sv-stat clip" data-start="0" data-duration="5.6">
+      <div class="v">70.8%</div>
+      <div class="k">of road deaths were in rural areas</div>
+      <div class="track"><div class="fill" id="sv-stat-b-fill"></div></div>
+      <div class="s">MoRTH 2024, Table 7.1</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VIDEO.sourced;
+      document.querySelector("#sv-stat-a .v").textContent = V.overspeed_death_share.text;
+      document.querySelector("#sv-stat-b .v").textContent = V.rural_death_share.text;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sv-stat-a > *", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.2);
+      tl.fromTo("#sv-stat-a-fill", { width: 0 }, { width: (6.4 * V.overspeed_death_share.value) + "px", duration: 1.1, ease: "power2.out" }, 0.6);
+      tl.fromTo("#sv-stat-b > *", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 2.7);
+      tl.fromTo("#sv-stat-b-fill", { width: 0 }, { width: (6.4 * V.rural_death_share.value) + "px", duration: 1.1, ease: "power2.out" }, 3.1);
+      tl.to([".sv-stat"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 5.2);
+      window.__timelines["sv-stats"] = tl;
+    })();
+  </script>
+</template>

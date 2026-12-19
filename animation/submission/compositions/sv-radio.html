@@ -1,0 +1,73 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #ffffff; font-family: Inter, sans-serif; color: #1d1d1f; }
+    #sv-ra-title { position: absolute; left: 192px; top: 60px; }
+    #sv-ra-title .e { font-size: 26px; font-weight: 700; color: #0071e3; }
+    #sv-ra-title .t { margin-top: 8px; font-size: 60px; font-weight: 700; letter-spacing: -0.04em; }
+    #sv-ra-sub { position: absolute; left: 192px; top: 236px; font-size: 26px; color: #6e6e73; }
+    #sv-ra-rows { position: absolute; left: 192px; top: 300px; width: 1540px; }
+    .sv-ra-row { position: relative; height: 82px; }
+    .sv-ra-row .k { position: absolute; left: 0; top: 18px; width: 470px; font-size: 25px; font-weight: 600; line-height: 1.2; }
+    .sv-ra-row .k small { display: block; font-size: 24px; font-weight: 400; color: #6e6e73; }
+    .sv-ra-row .track { position: absolute; left: 500px; top: 26px; width: 760px; height: 26px; border-radius: 13px; background: #f5f5f7; overflow: hidden; }
+    .sv-ra-row .fill { height: 100%; width: 0; border-radius: 13px; background: #0071e3; }
+    .sv-ra-row .v { position: absolute; left: 1290px; top: 10px; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .sv-ra-row .d { position: absolute; left: 1290px; top: 58px; font-size: 18px; color: #6e6e73; white-space: nowrap; }
+    .sv-ra-row.beacon .fill { background: #ff3b30; }
+    .sv-ra-row.beacon .v { color: #ff3b30; }
+    .sv-ra-row.slots .fill { background: #8e8e93; }
+    #sv-ra-split { position: absolute; left: 192px; top: 625px; width: 1540px; height: 1px; background: #e8e8ed; }
+    #sv-ra-note { position: absolute; left: 192px; top: 856px; width: 1540px; font-size: 24px; line-height: 1.45; color: #6e6e73; }
+  </style>
+  <div id="root" data-composition-id="sv-radio" data-width="1920" data-height="1080">
+    <div id="sv-ra-title" class="clip" data-start="0" data-duration="12.2">
+      <div class="e">Part C · radio load test · radio model, not hardware</div>
+      <div class="t">500 vehicles on one ESP-NOW channel</div>
+    </div>
+    <div id="sv-ra-sub" class="clip" data-start="0" data-duration="12.2">Highest-priority alerts delivered before they expire</div>
+    <div id="sv-ra-rows" class="clip" data-start="0" data-duration="12.2"></div>
+    <div id="sv-ra-note" class="clip" data-start="0" data-duration="12.2"></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.VIDEO.radio, H = R.highest, i500 = R.vehicles.indexOf(500);
+      const rows = [
+        ["fcfs", "Short alerts, one channel", "no priorities", ""],
+        ["prio", "Short alerts, priority queuing", "Highest first", ""],
+        ["prio3", "Priorities + 3 channels", "each channel serves a local group", ""],
+        ["slots", "Priorities + random time slots", "1 slot of 200 per vehicle", "slots"],
+        ["beacon_fcfs", "Plus 10 Hz position beacons", "no priorities", "beacon"],
+        ["beacon_prio3", "10 Hz beacons + priorities + 3 channels", "", "beacon"],
+      ];
+      const fmtD = (d) => d < 0.1 ? "under 0.1%" : d.toFixed(1) + "%";
+      const fmtT = (ms) => ms == null ? "" : ms < 1000 ? `95% within ${Math.round(ms)} ms` : `95% within ${(ms / 1000).toFixed(2)} s`;
+      const box = document.getElementById("sv-ra-rows");
+      rows.forEach(([key, label, sub, cls], i) => {
+        const c = H[key][i500];
+        const r = document.createElement("div");
+        r.className = "sv-ra-row " + cls;
+        r.id = "sv-ra-row-" + i;
+        if (i === 4) r.style.marginTop = "34px";
+        const showT = !key.startsWith("beacon");
+        r.innerHTML = `<div class="k">${label}<small>${sub}</small></div><div class="track"><div class="fill" data-w="${7.6 * c.delivery}"></div></div>` +
+          `<div class="v">${fmtD(c.delivery)}</div><div class="d">${showT ? fmtT(c.p95_ms) : ""}</div>`;
+        box.appendChild(r);
+      });
+      const L = R.lora.sf7;
+      document.getElementById("sv-ra-note").textContent =
+        `Radio model, 5 seeds × 30 s; modelled transmissions, not measured receipts (results/radio_load.csv). ` +
+        `Sign to sign over LoRa SF7: ${Math.round(L.airtime_ms)} ms per ${L.payload_bytes}-byte alert, ${L.alerts_per_hour} an hour at 1% duty (lora_budget.csv).`;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(["#sv-ra-title > *", "#sv-ra-sub"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.1);
+      const at = [3.3, 4.0, 6.3, 7.0, 9.3, 10.0];
+      rows.forEach((_, i) => {
+        const rowEl = document.getElementById("sv-ra-row-" + i), fill = rowEl.querySelector(".fill");
+        tl.fromTo(rowEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, at[i]);
+        tl.fromTo(fill, { width: 0 }, { width: Math.max(2, parseFloat(fill.dataset.w)) + "px", duration: 0.9, ease: "power2.out" }, at[i] + 0.1);
+      });
+      tl.fromTo("#sv-ra-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.0);
+      tl.to(["#sv-ra-title", "#sv-ra-sub", "#sv-ra-rows", "#sv-ra-note"], { opacity: 0, duration: 0.35, ease: "power2.in" }, 11.8);
+      window.__timelines["sv-radio"] = tl;
+    })();
+  </script>
+</template>
