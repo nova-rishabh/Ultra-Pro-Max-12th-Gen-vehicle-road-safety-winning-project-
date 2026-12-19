@@ -12,7 +12,7 @@ Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 
 
 <sub>Simulation of NH-503 near Una, Himachal Pradesh, with placeholder traffic. Driver response to the sign is an assumption; this drop is larger than published signs achieve (section 6).</sub>
 
-> **What is real and what is simulated.** Every result comes from a SUMO simulation of a real road (from OpenStreetMap) with **placeholder traffic**, or from a radio model. No road footage was filmed. No hardware has been built: the ESP32 firmware compiles (PlatformIO, ESP32 DevKit) but is untested on boards. How drivers respond to the sign is an assumption from published studies, and every chart says so. We build to [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md).
+> **What is real and what is simulated.** Every result comes from a SUMO simulation of a real road (from OpenStreetMap) with **placeholder traffic**, or from a radio model. No road footage was filmed. No full unit has been built: the ESP32 firmware compiles (PlatformIO, ESP32 DevKit) but is untested on boards. A two-board bench test of the alert format passed (300 of 300 alerts delivered, `results/README.md`); it used bench sketches, not the full box firmware, and the full units are not built yet. How drivers respond to the sign is an assumption from published studies, and every chart says so. We build to [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md).
 
 ## 1. Theme and problem
 
@@ -116,7 +116,7 @@ python dashboard/static_site.py           # site/index.html, the results site (o
 - Crossing simulator data and animation: `python sim/simulator_data.py` (writes `simulator/data.js`) and `python sim/animation_data.py` (writes `animation/assets/sim.js`); both regenerate the committed files exactly. Open `simulator/index.html` in a browser.
 - Crossing animation video (Node.js, downloads HyperFrames 0.10.43 and a headless Chrome on first use, about 1 minute): `cd animation && npm run render`, which writes `animation/renders/vehilink_crossing_simulation.mp4`; the next `python dashboard/static_site.py` puts it on the site.
 - Crossing replay video (needs FFmpeg, about 3 minutes): `python sim/replay_video.py` writes `results/crossing_replay.mp4`.
-- Firmware (compiles; untested on boards): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org). The first build downloads the ESP32 toolchain; after that each takes about 15 s.
+- Firmware (compiles; untested on boards, though a two-board bench test of the alert format passed with bench sketches, see `results/README.md`): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org). The first build downloads the ESP32 toolchain; after that each takes about 15 s.
 
 **If something fails:** `ImportError: libFOX...` means an unpinned `sumo-data` was installed; run `pip install -r requirements.txt` again in a fresh venv. On macOS, SUMO's pip wheel needs Apple Silicon and macOS 15 or newer; otherwise use the no-SUMO path above. Python 3.10 or older fails (the code reads TOML with `tomllib`).
 
@@ -174,7 +174,20 @@ We keep 1% as our own limit (the stricter of the two) and transmit at 14 dBm. Wh
 
 ## 6. Results, conditions and limitations
 
-All results are **simulation results**. The traffic results use ten seeds of 60 minutes each; ranges are the lowest and highest seed. The traffic is a placeholder, so the numbers show what the system measures under the stated assumptions. They are not a forecast for NH-503.
+All results are **simulation results**, except one bench measurement of the alert radio (next subsection). The traffic results use ten seeds of 60 minutes each; ranges are the lowest and highest seed. The traffic is a placeholder, so the numbers show what the system measures under the stated assumptions. They are not a forecast for NH-503.
+
+### ESP-NOW bench test: 300 of 300 alerts delivered
+
+`results/README.md`, `results/VehiLink_Three_Run_Results.csv`, sender and receiver logs. On 19 Dec 2026 an ESP32 DevKit broadcast the project's 14-byte hazard alert (`firmware/common/alert.h`) to an ESP32-C3 in three runs of 100: automatic at 1 Mb/s, automatic in long-range mode (250 kb/s), and BOOT-button presses at 1 Mb/s. The receiver accepted all 300 unique alerts, with zero duplicates and zero queue drops.
+
+| Run | Sent | Received | Missed |
+|---|---:|---:|---:|
+| Automatic, standard 1 Mb/s | 100 | 100 | 0 |
+| Automatic, long range 250 kb/s | 100 | 100 | 0 |
+| BOOT button, standard 1 Mb/s | 100 | 100 | 0 |
+| **Total** | **300** | **300** | **0** |
+
+This used two bench sketches, not the full retrofit or sign firmware, and the full units are not built yet. The boards were close together at an unmeasured distance, so it says nothing about 250 m range, in-car use, latency, relaying or driver response.
 
 ### Crossing replay: the same traffic twice
 
@@ -267,7 +280,7 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 | **Hazard alerts between cars (C)** | Not safe to trust yet; details below. | `velink/messages.py`, `firmware/retrofit/` |
 | **Radio rule** | No adaptive power control yet (Table II requires it), and our LoRa does not hop as Table I expects. | Section 5 |
 | **Night** | Untested. The radar does not need light, but no test was run. | |
-| **Hardware** | Untested: real radio range, real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format; its multi-target tracker is tested on a PC only), the 2 x 2 P10 display (the firmware drives a TM1637 stand-in), the units' real power draw. | `firmware/` |
+| **Hardware** | A two-board bench test of the alert format passed (300/300, bench sketches, not the full box firmware); the full units are not built yet. Untested: real radio range, the full firmware on real ESP32 boards, the LD2451's serial protocol (the sign firmware reads a stand-in text format; its multi-target tracker is tested on a PC only), the 2 x 2 P10 display (the firmware drives a TM1637 stand-in), the units' real power draw. | `firmware/` |
 | **Crashes** | We claim no crash reduction. The demo measures warning delivery and crossing speeds. | |
 
 **Hazard alerts between cars (C).** Each location-bound alert carries where it applies (position, heading, and whether position and time come from GNSS, `velink.messages.Place`), and a receiver sounds the buzzer only for an alert near, ahead and in its own direction of travel (`relevance`, 500 m and 45° by default). The retrofit box has no GNSS code yet, so every alert it shows is marked as an unverified report and never beeps. Still open: alerts are not authenticated (a random trip ID and sequence number prove nothing, and a stuck button or a fake sender looks the same), there is no replay protection or per-sender rate limit, and the ESP-NOW source address is visible. The ₹606 box has no LoRa receiver, so a sign's advisory cannot reach it without extra hardware, and India's proposed factory C-V2X radio is a third, incompatible path. Test C off public roads: time from hazard to display, which drivers it reached, nuisance alarms per hour.
