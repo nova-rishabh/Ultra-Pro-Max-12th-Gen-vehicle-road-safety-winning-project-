@@ -1,0 +1,43 @@
+<section class="slide">
+  <style>
+    .c-wrap { display:flex; gap:80px; margin-top:52px; }
+    .c-cost { flex:none; width:640px; }
+    .c-cost .card { padding:40px 44px; }
+    .c-line { display:flex; justify-content:space-between; font-size:27px; padding:16px 0; border-bottom:2px solid #fff; }
+    .c-line span:last-child { font-weight:700; }
+    .c-line.total { border-bottom:none; font-size:30px; padding-top:22px; }
+    .c-line.total span { font-weight:800; }
+    .c-note { font-size:21px; color:var(--secondary); line-height:1.45; margin-top:18px; }
+    .c-steps { flex:1; }
+    .c-steps h3 { font-size:28px; font-weight:700; margin-bottom:20px; letter-spacing:-0.015em; }
+    .c-step { display:flex; gap:24px; padding:13px 0; align-items:baseline; }
+    .c-step .n { flex:none; width:44px; height:44px; border-radius:50%; background:var(--fill); color:var(--blue); font-weight:800; font-size:22px;
+      display:flex; align-items:center; justify-content:center; transform:translateY(8px); }
+    .c-step b { font-size:26px; font-weight:700; }
+    .c-step span { font-size:23px; color:var(--secondary); }
+    .c-scale { margin-top:34px; padding-top:26px; border-top:2px solid var(--grid); font-size:24px; line-height:1.5; color:var(--secondary); }
+    .c-scale b { color:var(--ink); }
+  </style>
+  <div class="eyebrow">Cost, pilot and scale</div>
+  <h1>One crossing: {{cost_site}} in parts.</h1>
+  <div class="c-wrap">
+    <div class="c-cost">
+      <div class="card">
+        <div class="c-line"><span>Radar sign, 2 × 2 LED panel</span><span>{{cost_sign}}</span></div>
+        <div class="c-line"><span>Recheck unit</span><span>{{cost_recheck}}</span></div>
+        <div class="c-line total"><span>One crossing</span><span>{{cost_site}}</span></div>
+      </div>
+      <div class="c-note">Retail prices, 18 to 19 Dec 2026. Not yet priced: battery, charge controller, enclosure, pole, installation, calibration, upkeep. Optional in-car box: {{cost_box}}.</div>
+    </div>
+    <div class="c-steps">
+      <h3>Pilot at one crossing, with the road authority</h3>
+      <div class="c-step"><div class="n">1</div><div><b>Diagnose the site.</b> <span>Map where people cross; check the limit and sight lines.</span></div></div>
+      <div class="c-step"><div class="n">2</div><div><b>Passive study.</b> <span>Radars on, display off; calibrate against reference equipment.</span></div></div>
+      <div class="c-step"><div class="n">3</div><div><b>Closed course.</b> <span>Two vehicles abreast, rain, glare, link loss.</span></div></div>
+      <div class="c-step"><div class="n">4</div><div><b>Controlled trial.</b> <span>Randomised sign-on and sign-off days; one primary speed measure.</span></div></div>
+      <div class="c-step"><div class="n">5</div><div><b>Persistence.</b> <span>Repeat after the novelty fades, then at a second site.</span></div></div>
+      <div class="c-scale"><b>Beyond one site:</b> the same two units at every crossing, each measuring its own effect, so authorities can put signs where the data says they work.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Prices: docs/SOURCES.md (Robocraze, Hubtronics, Moglix) and README section 5. Pilot stages: docs/STUDY_PROTOCOL.md (proposed, not run).</span><span class="page">__PAGE__</span></div>
+</section>

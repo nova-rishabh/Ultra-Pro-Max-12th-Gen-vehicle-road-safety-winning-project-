@@ -70,6 +70,7 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - NumPy 2.4.6, BSD 3-Clause: random numbers and maths in the simulation (numpy.org).
 - Matplotlib 3.11.2, Matplotlib licence (PSF-based): experiment charts in `results/` (matplotlib.org).
 - pytest 9.2.0, MIT: tests (pytest.org).
+- Inter (Rasmus Andersson), SIL Open Font License 1.1, via Fontsource: the pitch deck in `deck/` (rsms.me/inter). python-pptx, MIT: builds docs/VehiLink_Pitch.pptx. Playwright's chrome-headless-shell (Chromium, BSD-3-Clause): renders the slides.
 
 ## ESP32 retrofit in the pitch deck
 

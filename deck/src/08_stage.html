@@ -1,0 +1,34 @@
+<section class="slide">
+  <style>
+    .s-wrap { display:flex; gap:72px; margin-top:40px; }
+    .s-list { flex:1.35; }
+    .s-row { display:flex; gap:28px; align-items:flex-start; padding:16px 0; border-bottom:2px solid var(--grid); }
+    .s-row:first-child { border-top:2px solid var(--grid); }
+    .s-dot { flex:none; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+    .s-dot.done { background:var(--green); }
+    .s-dot.todo { background:#fff; border:3px solid var(--tertiary); }
+    .s-row h3 { font-size:29px; font-weight:700; letter-spacing:-0.015em; }
+    .s-row p { font-size:22px; color:var(--secondary); margin-top:4px; line-height:1.4; }
+    .s-row.todo h3 { color:var(--secondary); }
+    .s-fig { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .s-fig img { width:540px; }
+    .s-fig .cap { font-size:22px; color:var(--secondary); text-align:center; margin-top:22px; line-height:1.45; }
+    .s-fig .cap b { color:var(--ink); }
+  </style>
+  <div class="eyebrow">Development stage</div>
+  <h1>Simulated end to end. <span class="soft">Not built yet.</span></h1>
+  <div class="s-wrap">
+    <div class="s-list">
+      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Simulation on a real road</h3><p>SUMO on NH-503 from OpenStreetMap, 10 seeds; radio and LoRa models.</p></div></div>
+      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Open, reproducible code and results</h3><p>One command per result; 227 tests pass; live at vehilink.vercel.app.</p></div></div>
+      <div class="s-row"><div class="s-dot done"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Firmware compiles</h3><p>Sign unit and retrofit box, ESP32. Never run on a board.</p></div></div>
+      <div class="s-row todo"><div class="s-dot todo"></div><div><h3>Hardware and bench test</h3><p>None built. Still to write: radar parser, P10 display driver.</p></div></div>
+      <div class="s-row todo"><div class="s-dot todo"></div><div><h3>Field trial</h3><p>Not started. No measured traffic or radio range.</p></div></div>
+    </div>
+    <div class="s-fig">
+      <img src="../assets/retrofit_cad.png" alt="CAD model of the retrofit box">
+      <div class="cap"><b>Retrofit box, CAD model</b>, {{box_size}}.<br>The speed readout needs the proposed GPS upgrade.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Test count: pytest on 19 Dec 2026, 227 passed, 1 skipped. Box: VehiLink Box Guide rev. 01 (docs/SOURCES.md). Firmware: firmware/sign, firmware/retrofit.</span><span class="page">__PAGE__</span></div>
+</section>
