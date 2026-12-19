@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VehiLink LR | NH-503 test results</title>
+<style>
+:root{--ink:#112d3e;--muted:#49606e;--accent:#08756b;--line:#d4e0e3;--paper:#fff;--sand:#faf6e8}
+*{box-sizing:border-box}
+body{background:#eef3f4;color:var(--ink);font:16px/1.48 system-ui,sans-serif;margin:0}
+main{max-width:1060px;margin:0 auto;padding:28px 22px}
+header,section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px);margin-bottom:18px}
+header{background:#102e40;color:#f8fbfc;border:none}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.4px;line-height:1.12;margin:10px 0 14px}
+h2{font-size:1.45em;line-height:1.22;letter-spacing:-.4px}
+p{max-width:76ch}p:last-child{margin-bottom:0}header p{color:#e0eced}
+small,.note,footer{font-size:13px;color:var(--muted)}small{display:block}
+.tag{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+header .tag{color:#82e7d5}header strong{color:#ffd684}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:center}.f{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+select,button{font:inherit;border-radius:8px;padding:7px 10px;background:white;color:var(--ink);border:1px solid #8ea4ad;cursor:pointer}select{display:block;margin-top:4px;width:100%}
+label{font-weight:600;font-size:.9em}button{font-size:14px;font-weight:600}button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+svg{display:block;width:100%;background-color:#f0f6f6;background-image:linear-gradient(#dce8e888 1px,transparent 1px),linear-gradient(90deg,#dce8e888 1px,transparent 1px);background-size:25px 25px;border-radius:10px;margin-bottom:7px}
+a{color:#03655f}.screen{background:#101e28;color:#e9fcfb;border-radius:10px;font-family:ui-monospace,monospace;padding:16px 18px;line-height:1.25}
+.screen strong{font-size:clamp(21px,3vw,30px);display:block;margin:8px 0;color:#ffc46c}.screen span{font-size:14px;letter-spacing:1px}
+.screen b{font-size:24px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.metric{border-left:3px solid #189286;padding:0 12px}.metric b{font-size:1.65em;line-height:1.2}
+table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;text-align:right;font-size:.95em}
+td,th{padding:11px 7px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:.87em;color:var(--muted)}th:first-child,td:first-child{text-align:left}
+tbody tr:last-child{background:#e8f6f2;color:#065e56;font-weight:700}
+.track{height:6px;width:100%;background:#d5e1e5;border-radius:4px;overflow:hidden;margin-top:5px}.fill{height:100%;background:#617e8b}tr:last-child .fill{background:var(--accent)}
+.highlight{padding:14px 16px;background:var(--sand);border-radius:8px;margin:14px 0;font-size:.96em}
+details{margin-top:14px}summary{cursor:pointer;font-weight:650}details p{margin-top:9px}
+footer{margin:18px 4px}
+@media(max-width:730px){main{padding:12px}.grid{grid-template-columns:1fr;gap:16px}.metrics{grid-template-columns:1fr}.metric b{font-size:1.35em}td,th{padding:9px 4px}table{font-size:.85em}.f{gap:7px}}
+@media print{body{background:white;font-size:12px}main{padding:0}section,header{break-inside:avoid}button[aria-pressed=false]{display:none}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><div class="tag">VehiLink LR &nbsp; / &nbsp; V3 &nbsp; / &nbsp; 19 Dec 2026</div><h1>How many alerts get through?</h1>
+<p>All 380 virtual sender–receiver pairs passed the signature check when every packet arrived. With 20 senders starting within 5 ms, <strong>only 4% of simulated rounds</strong> had a collision-free copy of every event. Vehicle range remains unmeasured.</p></header>
+<section><div class="tag">01 &nbsp; Local speed warning</div><h2>NH-503 near Una, Himachal Pradesh</h2>
+<div class="grid"><div>
+<svg viewBox="0 0 560 255" role="img" aria-label="Two NH-503 carriageways near Una. A dot marks the first demo segment. North is up.">
+<polyline points="530.40,222.00 522.35,216.60 490.64,195.72 426.13,152.43 410.58,142.01 403.56,136.99 375.89,117.25 323.58,79.93 272.75,43.66 251.83,33.20 249.50,32.61 240.08,30.21 238.46,29.80 222.41,28.95 207.58,30.89 191.26,34.35 173.85,38.03 125.83,48.19 113.34,50.83 65.75,60.96 42.03,66.01" stroke="#8eabb6" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<polyline points="26.37,64.92 35.88,62.97 64.96,56.99 69.13,56.13 96.72,50.46 123.94,44.86 180.35,33.27 201.10,29.00 214.11,26.20 228.82,24.74 242.32,26.44 253.62,29.85 270.04,37.51 288.07,50.37 317.50,71.35 338.25,86.14 378.40,114.05 381.46,116.18 453.63,165.57 479.62,183.36 488.98,190.29 502.82,199.32 517.33,208.79" stroke="#00786d" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<circle cx="31.122250749840774" cy="63.94725000002397" r="8" fill="#e17c1f" stroke="#fff" stroke-width="2"/>
+<g font-size="15" font-family="system-ui,sans-serif" fill="#24424e"><text x="22" y="108">Demo point</text><text x="22" y="128">31.46311° N, 76.29456° E</text><path d="M498 57v-24m-6 8 6-8 6 8M24 211v6h110v-6" stroke="#24424e" stroke-width="2" fill="none"/><text x="492" y="25">N</text><text x="47" y="238">250 m</text></g>
+</svg>
+<small>1.25 km in each direction. Geometry from the team’s simulation, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The coloured point is a fixed test location.</small></div>
+<div>
+<div class="screen" aria-live="polite"><span id="mode">DEMO / TEST DATA</span><strong id="warning">SLOW DOWN</strong><b id="speed">52 / 40</b> km/h</div>
+<div class="f" id="options"><button data-i="0" aria-pressed="false">36</button><button data-i="1" aria-pressed="true">52</button><button data-i="2" aria-pressed="false">38</button><button data-i="3" aria-pressed="false">Live logic</button><button data-i="4" aria-pressed="false">GPS lost</button></div>
+<p id="out" class="note">Simulated 52 km/h. Two consecutive above-limit samples qualify for a chirp. This page plays no sound.</p>
+</div></div><p class="highlight"><b>40 km/h is a demo assumption.</b> All 68 live segments are disabled. A roadside broadcast cannot by itself trigger a personal speeding warning.</p>
+<small>The browser previews expected screen states using sample inputs. It reads no GPS or radio. The board’s T command runs the 36 → 52 → 38 sequence for ten seconds.</small></section>
+<section><div class="tag">02 &nbsp; Signed messages</div><h2>20 virtual cars exchanged one event each</h2>
+<div class="metrics"><div class="metric"><b>380 / 380</b><small>First deliveries accepted</small></div><div class="metric"><b>760</b><small>Repeat copies rejected</small></div><div class="metric"><b>0</b><small>Physical radios tested</small></div></div>
+<p>Each sender signed a hazard. The other 19 receiver states processed it and two extra copies. Separate checks rejected altered packets, wrong roles, stale timestamps and previously accepted events after a simulated restart.</p>
+<p class="note">Only enrolled boxes are trusted. A signature identifies the reporting key. It cannot establish that a hazard exists. This test assumes perfect packet delivery and measures neither latency nor range.</p>
+</section>
+<section><div class="tag">03 &nbsp; Channel congestion</div><h2>What changes when senders overlap?</h2>
+<p>Choose a group size and how closely the cars start transmitting. Each row summarises 1,000 simulated rounds. Each car starts one alert per round.</p>
+<div class="f"><label>Sending cars<select id="cars"><option>5</option><option selected>20</option><option>50</option><option>100</option></select></label>
+<label>Start window<select id="span"><option value="5">5 ms · burst</option><option value="1000">1 second · spread out</option></select></label></div>
+<table><thead><tr><th scope="col">Transmission plan</th><th scope="col">Events with a<br>clean copy</th><th scope="col">Rounds with all<br>events clean</th></tr></thead><tbody id="stats"></tbody></table>
+<p class="highlight" id="takeaway" aria-live="polite"></p>
+<p class="note">A clean copy overlaps no other frame in this model. The first percentage counts events. The second counts rounds where every sender had a clean copy. Neither measures the percentage of cars reached.</p>
+<details><summary>Model assumptions and limits</summary>
+<p>All senders share one channel. A copy occupies 0.30 ms plus the time for a 96-byte packet and 43 assumed framing bytes at the selected rate. Any overlap loses both copies. Event starts are uniform in the selected window. The random seed is 9473.</p>
+<p>Mixed mode requests LR at 250 kb/s, standard at 1 Mb/s, then LR again. Earlier timing used two successive gaps of 45–95 ms and 80–130 ms. The new retries target 35–185 ms and 215–415 ms after the event. The firmware waits for send callbacks and stops scheduling at 450 ms.</p>
+<p>This simplified experiment omits carrier sensing, real backoff, capture, obstacles, signal strength, GPS, processor time and radio callbacks. The 1 Mb/s copy may have less reach. All copies are treated equally here. Use these numbers to choose a bench test.</p></details>
+<noscript>Open this offline file with JavaScript enabled to compare profiles. At 20 cars and 5 ms, the original mixed timing gave 43.23% of events a clean copy. Wider spacing gave 82.11%.</noscript></section>
+<section><div class="tag">04 &nbsp; Physical test still required</div><h2>Measure every listener, including misses</h2>
+<p>Start with three provisioned boards on a closed bench. Use the supplied logger for one sender and two listeners, then repeat with all three sending. Compare LR, standard and mixed modes. Record queue errors and retain silent receivers in the denominator.</p>
+<p>After bench checks, repeat with parked vehicles at measured distances including 50, 100, 250 and 500 m. Report accepted pairs and the fraction of events reaching every other box. Repeat with vehicle bodies obstructing the path.</p>
+<p class="note">The ESP32 source reached Xtensa assembly generation. A Windows DLL relocation error blocked the full Arduino build. No signed LoRa transmission, flash upload or vehicle test has been verified.</p></section>
+<footer>VehiLink LR · Private bench prototype · Offline report. <a href="https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/main/sim/network">Project network files</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">Road data licence</a></footer>
+</main>
+<script>
+const results={"5-5-std": [8.08, 0.0], "5-5-LR": [0.0, 0.0], "5-5-original": [91.4, 72.6], "5-5-mixed": [98.84, 95.0], "5-1000-std": [98.9, 97.4], "5-1000-LR": [96.12, 90.7], "5-1000-original": [99.92, 99.6], "5-1000-mixed": [99.96, 99.8], "20-5-std": [0.02, 0.0], "20-5-LR": [0.0, 0.0], "20-5-original": [43.23, 0.0], "20-5-mixed": [82.11, 4.0], "20-1000-std": [94.67, 57.3], "20-1000-LR": [83.13, 17.1], "20-1000-original": [96.55, 53.5], "20-1000-mixed": [97.31, 60.2], "50-5-std": [0.0, 0.0], "50-5-LR": [0.0, 0.0], "50-5-original": [9.66, 0.0], "50-5-mixed": [45.66, 0.0], "50-1000-std": [87.33, 4.0], "50-1000-LR": [62.82, 0.0], "50-1000-original": [76.7, 0.0], "50-1000-mixed": [81.03, 0.0], "100-5-std": [0.0, 0.0], "100-5-LR": [0.0, 0.0], "100-5-original": [1.46, 0.0], "100-5-mixed": [16.8, 0.0], "100-1000-std": [75.81, 0.0], "100-1000-LR": [39.15, 0.0], "100-1000-original": [41.48, 0.0], "100-1000-mixed": [48.28, 0.0]};
+const $=id=>document.getElementById(id);
+const preview=[
+ ['DEMO / TEST DATA','VEHILINK','36 / 40','Simulated 36 km/h. The measured speed is below the demo limit.'],
+ ['DEMO / TEST DATA','SLOW DOWN','52 / 40','Simulated 52 km/h. Two consecutive above-limit samples qualify for a chirp. This page plays no sound.'],
+ ['DEMO / TEST DATA','VEHILINK','38 / 40','Simulated 38 km/h. The warning clears when the car slows.'],
+ ['LIVE LOGIC / SAMPLE','LIMIT --','52 / --','Example with fresh GPS. There is no verified limit for this road, so the box displays speed alone.'],
+ ['LIVE LOGIC / SAMPLE','GPS WAIT','-- / --','After 2.2 seconds without a fresh fix, the screen clears speed and limit. Personal warnings stop.']
+];
+document.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{
+ const i=+b.dataset.i;
+ ['mode','warning','speed','out'].forEach((id,k)=>$(id).textContent=preview[i][k]);
+ document.querySelectorAll('button[data-i]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+});
+function render(){
+ const prefix=$('cars').value+'-'+$('span').value+'-';
+ const tabs=[['std','Standard · 1 copy'],['LR','LR · 1 copy'],['original','Earlier mixed · 3'],['mixed','Revised mixed · 3']];
+ const pct=v=>v.toFixed(2)+'%';
+ $('stats').innerHTML=tabs.map(([key,label])=>'<tr><td>'+label+'</td>'+results[prefix+key].map(v=>'<td>'+pct(v)+'<div class="track"><div class="fill" style="width:'+v+'%"></div></div></td>').join('')+'</tr>').join('');
+ const was=results[prefix+'original'],now=results[prefix+'mixed'];
+ $('takeaway').textContent='With '+$('cars').value+' senders, wider retry spacing changed the share of events with a clean copy from '+pct(was[0])+' to '+pct(now[0])+'. Every event had a clean copy in '+Math.round(now[1]*10)+' of 1,000 revised rounds.';
+}
+$('cars').onchange=$('span').onchange=render;render();
+</script></html>
