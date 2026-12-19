@@ -18,7 +18,7 @@ Pedestrians, cyclists and two-wheeler riders crossing or turning at village junc
 ### Proposed solution
 VehiLink has three parts that measure and warn; nothing fines or identifies anyone.
 (A) A solar radar sign measures each approaching vehicle 40 m before the sign and, the moment it is over the limit, shows "SLOW DOWN", with the driver's speed when the reading can only be theirs. It tracks every vehicle, so a slow car does not hide a speeder behind it, and it works with zero equipped vehicles.
-(B) A recheck radar 250 m on, at the crossing, measures speed again. The sign switches on and off in alternating 10-minute windows, so the recheck shows whether the warning actually changed crossing speeds.
+(B) A recheck radar 250 m on, at the crossing, measures speed again. The simulation alternates 10-minute windows. The proposed field pilot would randomise sign-on and sign-off blocks and compare speeds across all vehicles at the crossing.
 (C) An optional ESP32 retrofit box (about ₹606 in parts) lets vehicles without a factory V2V radio swap short hazard alerts over ESP-NOW, with no router or SIM. Alerts carry four priorities and an expiry time; a missing alert means "no information", never "all clear". It is a prototype: alerts are not yet authenticated, so it would be tested off public roads first.
 
 ### Novelty versus existing approaches
@@ -34,10 +34,12 @@ We measure crossing speeds, not crashes, and claim no crash reduction. In a SUMO
 ### Supporting data or field evidence
 - Road deaths and over-speeding: MoRTH, Road Accidents in India 2024.
 - Effect of speed feedback signs: NHTSA meta-analysis DOT HS 813 170-A (2021), speeds at the sign fell 2 to 4 mph; Hallmark, Iowa State (2014), 22 curve sites, share 5 mph or more over fell 12 to 20% at the start of the curve.
-- Our evidence is simulation only: SUMO on real OpenStreetMap road shapes, 10 seeds of 60 minutes, placeholder traffic. No road footage was filmed and no full unit has been built. One bench test: an ESP32 DevKit sent the 14-byte alert to an ESP32-C3 300 times over three runs and all 300 arrived, with no duplicates (bench sketches, not the full box firmware; distance unmeasured, so no range claim). Radio model: with 500 vehicles in range on one channel and each alert sent twice blindly (ESP-NOW broadcast has no acknowledgement), 84.8% of Highest-priority alerts got through with priority queuing, 95% inside 6 ms, and 97.5% when vehicles are split over 3 channels; continuous 10 Hz position beacons let under 0.1% through.
+- Bench test on 19 December 2026. An ESP32 DevKit sent 100 alerts per run to an ESP32-C3 over a direct ESP-NOW link. The receiver accepted all 300 unique alerts across two standard runs and one long-range mode run, with zero duplicates or queue drops. We used bench sketches and did not measure the distance. These runs establish delivery on the bench only. The complete units remain unbuilt.
+- Road simulation. We ran SUMO on OpenStreetMap road layouts with placeholder traffic for 60 minutes per seed across 10 seeds. We collected no road footage or field measurements.
+- Radio simulation. With 500 vehicles in range on one channel and each alert sent twice blindly (ESP-NOW broadcast has no acknowledgement), 84.8% of Highest-priority alerts got through with priority queuing, 95% inside 6 ms, and 97.5% when vehicles are split over 3 channels. Continuous 10 Hz position beacons let under 0.1% through.
 - Where it fails: in heavy rain (radar detection assumed 80%) only 79% of vehicles get a crossing reading; at a blind bend with a 70 m radar range, both drivers in an encounter are warned in time in only 37.4% of encounters (59.9% at 100 m). Individual vehicle matching between the two units is weak (17.8% of confident matches in sign-on windows are wrong), so no impact claim uses it. Night is untested.
 
-> Trace: results/crossing.csv, recheck.csv (sign_on True, wrong_matches / confident), radio_load.csv (vehicles 500, priority highest, modes 'priorities', 'priorities + 3 channels', 'position beacons 10 Hz, first come first served'), crossing_rain.csv (p_detect 0.8), bend.csv (pairs_both / pairs at radar_range_m 70 and 100); results/VehiLink_Three_Run_Results.csv (sent, received, missed per run); SOURCES.md.
+> Trace: results/crossing.csv, recheck.csv (sign_on True, wrong_matches / confident), radio_load.csv (vehicles 500, priority highest, modes 'priorities', 'priorities + 3 channels', 'position beacons 10 Hz, first come first served'), crossing_rain.csv (p_detect 0.8), bend.csv (pairs_both / pairs at radar_range_m 70 and 100); results/VehiLink_Three_Run_Results.csv (attempts, unique_received, duplicates per run); SOURCES.md.
 
 ### Deployment feasibility and rough cost
 Priced parts (Indian retail, 18 and 19 Dec 2026): sign unit ₹5,862 (with a 2 x 2 P10 display for 320 mm digits), recheck unit ₹3,502, so ₹9,364 per crossing before batteries; retrofit box ₹606 (₹892 with GPS). Batteries, enclosures, mounting, charge controller, installation, calibration and upkeep are not priced yet. Units run on a 20 W solar panel and a 12 V battery of at least 10 Ah (final sizes after a 24-hour load measurement) and need no mains power or mobile network. Firmware for both boxes is written and compiles but is untested on boards; a two-board bench test of the alert format passed (300 of 300 delivered, bench sketches, not the full box firmware), and the full units are not built yet. Before a pilot we must settle which row of the DoT 865 to 868 MHz licence-exemption rule (G.S.R. 853(E), 2021) the LoRa link falls under, and add adaptive power control. A pilot needs road-authority approval for one crossing, a measured traffic baseline, and a few weeks of randomised sign-on and sign-off blocks (docs/PILOT.md).
@@ -61,23 +63,23 @@ Status: **done** (in the repo now), **draft** (exists, not final), **missing** (
 | README 1. Theme and problem | README.md section 1 | done |
 | README 2. Solution overview and end users | README.md section 2 | done |
 | README 3. How it works (approach, architecture, components) | README.md section 3 | done |
-| README 4. Setup and run | README.md section 4 | done (being rewritten by another agent) |
+| README 4. Setup and run | README.md section 4 | done |
 | README 5. Datasets or components with costs | README.md section 5, hardware/README.md | done |
 | README 6. Test results, conditions, limitations (night, rain, rural) | README.md section 6, "Where it fails" table | done; night untested and said so; ESP-NOW bench result 300/300 added |
 | README 7. Demo and pitch links | README.md section 7 | draft: video link TBD; deck linked (docs/VehiLink_Pitch.pdf, .pptx) |
 | README 8. Team contributions | README.md section 8 | done |
-| Proof of concept reproducible from the repo | README section 4 commands; `pytest`; `results/` written by scripts only | done |
+| Proof of concept reproducible from the repo | [Simulation checks](../scripts/reproduce.py) in README section 4 and [separate instructions for scoring the recorded bench logs](../results/README.md#verify-the-counts) | done |
 | Everything in the video runs from the repo | Video script must use only the site, simulator, `results/` charts and `animation/` | draft: check against the final cut |
-| Video, 2 minutes max (20 s problem, 70 s solution, 30 s impact) | animation/renders/vehilink_submission_draft.mp4; script docs/VIDEO_SCRIPT_FINAL.md | draft (other agents building it); upload link missing |
-| Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (10 slides, figures traced in deck/numbers.csv); earlier docs/VehiLink_Standalone.pdf | done |
+| Video, 2 minutes max (20 s problem, 70 s solution, 30 s impact) | [Video script and render instructions](VIDEO_SCRIPT_FINAL.md) | draft (upload link missing) |
+| Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (10 slides, figures traced in deck/numbers.csv) | draft (slides 6 and 8 need the [bench update](../results/README.md) before submission) |
 | Live demo | https://vehilink.vercel.app, /simulator/ | done (redeploy after merge so the hero links appear) |
 | Hardware: design files | hardware/README.md, hardware/wiring_*.svg, box guide PDF referenced in SOURCES.md | done (design, not built) |
 | Hardware: wiring diagrams | hardware/wiring_retrofit.svg, hardware/wiring_sign.svg | done (design, not yet built) |
 | Hardware: parts list with costs | README section 5, hardware/README.md | done; enclosures and installation not priced |
-| Hardware: firmware | firmware/retrofit, firmware/sign | done: compiles with PlatformIO, untested on boards; two-board bench test of the alert format passed, 300/300 (bench sketches, not the full box firmware, results/README.md); full units not built yet |
-| Hardware: build photos | none | **missing**: no hardware was built; the README and hardware/README.md say so |
+| Hardware: firmware | firmware/retrofit, firmware/sign | done (both compile with PlatformIO, neither has been tested on boards) |
+| Hardware: build photos | No photos in the submission pack | **missing** (the bench logs document delivery only) |
 | Hardware low cost and safe | hardware/README.md, Safety (5 V and 12 V only, fused adapter, 14 dBm) | done (by design; not tested) |
-| Bench test result | hardware/bench_log.py ready; results/bench.csv absent | missing (no boards) |
+| Bench test result | [Three-run CSV](../results/VehiLink_Three_Run_Results.csv) · [Logs, sketches and scorer](../results/VehiLink_Three_Run_Evidence.zip?raw=true) · [Method and limits](../results/README.md) | **done** (300/300 unique alerts received, one hop, two boards, distance unmeasured) |
 | Credits for every dataset, model and library | docs/SOURCES.md (Tools and credits), README section 8, site footer | done |
 | No crash-reduction claim; simulation labelled | README banner and section 6; site banner and "Simulation" pills | done |
 | No fines or FASTag in the submission | README, site and results show none (old code kept, per FINAL_PLAN) | done |
@@ -90,7 +92,7 @@ Our own honest estimate, to show where to spend the last hours. Not a prediction
 | Criterion (weight) | Estimate | Why | What would raise it |
 |---|---:|---|---|
 | Impact (25) | 14 | Large, well-sourced problem; result is a speed proxy from simulation with placeholder traffic, and the sign-on share is optimistic | Measured traffic at one real crossing; state per-site reach (vehicles per day passing a sign) |
-| Proof of concept (20) | 9 | Reproducible simulation, 220+ tests, compiled firmware; nothing physical, no field data | **Weakest.** Two ESP32 boards on a bench (about ₹824 in boards) running `hardware/bench_log.py`, with photos; even one board flashed and filmed |
+| Proof of concept (20) | 9 | Reproducible simulation, compiled firmware and 300/300 alerts delivered on two boards using bench sketches | Add photos of the setup, test the full firmware and measure delivery at known distances |
 | Novelty (10) | 6 | Built-in downstream recheck and an offline priority alert format; feedback signs and bend warnings already exist | Lead the deck and video with the recheck idea: "every sign measures its own effect" |
 | Technical soundness (10) | 8 | Message model with expiry and priorities, load model at 500 vehicles, radio rule quoted from the gazette, failure cases counted | Resolve the Table I / II question; LD2451 frame parser |
 | Problem and evidence (10) | 8 | MoRTH 2024 tables, NHTSA and Iowa State studies | A site photo or a count at a real crossing |
@@ -98,7 +100,7 @@ Our own honest estimate, to show where to spend the last hours. Not a prediction
 | Video (10) | ? | Draft in progress | Keep to 2:00 in the 20/70/30 order; show the simulator and the crossing chart; say "simulation" on screen |
 | Scale and cost (5) | 3.5 | ₹9,364 in priced parts per crossing before batteries (PILOT.md section 6), against £40,000 to £45,000 for one UK fixed average-speed camera; installation unpriced | Quotes for installation, calibration and upkeep per site |
 
-Weakest areas, in order: proof of concept (no hardware, no field data), impact (placeholder traffic), feasibility (pilot plan written in PILOT.md, but installation, calibration, batteries and upkeep not priced). The cheapest fix with the largest effect is a two-board bench test with photos, if boards can be had by Sunday afternoon.
+The remaining gaps are full-device testing, measured road traffic and the installed cost of a pilot. The bench test confirms direct alert delivery in one setup. It does not establish range, in-car performance or a change in driver behaviour.
 
 ## D. Rename the repository (owner: nova-rishabh)
 
@@ -118,7 +120,7 @@ Steps (owner only, about 5 minutes):
 ## E. What a human must provide
 
 - The 2-minute video, uploaded unlisted, and its link in README section 7, `VIDEO_URL` in `dashboard/static_site.py`, and Unstop.
-- A last look at the deck (docs/VehiLink_Pitch.pdf and .pptx) before submitting.
-- Build photos: none exist, because nothing was built. Either build and photograph the retrofit bench test, or leave the honest "not built" statement as it is.
+- Update slides 6 and 8 and their notes in the pitch deck before submitting. Include the 300/300 bench result and keep radio range and full-device testing open. Check the PDF and PowerPoint together.
+- Add a photo of the two-board setup if available. Label it as a bench test and keep photos of complete units outstanding until those units are built.
 - The repository rename (section D), if Rishabh agrees.
 - A Vercel redeploy after merging, so the site's new hero links go live.
