@@ -24,3 +24,6 @@ road-video/out/
 
 # Static dashboard build (dashboard/static_site.py), deployed to Vercel
 site/
+
+# Pitch deck build pages (deck/build.py)
+deck/build/

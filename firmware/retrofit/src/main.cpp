@@ -1,6 +1,8 @@
 // ESP32 retrofit box (FINAL_PLAN S1). Sends and receives hazard alerts over ESP-NOW broadcast:
 // no router, no internet. The OLED shows the highest-priority alert held; the buzzer sounds for
-// Highest and High. A button sends a manual "hazard ahead" (no GNSS module on the bench).
+// Highest and High, but only for an alert that is near, ahead and in this box's direction of travel
+// (alert::relevance). Without a GNSS fix on both boxes nothing can be checked, so an alert is shown as
+// an unverified report with no buzzer. A button sends a manual "hazard ahead" (no GNSS module on the bench).
 // Serial log, one line per message, read by hardware/bench_log.py:
 //   RX,<ms>,<sender hex>,<seq>,<priority>,<accepted|expired|duplicate>
 //   TX,<ms>,<sender hex>,<seq>,<priority>,<ok|fail>
@@ -23,6 +25,8 @@ constexpr uint32_t DEBOUNCE_MS = 300;
 constexpr uint32_t BEEP_MS = 150;
 constexpr uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 constexpr uint8_t OLED_ADDR = 0x3C;
+constexpr float RELEVANCE_RADIUS_M = 500.0;  // alerts.relevance_radius_m in config/default.toml
+constexpr float RELEVANCE_CONE_DEG = 45.0;   // alerts.relevance_cone_deg
 
 Adafruit_SSD1306 oled(128, 64, &Wire, -1);
 alert::Receiver receiver;
@@ -30,6 +34,8 @@ uint32_t tripId;   // random per power-up, never a plate
 uint16_t seq = 0;
 volatile bool received = false;
 uint8_t rxBuf[alert::MAX_BYTES];
+// This box's GNSS position; null until the NEO-6M is read (not done yet), so every alert is unverified.
+const alert::Place* myPlace = nullptr;
 volatile size_t rxLen = 0;
 
 void onReceive(const uint8_t* mac, const uint8_t* data, int len) {
@@ -51,7 +57,8 @@ void sendHazard() {
   a.seq = seq++;
   a.createdMs = millis();
   a.lifetimeDs = HAZARD_LIFETIME_DS;
-  a.len = 0;
+  // Where: no GNSS on the bench, so the flags say position and time are unknown.
+  a.len = alert::encodePlace(myPlace ? *myPlace : alert::Place{0, 0, 0, 0}, a.payload);
   uint8_t buf[alert::MAX_BYTES];
   size_t n = alert::encode(a, buf);
   logLine("TX", a, esp_now_send(BROADCAST, buf, n) == ESP_OK ? "ok" : "fail");
@@ -72,9 +79,20 @@ void show(const alert::Alert* a) {
   oled.setCursor(0, 0);
   oled.setTextSize(a ? 2 : 1);
   // No alert held means no information, not "all clear".
-  oled.print(a ? label(a->type) : "No alerts\nreceived.\nDrive with care.");
+  alert::Place where;
+  bool relevant = a && alert::decodePlace(*a, where) &&
+                  alert::relevance(&where, myPlace, RELEVANCE_RADIUS_M, RELEVANCE_CONE_DEG) == alert::RELEVANT;
+  if (a && !relevant) {
+    oled.setTextSize(1);
+    oled.print("Unverified report:\n");
+    oled.print(label(a->type));
+    oled.print("\nnot checked against\nyour road.");
+  } else {
+    oled.print(a ? label(a->type) : "No alerts\nreceived.\nDrive with care.");
+  }
   oled.display();
-  digitalWrite(PIN_BUZZER, a && alert::priorityOf(a->type) <= alert::P_HIGH && (millis() / BEEP_MS) % 2);
+  // Buzzer only for a relevant Highest or High alert: a beep for a hazard on another road could cause one.
+  digitalWrite(PIN_BUZZER, relevant && alert::priorityOf(a->type) <= alert::P_HIGH && (millis() / BEEP_MS) % 2);
 }
 
 void setup() {

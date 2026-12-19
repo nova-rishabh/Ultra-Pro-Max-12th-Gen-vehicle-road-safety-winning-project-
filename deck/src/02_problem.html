@@ -1,0 +1,19 @@
+<section class="slide">
+  <style>
+    .p-hero { display:flex; align-items:flex-end; gap:72px; margin-top:44px; }
+    .p-num { font-size:300px; font-weight:800; letter-spacing:-0.06em; line-height:0.82; }
+    .p-num-label { font-size:42px; line-height:1.3; font-weight:600; letter-spacing:-0.02em; padding-bottom:14px; max-width:820px; }
+    .p-row { display:grid; grid-template-columns: 1fr 1fr; gap:40px; margin-top:96px; }
+    .p-row .card .big { margin-bottom:18px; }
+  </style>
+  <div class="eyebrow">The problem</div>
+  <div class="p-hero">
+    <div class="p-num">{{overspeed_share}}</div>
+    <div class="p-num-label">of India's {{deaths_2024}} road deaths in 2024 were linked to <span class="blue">over-speeding</span>.</div>
+  </div>
+  <div class="p-row">
+    <div class="card"><div class="big">{{rural_share}}</div><p>of those deaths happened in rural areas: {{rural_deaths}} people.</p></div>
+    <div class="card"><div class="big">No data</div><p>Village crossings rarely have speed cameras, and no one records how fast traffic actually moves there.</p></div>
+  </div>
+  <div class="footer"><span>MoRTH, Road Accidents in India 2024: over-speeding {{overspeed_share}} of deaths ({{overspeed_deaths}}), Table 3.1; rural areas {{rural_deaths}} deaths, Table 7.1.</span><span class="page">__PAGE__</span></div>
+</section>

@@ -1,0 +1,60 @@
+Speaker notes for docs/VehiLink_Pitch.pptx. {{key}} is filled from deck/figures.py; deck/numbers.csv lists each source.
+
+## 01
+VehiLink: a radar sign that warns every driver at a village crossing, and a second sensor that checks whether they slowed down. Team T1, Theme 1, safer speeds on rural roads and highways.
+The sign on this slide is an illustration of the planned display. No unit has been built yet; slide 8 says exactly what exists.
+
+## 02
+In 2024 India recorded {{deaths_2024}} road deaths. Over-speeding was linked to {{overspeed_share}} of them ({{overspeed_deaths}}), and {{rural_share}} happened in rural areas ({{rural_deaths}}).
+Village crossings rarely have speed cameras, and nobody records how fast traffic really moves there. WHO publishes both reported and modelled road deaths for India; this project adds site-level speed and warning data.
+Sources: MoRTH, Road Accidents in India 2024, Table 3.1 (over-speeding) and Table 7.1 (rural). docs/SOURCES.md.
+
+## 03
+Three parts. A: a radar sign that warns every driver at once; it needs nothing in the car. B: a second radar at the crossing measures speed again. Because we compare sign-on and sign-off periods over all vehicles, every site measures its own effect. That recheck is what is new. C: an optional ESP32 box ({{cost_box}} in parts) lets older vehicles swap short hazard alerts over ESP-NOW, without mobile data.
+Who uses it: the road authority installs A and B and reads the data; every driver sees the sign; people crossing face slower traffic; owners of older vehicles can add the box.
+It identifies no one. India's draft rule (3 Aug 2026) fits V2V radios to newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz; A and B help every vehicle on the road today.
+Sources: README sections 2 and 5; docs/SOURCES.md (2028 V2V, part prices).
+
+## 04
+The radar measures each vehicle once, 40 m before the sign. Over 40 km/h, the sign lights at once with the speed and SLOW DOWN. If a number could belong to another vehicle, for example two vehicles in the zone, it shows a generic "Slow down" instead: {{generic_share}} of warnings in the central simulated runs.
+B stands 40 m past the crossing, faces approaching traffic and measures where people cross, 210 m after the sign. The sign alternates on and off every 10 minutes and we compare all vehicles in each period.
+LoRa at 866 MHz carries only a 16-byte speed advisory per warning: about {{adv_per_hour}} an hour, inside the {{lora_sf7_h}} an hour our 1% limit allows at SF7. Pass logs are compared offline.
+Sources: README section 3 and 6; results/crossing.csv (generic_share, advisories_per_hour); results/lora_budget.csv.
+
+## 05
+Simulation result. The same traffic is replayed twice per seed, with zero in-car receivers: posted limit only, then the radar sign on. The share of vehicles above 40 km/h at the crossing falls from {{off_share}} to {{on_share}}, {{pts_drop}} percentage points. Mean speed falls from {{off_mean}} to {{on_mean}} km/h; the 85th percentile from {{off_p85}} to {{on_p85}} km/h. Over ten runs the sign-on share ranged from {{on_share_lo}} to {{on_share_hi}} (sign off {{off_share_lo}} to {{off_share_hi}}). About {{valid_share}} of eligible vehicles got a valid crossing reading.
+Driver response is an assumption, not a result: 30% of warned drivers slow to 90 to 100% of the limit, chosen so mean speed falls about 3 km/h, the low end of the 2 to 4 mph in NHTSA's meta-analysis (DOT HS 813 170-A). Because responders slow all the way, the share over the limit falls by about 30%, more than Hallmark's 22 curve sites (12 to 20% fewer drivers 5 mph or more over at the start of the curve, 20 to 28% at its centre). So read the sign-on figure as optimistic. Traffic is a placeholder, not measured. This is a speed result, not a crash result.
+Sources: results/crossing.csv (sign=never vs sign=always, driver_response=0.3, 10 seeds), results/crossing_speeds.csv (chart); docs/SOURCES.md (NHTSA, Hallmark).
+
+## 06
+Where it fails. First, the measurement itself holds: if 20% to 50% of warned drivers respond, the share over the limit with the sign on ranges from {{resp20_share}} to {{resp50_share}}, and the recheck sensor stays within {{max_gap_pts}} points of the true share in every run.
+Second, the benefit can vanish. If warned drivers return to their old speed within 20 s, the share at the crossing is back to {{rebound_20}}; at 23 s it is {{rebound_23}}. Only a field study can say how long drivers stay slow.
+Rain: at an assumed 80% detection rate, {{rain_valid}} of vehicles get a reading, warnings fall from {{clear_warn}} to {{rain_warn}} an hour and the sign-on share rises to {{rain_share}}.
+Matching single vehicles is weak: {{wrong_match}} of confident matches in sign-on windows joined two different vehicles, so no claim uses individual matches. Window comparison over all vehicles: {{win_off_share}} over the limit with the sign off against {{win_on_share}} with it on.
+Blind bend, a separate case: with a 70 m radar range both drivers are warned in time in {{bend_both_70}} of encounters ({{bend_both_100}} at 100 m, {{bend_both_150}} at 150 m; neither in {{bend_neither_70}} at 70 m). The LD2451 is rated to 100 m.
+Untested: night, real radio range, real boards, real traffic. We claim no crash reduction.
+Sources: results/crossing.csv, rebound.csv, crossing_rain.csv, recheck.csv, bend.csv.
+
+## 07
+Angad sir asked where the bottleneck is. Radio model with 500 vehicles in range. ESP-NOW broadcast has no acknowledgement, so each alert is sent twice blindly and counts as delivered if either copy goes out alone. Highest-priority alerts: {{radio_fcfs}} on one channel, {{radio_prio}} with priority queuing, {{radio_prio3}} with priorities and 3 channels. With priorities, 95% arrive within {{radio_prio_p95}}, against {{radio_fcfs_p95}} without.
+Continuous 10 Hz position beacons swamp the channel: {{radio_beacon}} of Highest-priority alerts get through, {{radio_beacon3}} even with priorities and 3 channels. Our random time-slot scheme delivered {{radio_slots}}.
+LoRa between sign units: a 16-byte alert takes {{lora_sf7_ms}} at SF7, so the 1% duty cycle allows {{lora_sf7_h}} an hour; {{lora_sf12_s}} and {{lora_sf12_h}} an hour at SF12.
+Model limits: every vehicle hears every other, no hidden vehicles or capture; a vehicle hears only its own channel, so 3 channels work only if each serves a local group. These are modelled transmissions, not measured receipts. Radio rule (G.S.R. 853(E), Tables I and II) not settled: no adaptive power control yet.
+Sources: results/radio_load.csv (vehicles=500, priority=highest, mean of 5 seeds), results/lora_budget.csv.
+
+## 08
+Honest development stage. Done: the simulation on real road geometry, open code with one command per result, 227 automated tests passing (pytest, 19 Dec 2026, 1 skipped), and firmware for the sign and the retrofit box that compiles with PlatformIO.
+Not done: no hardware has been built, and the firmware has never run on a board. The radar's binary protocol parser and the P10 display driver are still to write. No field trial, no road footage, no measured traffic.
+The picture is the CAD model of the retrofit box, {{box_size}}. The speed readout on it needs the proposed GPS upgrade; the current firmware sends a manual hazard alert from a button.
+Sources: README sections 4 and 6; docs/SOURCES.md (Box Guide rev. 01); firmware/README.md.
+
+## 09
+Parts for one crossing come to {{cost_site}}: the radar sign with a 2 x 2 P10 LED panel at {{cost_sign}} and the recheck unit at {{cost_recheck}}, using a 20 W solar panel. Battery, charge controller, enclosure, pole, installation, calibration and upkeep are not priced yet. The optional in-car box is {{cost_box}}. Some parts were out of stock at review; recheck prices before buying.
+The pilot follows docs/STUDY_PROTOCOL.md (proposed, not run): diagnose the site; a passive study with the display off to calibrate the radars; closed-course tests; a controlled trial with randomised sign-on and sign-off days and one primary speed measure; then persistence and a second site. The ESP32 box and the bend warning stay out of the first public trial.
+Scale: the same two units go to every crossing, and each measures its own effect, so authorities can place signs where the data says they work.
+Sources: docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec), README section 5, hardware/README.md, docs/STUDY_PROTOCOL.md.
+
+## 10
+Roadmap. Now: simulation, compiling firmware, study protocol, public results. Next: build two units and bench-test the radar parser, the display, 24-hour power and the box. Then a passive study and a controlled trial at one crossing. Later: a second site, and a bridge to the factory V2V radios in India's draft rule (3 Aug 2026) for newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz; that bridge is future work only.
+Support we need: a road authority partner and one crossing; guidance on radio approval (WPC, G.S.R. 853(E)); reference speed equipment for calibration; mentoring on field-study design.
+Team T1: Rishabh (lead, review, submission), Shaurya (code, simulation, results), Aaryav (deck and video), guided by Angad sir. Results and simulator: vehilink.vercel.app.

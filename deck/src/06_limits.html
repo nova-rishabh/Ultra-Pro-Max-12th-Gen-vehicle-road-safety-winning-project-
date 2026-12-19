@@ -1,0 +1,21 @@
+<section class="slide">
+  <style>
+    .l-grid { display:grid; grid-template-columns: 1fr 1fr; gap:32px; margin-top:56px; }
+    .l-grid .card { padding:38px 44px; display:flex; gap:36px; align-items:flex-start; }
+    .l-grid .big { flex:none; width:250px; font-size:64px; white-space:nowrap; }
+    .l-grid h3 { font-size:30px; margin-bottom:10px; }
+    .l-grid p { font-size:23px; }
+    .l-untested { margin-top:36px; font-size:25px; color:var(--secondary); line-height:1.5; }
+    .l-untested b { color:var(--ink); }
+  </style>
+  <div class="eyebrow">Technical soundness · where it fails</div>
+  <h1>We tested where it breaks.</h1>
+  <div class="l-grid">
+    <div class="card"><div class="big blue">{{max_gap_pts}} pts</div><div><h3>The measurement holds</h3><p>If 20 to 50% of drivers respond, the share over the limit ranges from {{resp20_share}} to {{resp50_share}}. The recheck stays within {{max_gap_pts}} points of the true share in every run.</p></div></div>
+    <div class="card"><div class="big red">{{rebound_20}}</div><div><h3>Drivers who speed up again</h3><p>If warned drivers return to their old speed within 20 s, the share at the crossing is back to {{rebound_20}}. Only a field study can say how long they stay slow.</p></div></div>
+    <div class="card"><div class="big">{{rain_valid}}</div><div><h3>Heavy rain</h3><p>At an assumed 80% radar detection, {{rain_valid}} of vehicles get a crossing reading and warnings fall from {{clear_warn}} to {{rain_warn}} an hour.</p></div></div>
+    <div class="card"><div class="big">{{wrong_match}}</div><div><h3>Matching single vehicles</h3><p>of confident one-to-one matches joined two different vehicles. So every result counts all vehicles in sign-on and sign-off periods.</p></div></div>
+  </div>
+  <div class="l-untested"><b>Untested:</b> night, real radio range, real boards, real traffic. Blind bend, a separate case: with a 70 m radar both drivers are warned in time in {{bend_both_70}} of encounters. <b>We claim no crash reduction.</b></div>
+  <div class="footer"><span class="pill sim">Simulation</span><span>results/crossing.csv (sign=always), rebound.csv, crossing_rain.csv, recheck.csv, bend.csv. Ten runs per setting, placeholder traffic.</span><span class="page">__PAGE__</span></div>
+</section>

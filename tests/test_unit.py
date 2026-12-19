@@ -231,8 +231,15 @@ def test_tagged_driver_who_slows_is_still_matched_by_tag(config):
 
 def test_untagged_driver_past_the_time_window_is_not_matched(config):
     bus = Bus(stretch(config))
-    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 23.0))
+    # warned at 60 km/h: matchable until a 36 km/h drive (25 s) plus the 3 s window
+    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 30.0))
     assert passes(bus.units["U2"])[0]["match"] == "none"
+
+
+def test_untagged_warned_driver_who_slowed_is_still_matched(config):
+    bus = Bus(stretch(config))
+    drive_ticking(bus, None, ("U1", 60.0, 0.0), ("U2", 38.0, 23.0))
+    assert passes(bus.units["U2"])[0]["match"] == "time"
 
 
 def test_a_newer_report_of_the_same_tag_replaces_the_older_one(config):
@@ -295,3 +302,25 @@ def test_fine_needs_the_radar_margin_above_the_threshold(config):
         bus = Bus(stretch(config))
         bus.drive([speed] * 4, "tagM", gap_s=tm(speed))
         assert len(bus.authority) == fines
+
+
+def test_sign_shows_no_number_when_another_vehicle_is_in_the_zone(config):
+    u = stretch(config)["U1"]
+    u.on_radar(RadarReading("U1", 0.0, 2, 30.0, 1, 35.0))  # a compliant vehicle already in the zone
+    u.on_radar(RadarReading("U1", 0.0, 1, 50.0, 1, 39.0))
+    assert u.sign(0.5).text == "Slow down"
+
+
+def test_sign_does_not_replace_another_drivers_number(config):
+    u = stretch(config)["U1"]
+    u.on_radar(RadarReading("U1", 0.0, 1, 50.0, 1, 39.0))
+    assert "50 km/h" in u.sign(0.5).text
+    u.on_radar(RadarReading("U1", 2.0, 2, 60.0, 1, 39.5))  # track 1 not read since 0.0 s: left the zone
+    assert u.sign(2.5).text == "Slow down"
+
+
+def test_sign_shows_the_number_for_a_vehicle_alone(config):
+    u = stretch(config)["U1"]
+    u.on_radar(RadarReading("U1", 0.0, 2, 30.0, 1, 35.0))
+    u.on_radar(RadarReading("U1", 1.0, 1, 50.0, 1, 39.0))  # track 2 stale by then
+    assert "50 km/h" in u.sign(1.5).text

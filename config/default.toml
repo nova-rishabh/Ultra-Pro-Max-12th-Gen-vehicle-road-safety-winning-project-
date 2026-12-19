@@ -39,6 +39,7 @@ true_compliance = 0.5     # swept 0 to 1; an input, never a result
 slow_down_s = 4.0         # assumption
 slow_target_low = 0.9     # assumption: a complier slows to limit x U(low, high)
 slow_target_high = 1.0    # assumption
+release_after_s = 0.0     # assumption: 0 = a responder keeps the lower maximum to the end of the road; > 0 = the old maximum comes back this long after the warning (rebound, swept in sim/experiments.py rebound)
 
 [rules]
 limit_kmh = 40.0          # placeholder until the chosen road's posted limit is known
@@ -52,22 +53,25 @@ gap_m = 250.0             # assumption, 150 to 330 fits four units on the chosen
 measure_offset_m = 40.0   # design: measurement line 40 m before each unit, inside radar range
 tag_window_s = 1.0        # design: tag read attached if within 1 s of the measurement
 sign_hold_s = 4.0         # design
+zone_stale_s = 0.5        # design: a track read within this time still counts as in the measurement zone (5 radar periods)
 tag_min_speed_kmh = 10.0  # assumption: slower than this between two units is a stop or another trip
 
 [crossing]
 enabled = false           # FINAL_PLAN M2/M3: village with a sign unit and a recheck unit at the crossing; sim/experiments.py crossing|recheck
 sign = "always"           # "never" = posted limit only, "always" = radar sign on, "windows" = alternating sign-on and sign-off windows
 sign_unit = "U1"          # design: the radar sign
-recheck_unit = "U2"       # design: the second sensor at the crossing, stretch.gap_m after the sign; it has no sign
+recheck_unit = "U2"       # design: the second sensor; it measures at the crossing (its measurement line, stretch.gap_m after the sign's) and stands measure_offset_m past it; it has no sign
 window_s = 600.0          # design (pilot protocol): length of each sign-on or sign-off window
 guard_s = 60.0            # design: readings this soon after a switch count in no window (250 m at 15 km/h takes 60 s)
 compliance = 0.3          # assumption, chosen so the crossing mean falls about 3 km/h (2 mph): speed feedback signs cut mean speed 2 to 4 mph (NHTSA DOT HS 813 170-A, 2021) and the share 5 mph or more over by 12 to 20% at the curve start, 20 to 28% at its centre (Hallmark, Iowa State, 2014)
 compliance_range = [0.2, 0.5]   # sensitivity: about 1.8 and 4.9 km/h lower mean at the crossing
+reports_over_radio = false   # design (19 Dec review): the sign and the recheck unit log every pass locally and the logs are compared offline; LoRa carries only the 16-byte speed advisory on a warning
 
 [match]
 window_min_s = 1.5        # design
 window_frac = 0.2         # design
 ambiguity_s = 1.0         # design
+warned_floor_kmh = 36.0   # design: a warned driver may slow to limit x drivers.slow_target_low before the next unit, so a warned report stays a candidate until then
 
 [curve]
 extra_hold_s = 2.0        # design: sign stays lit 2 s after the vehicle should have left the blind zone
@@ -81,6 +85,10 @@ preamble = 8
 loss = 0.05               # assumption, swept 0 to 0.2
 retries = 3               # design
 backoff_s = 2.0           # design
+
+[alerts]
+relevance_radius_m = 500.0   # design: a hazard alert matters within this distance (a 60 km/h car covers it in 30 s)
+relevance_cone_deg = 45.0    # design: hazard ahead and reporter's heading within this angle of the receiver's
 
 [radio_load]
 # FINAL_PLAN M4: ESP-NOW between retrofit boxes, LoRa between sign units. sim/radio_load.py
@@ -104,7 +112,7 @@ cw_highest = 2            # design: with priorities, shorter windows for higher 
 cw_high = 4
 cw_medium = 16
 cw_low = 32
-backoff_max_stage = 6     # design: after each collision a vehicle doubles its window, up to 2^6 times (like Wi-Fi)
+repeats = 2               # design: each alert is broadcast twice, blindly (no acknowledgement, so no retry after a collision)
 channels = 3              # design: 2.4 GHz channels 1, 6 and 11 do not overlap
 tdma_slots = 200          # design: time-slot mode, slots per frame; each vehicle draws its own slot at random
 tdma_send_p = 0.5         # design: in its own slot a vehicle sends with this probability, so two sharing a slot can't collide forever
