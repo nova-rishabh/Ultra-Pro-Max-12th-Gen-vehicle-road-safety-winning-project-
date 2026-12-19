@@ -79,20 +79,20 @@ Every number we quote, with where it came from. Press reports are marked; check 
 
 ## Hardware and cost check
 
-The 19 December 2026 pitch uses the [README prices recorded on 18 December](../README.md#5-data-and-components) and the [hardware list](../hardware/README.md#parts-and-prices). These are component subtotals. They do not establish current stock, an installed price or a working solar power budget.
+The 19 December 2026 pitch uses the [README prices recorded on 18 December](../README.md#5-data-and-components) and the [hardware list](../hardware/README.md#parts-and-prices). These are component subtotals. They do not establish current stock, an installed price or a working solar power budget. Revised after the 19 Dec design review: a 20 W panel and a 2 x 2 P10 display replace the 5 W panel and single P10, and the battery (at least 10 Ah) is not priced yet; with the old 5 W panel, 1.3 Ah battery and one P10 the subtotals were ₹3,549, ₹4,139 and ₹7,688 (superseded).
 
 | Configuration | Priced components in rupees | Subtotal |
 |---|---|---:|
-| Crossing sensor | ESP32 412 + radar 876 + LoRa 775 + solar panel 759 + battery 727 | ₹3,549 |
-| Radar sign | Same parts as the crossing sensor plus a P10 display at 590 | ₹4,139 |
-| One crossing | One radar sign and one crossing sensor | ₹7,688 |
+| Crossing sensor (recheck unit) | ESP32 412 + radar 876 + LoRa 775 + 20 W solar panel 1,439; battery not priced | ₹3,502 |
+| Radar sign | Same parts as the crossing sensor plus four P10 panels (2 x 2) at 590 each, 2,360 | ₹5,862 |
+| One crossing | One radar sign and one crossing sensor, before batteries | ₹9,364 |
 | Optional box per vehicle | ESP32 412 + OLED 167 + buzzer 27 | ₹606 |
 | Box with GPS | Basic box + NEO-6M 286 | ₹892 |
 | Box with GPS and LoRa | GPS version + Core1262-HF 775 | ₹1,667 |
 
 The three vehicle rows are alternatives. The case, button, wiring, antenna, vehicle power adapter and any future gateway are extra. The box guide uses a different radio quote. At review, [Robocraze’s ₹775 radio](https://robocraze.com/products/waveshare-core1262-hf-lora-module-with-sx1262-chip-long-range), [Hubtronics’ ₹699 radio](https://hubtronics.in/core1262-868m) and [Hubtronics’ ₹876 radar](https://hubtronics.in/hlk-ld2451-24ghz-radar-module) showed no stock. Recheck availability and prices before procuring parts.
 
-- Supplier references for the [ESP32](https://robocraze.com/products/esp32-development-board), [OLED](https://robocraze.com/products/0-96in-oled-display-module-4pin), [buzzer](https://robocraze.com/products/active-buzzer-module), [GPS](https://robocraze.com/products/neo-6m-gps-module), [P10 panel](https://hubtronics.in/P10-led-panel-india), [solar panel](https://quartzcomponents.com/products/5w-12v-solar-panel-outdoor-portable-polysilicon-epoxy-charger-165-200mm) and [battery](https://robocraze.com/products/12v-lead-acid-battery-1-3ah). Retail prices vary.
+- Supplier references for the [ESP32](https://robocraze.com/products/esp32-development-board), [OLED](https://robocraze.com/products/0-96in-oled-display-module-4pin), [buzzer](https://robocraze.com/products/active-buzzer-module), [GPS](https://robocraze.com/products/neo-6m-gps-module), [P10 panel](https://hubtronics.in/P10-led-panel-india), [20 W solar panel](https://www.moglix.com/microtek-20w-12v-multi-crystalline-silicon-solar-panel-899-300-0212/mp/msnq94p70zwnk0) (earlier [5 W panel](https://quartzcomponents.com/products/5w-12v-solar-panel-outdoor-portable-polysilicon-epoxy-charger-165-200mm) and [1.3 Ah battery](https://robocraze.com/products/12v-lead-acid-battery-1-3ah), superseded). Retail prices vary.
 - The [sign firmware](../firmware/sign/src/main.cpp) accepts test text over serial and switches a panel alongside a TM1637. It still needs an LD2451 binary parser and a driver for the priced P10 panel. The current three-second reset interval may miss close followers. Site pricing excludes display electronics, power controls, enclosures, installation, calibration and upkeep.
 - The [retrofit firmware](../firmware/retrofit/src/main.cpp) broadcasts a manual alert on one [ESP-NOW](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html) channel. It uses GPIO0 for the button. The guide’s external button on GPIO4, GPS, offline map and receive-only LoRa refer to the separate upgrade design. The team has no physical range or delivery measurements.
 - The [LD2451 datasheet](https://hubtronics.in/docs/HLK-LD2451.pdf) specifies up to 100 m. The 70, 100 and 150 m values in [bend.csv](../results/bend.csv) are simulation inputs. The 150 m case exceeds the selected radar’s rating.

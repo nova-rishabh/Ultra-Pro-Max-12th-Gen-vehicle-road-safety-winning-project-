@@ -188,9 +188,9 @@ def sign():
     s.text(1185, 703, "Panel −  → MOSFET drain; source → GND", 12, 600, "#1D1D1F", "end")
     # Power chain, bottom
     y = 790
-    s.box(50, y, 200, 76, "5 W 12 V solar panel", "")
+    s.box(50, y, 200, 76, "20 W 12 V solar panel", "revised 19 Dec")
     s.box(300, y, 200, 76, "Charge controller", "not priced yet")
-    s.box(550, y, 200, 76, "12 V 1.3 Ah battery", "lead-acid")
+    s.box(550, y, 200, 76, "12 V battery, 10 Ah+", "lead-acid, size TBD")
     s.box(800, y, 200, 76, "12 V to 5 V buck", "not priced yet")
     for x1, x2 in [(250, 300), (500, 550), (750, 800)]:
         s.wire([(x1, y + 38), (x2, y + 38)], "v12")
@@ -201,7 +201,7 @@ def sign():
     s.text(340, 739, "5 V to ESP32 VIN and radar", 12, 600, "#D70015")
     s.legend(50, 905, [
         "Pins from the firmware: radar UART2 on 16/17, TM1637 on 13/14, SX1262 new Module(5, 33, 32, 27) on VSPI, panel MOSFET on 26.",
-        "Compile-only: no parts in hand, untested on boards, no build photos. Grounds are common. Power sizing not checked."])
+        "Compile-only: no parts in hand, untested on boards, no build photos. Grounds are common. Power: final sizes after a 24-hour load measurement."])
     s.save(OUT / "wiring_sign.svg", "VehiLink radar sign unit wiring diagram, design not yet built")
 
 
