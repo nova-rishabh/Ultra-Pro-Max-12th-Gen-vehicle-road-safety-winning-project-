@@ -33,7 +33,7 @@ SECTIONS = [  # (anchor, nav label, page)
 SIMULATOR = ROOT / "simulator" / "index.html"  # interactive crossing simulator, served at /simulator/
 VEGA = ("https://cdn.jsdelivr.net/npm/vega@6", "https://cdn.jsdelivr.net/npm/vega-lite@6",
         "https://cdn.jsdelivr.net/npm/vega-embed@7")
-DECKS = (ROOT / "docs" / "VehiLink_Pitch.pdf", ROOT / "docs" / "VehiLink_Standalone.pdf")  # first found is served
+DECKS = (ROOT / "docs" / "VehiLink_Pitch.pdf",)
 VIDEO_URL = ""  # the 2-minute video, once uploaded (unlisted YouTube or Drive); the link is hidden while empty
 MEDIA = {"crossing_replay.mp4": ROOT / "results" / "crossing_replay.mp4",       # copied when present
          "simulation.mp4": ROOT / "animation" / "renders" / "vehilink_crossing_simulation.mp4"}
@@ -191,7 +191,7 @@ HERO = """<header class="hero">
 <h1>Safer speeds at rural crossings.</h1>
 <p>A radar sign warns every driver. A second sensor checks it worked. A &#8377;606 box passes hazard alerts between cars without mobile data.</p>
 {CTA}
-<div class="honest">Every number on this page comes from a simulation of a real road (NH-503 near Una, Himachal Pradesh) with placeholder traffic, or from a radio model. No road footage was filmed and no hardware has been built. How drivers respond to the sign is an assumption from published studies.</div>
+<div class="honest">We simulated traffic on NH-503 near Una, Himachal Pradesh, and modelled radio congestion. Driver response is an assumption. Two ESP32 boards exchanged alerts on a bench. Field tests and range measurements are still pending.</div>
 <div class="three">
 <div><b>A. Radar sign</b><span>Measures each vehicle 40 m out and warns at once when it is over the limit. Works with zero equipped cars.</span></div>
 <div><b>B. Recheck</b><span>A second radar at the crossing compares sign-on and sign-off periods over all vehicles.</span></div>
@@ -294,7 +294,7 @@ document.querySelectorAll('.player').forEach((box) => {
 def _hero(deck: str) -> str:
     links = ['<a class="primary" href="#simulator">Try the simulator</a>' if SIMULATOR.exists() else "",
              f'<a href="{REPO_URL}">Code on GitHub</a>',
-             f'<a href="{deck}">Pitch deck (PDF)</a>' if deck else "",
+             f'<a href="{deck}">Draft pitch deck (PDF)</a>' if deck else "",
              f'<a href="{html.escape(VIDEO_URL)}">Watch the 2-minute video</a>' if VIDEO_URL
              else '<span class="soon">2-minute video: link coming</span>']
     return HERO.replace("{CTA}", '<div class="cta">' + "".join(links) + "</div>")
