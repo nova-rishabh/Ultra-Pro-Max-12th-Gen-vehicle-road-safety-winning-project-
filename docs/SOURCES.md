@@ -69,3 +69,8 @@ Every number we quote, with where it came from. Press reports are marked; check 
 - NumPy 2.4.6, BSD 3-Clause: random numbers and maths in the simulation (numpy.org).
 - Matplotlib 3.11.2, Matplotlib licence (PSF-based): experiment charts in `results/` (matplotlib.org).
 - pytest 9.2.0, MIT: tests (pytest.org).
+
+## ESP32 retrofit in the pitch deck
+
+- [VehiLink Box Guide, revision 01](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/blob/a3c748a9789e2d517b961f716c760a023fb8c8fb/hardware/VehiLink_Box_Guide.pdf), pp. 1–5. The CAD model shows the proposed 88 × 55 × 25.5 mm box with GPS and a receive-only LoRa radio. Hardware and range tests are pending.
+- The [README parts list](../README.md#5-data-and-components) gives ₹606 for the ESP32, OLED and buzzer. Adding GPS (₹286) and LoRa (₹775) gives ₹1,667. The guide uses ₹699 for LoRa, giving ₹1,591 for the same five modules. Both estimates exclude the case, wiring, antenna, power supply and any future C-V2X gateway.
