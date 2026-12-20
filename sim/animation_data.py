@@ -84,9 +84,9 @@ def summary(central: float) -> dict:
     for r in rows:
         if r["sign"] == "always":
             sensitivity.setdefault(float(r["driver_response"]), []).append(float(r["share_over"]))
-    return {"seeds": len(off), "off": sum(off) / len(off), "on": sum(on) / len(on),
+    return {"seeds": len(off), "off": round(sum(off) / len(off), 5), "on": round(sum(on) / len(on), 5),
             "off_range": [min(off), max(off)], "on_range": [min(on), max(on)],
-            "sensitivity": [[k, sum(v) / len(v)] for k, v in sorted(sensitivity.items())]}
+            "sensitivity": [[k, round(sum(v) / len(v), 5)] for k, v in sorted(sensitivity.items())]}
 
 
 def main(argv: list[str] | None = None) -> int:
