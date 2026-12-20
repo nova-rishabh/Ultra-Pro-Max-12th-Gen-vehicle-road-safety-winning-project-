@@ -1,8 +1,8 @@
 Speaker notes for docs/VehiLink_Pitch.pptx. {{key}} is filled from deck/figures.py; deck/numbers.csv lists each source.
 
 ## 01
-VehiLink: a radar sign that warns every driver at a village crossing, and a second sensor that checks whether they slowed down. Team T1, Theme 1, safer speeds on rural roads and highways.
-The sign on this slide is an illustration of the planned display. No unit has been built yet; slide 8 says exactly what exists.
+A radar sign warns drivers who exceed the limit. A second sensor measures speeding across all traffic at the crossing. Team T1 chose Theme 1, safer speeds on rural roads and highways.
+The sign on this slide is an illustration of the planned display. The team has tested an ESP32 link on the bench. The complete roadside units still need to be built.
 
 ## 02
 In 2024 India recorded {{deaths_2024}} road deaths. Over-speeding was linked to {{overspeed_share}} of them ({{overspeed_deaths}}), and {{rural_share}} happened in rural areas ({{rural_deaths}}).
@@ -32,29 +32,29 @@ Second, the benefit can vanish. If warned drivers return to their old speed with
 Rain: at an assumed 80% detection rate, {{rain_valid}} of vehicles get a reading, warnings fall from {{clear_warn}} to {{rain_warn}} an hour and the sign-on share rises to {{rain_share}}.
 Matching single vehicles is weak: {{wrong_match}} of confident matches in sign-on windows joined two different vehicles, so no claim uses individual matches. Window comparison over all vehicles: {{win_off_share}} over the limit with the sign off against {{win_on_share}} with it on.
 Blind bend, a separate case: with a 70 m radar range both drivers are warned in time in {{bend_both_70}} of encounters ({{bend_both_100}} at 100 m, {{bend_both_150}} at 150 m; neither in {{bend_neither_70}} at 70 m). The LD2451 is rated to 100 m.
-Untested: night, real radio range, real boards, real traffic. We claim no crash reduction.
+We still need to test night driving, real radio range and traffic. These simulations cannot establish crash reduction.
 Sources: results/crossing.csv, rebound.csv, crossing_rain.csv, recheck.csv, bend.csv.
 
 ## 07
-Angad sir asked where the bottleneck is. Radio model with 500 vehicles in range. ESP-NOW broadcast has no acknowledgement, so each alert is sent twice blindly and counts as delivered if either copy goes out alone. Highest-priority alerts: {{radio_fcfs}} on one channel, {{radio_prio}} with priority queuing, {{radio_prio3}} with priorities and 3 channels. With priorities, 95% arrive within {{radio_prio_p95}}, against {{radio_fcfs_p95}} without.
-Continuous 10 Hz position beacons swamp the channel: {{radio_beacon}} of Highest-priority alerts get through, {{radio_beacon3}} even with priorities and 3 channels. Our random time-slot scheme delivered {{radio_slots}}.
-LoRa between sign units: a 16-byte alert takes {{lora_sf7_ms}} at SF7, so the 1% duty cycle allows {{lora_sf7_h}} an hour; {{lora_sf12_s}} and {{lora_sf12_h}} an hour at SF12.
-Model limits: every vehicle hears every other, no hidden vehicles or capture; a vehicle hears only its own channel, so 3 channels work only if each serves a local group. These are modelled transmissions, not measured receipts. Radio rule (G.S.R. 853(E), Tables I and II) not settled: no adaptive power control yet.
-Sources: results/radio_load.csv (vehicles=500, priority=highest, mean of 5 seeds), results/lora_budget.csv.
+We simulated 500 vehicles for five 30-second runs per setting. The model allows up to two broadcasts per alert. A sender cannot tell whether its first copy collided. We count each alert once if either copy finishes alone before expiry.
+On one channel, priority reduced the mean 95th-percentile delay for successful urgent alerts from {{radio_fcfs_p95}} to {{radio_prio_p95}}. Their success rate fell from {{radio_fcfs}} to {{radio_prio}}. The model averages the rates and percentiles across runs. It measures transmissions and cannot confirm receipt.
+Three local groups with priority reached {{radio_prio3}} within their respective channels. The random time-slot method reached {{radio_slots}}. When all vehicles sent ten position updates per second, {{radio_beacon}} of urgent alerts succeeded on one channel without priority. Even with priority and three channels, only {{radio_beacon3}} succeeded.
+The separate LoRa calculation assumes a 1% airtime budget. A 16-byte alert takes {{lora_sf7_ms}} at SF7, allowing {{lora_sf7_h}} per hour. At SF12 this falls to {{lora_sf12_h}} per hour. Field use still requires review.
+See results/radio_load.csv and results/lora_budget.csv.
 
 ## 08
-Honest development stage. Done: the simulation on real road geometry, open code with one command per result, 227 automated tests passing (pytest, 19 Dec 2026, 1 skipped), and firmware for the sign and the retrofit box that compiles with PlatformIO.
-Not done: no hardware has been built, and the firmware has never run on a board. The radar's binary protocol parser and the P10 display driver are still to write. No field trial, no road footage, no measured traffic.
-The picture is the CAD model of the retrofit box, {{box_size}}. The speed readout on it needs the proposed GPS upgrade; the current firmware sends a manual hazard alert from a button.
-Sources: README sections 4 and 6; docs/SOURCES.md (Box Guide rev. 01); firmware/README.md.
+The ESP32 DevKit sent {{bench_attempts}} messages directly to an ESP32-C3 across three runs. The receiver recorded {{bench_unique_received}} unique messages and {{bench_duplicates}} duplicates. We tested automatic sending in standard and long-range modes, then button presses in standard mode.
+The boards used dedicated test sketches at close range. The team did not measure range or latency. The full firmware compiles, but the radar parser, P10 display driver and integrated hardware tests are pending.
+The proposed retrofit box measures {{box_size}}. Its speed readout requires the GPS upgrade. The current firmware sends a manual hazard alert from a button.
+See results/VehiLink_Three_Run_Results.csv, docs/SOURCES.md and firmware/README.md.
 
 ## 09
-Parts for one crossing come to {{cost_site}}: the radar sign with a 2 x 2 P10 LED panel at {{cost_sign}} and the recheck unit at {{cost_recheck}}, using a 20 W solar panel. Battery, charge controller, enclosure, pole, installation, calibration and upkeep are not priced yet. The optional in-car box is {{cost_box}}. Some parts were out of stock at review; recheck prices before buying.
+The sign costs {{cost_sign}} in parts and the second sensor costs {{cost_recheck}}. Together that is {{cost_site}}. Allowing {{battery}} for each battery brings the estimate to {{with_batteries}}. We assume existing poles. We still need quotes for power controls, enclosures, mounts, installation, calibration and upkeep. The optional in-car box starts at {{cost_box}}. Recheck parts availability and battery sizing before purchase.
 The pilot follows docs/STUDY_PROTOCOL.md (proposed, not run): diagnose the site; a passive study with the display off to calibrate the radars; closed-course tests; a controlled trial with randomised sign-on and sign-off days and one primary speed measure; then persistence and a second site. The ESP32 box and the bend warning stay out of the first public trial.
 Scale: the same two units go to every crossing, and each measures its own effect, so authorities can place signs where the data says they work.
 Sources: docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec), README section 5, hardware/README.md, docs/STUDY_PROTOCOL.md.
 
 ## 10
-Roadmap. Now: simulation, compiling firmware, study protocol, public results. Next: build two units and bench-test the radar parser, the display, 24-hour power and the box. Then a passive study and a controlled trial at one crossing. Later: a second site, and a bridge to the factory V2V radios in India's draft rule (3 Aug 2026) for newly made vehicles from 1 Oct 2028, at 5.875 to 5.925 GHz; that bridge is future work only.
+We have traffic and radio simulations, a two-board bench test and a study plan. Next we will build the roadside units and test the radar, display and power system before applying for a controlled pilot. Connecting to factory vehicle radios would require a compatible radio, translation, testing and approval.
 Support we need: a road authority partner and one crossing; guidance on radio approval (WPC, G.S.R. 853(E)); reference speed equipment for calibration; mentoring on field-study design.
 Team T1: Rishabh (lead, review, submission), Shaurya (code, simulation, results), Aaryav (deck and video), guided by Angad sir. Results and simulator: vehilink.vercel.app.

@@ -19,26 +19,26 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 50,"one channel, first come first served",5,high,78,78,1.0,7.9235,40.4795
 50,"one channel, first come first served",5,medium,96,94,0.9792,9.7465,34.7978
 50,"one channel, first come first served",5,low,485,484,0.9979,10.1079,38.6876
-50,priorities,1,highest,26,26,1.0,1.8969,5.1235
-50,priorities,1,high,71,71,1.0,2.3804,7.5163
-50,priorities,1,medium,113,113,1.0,10.9341,35.5934
-50,priorities,1,low,482,485,1.0062,21.4158,81.4584
-50,priorities,2,highest,25,25,1.0,1.5251,2.454
-50,priorities,2,high,66,66,1.0,2.2638,8.5412
-50,priorities,2,medium,114,114,1.0,8.8879,36.8762
-50,priorities,2,low,516,520,1.0078,21.2664,88.9382
+50,priorities,1,highest,26,26,1.0,1.5645,5.1235
+50,priorities,1,high,71,71,1.0,2.4775,8.7561
+50,priorities,1,medium,113,113,1.0,11.0994,34.0938
+50,priorities,1,low,482,481,0.9979,19.9177,82.1125
+50,priorities,2,highest,25,25,1.0,1.724,3.7527
+50,priorities,2,high,66,66,1.0,2.0508,8.4916
+50,priorities,2,medium,114,114,1.0,10.3003,36.8762
+50,priorities,2,low,516,515,0.9981,20.7397,80.006
 50,priorities,3,highest,19,19,1.0,1.4985,3.4935
-50,priorities,3,high,57,57,1.0,3.0927,10.3089
-50,priorities,3,medium,106,106,1.0,10.0208,46.5963
-50,priorities,3,low,518,521,1.0058,18.2263,86.3454
-50,priorities,4,highest,35,35,1.0,1.6147,4.9613
-50,priorities,4,high,62,62,1.0,2.5767,11.7003
+50,priorities,3,high,57,57,1.0,2.8678,9.0479
+50,priorities,3,medium,106,106,1.0,9.5161,36.7556
+50,priorities,3,low,518,516,0.9961,16.2275,79.0728
+50,priorities,4,highest,35,35,1.0,1.6345,4.9613
+50,priorities,4,high,62,62,1.0,2.5487,9.3701
 50,priorities,4,medium,86,86,1.0,8.7151,50.0956
-50,priorities,4,low,534,535,1.0019,20.824,81.138
+50,priorities,4,low,534,533,0.9981,20.6929,79.7008
 50,priorities,5,highest,33,33,1.0,1.632,3.8378
-50,priorities,5,high,78,78,1.0,2.9729,10.6954
-50,priorities,5,medium,96,96,1.0,10.6233,37.1185
-50,priorities,5,low,485,483,0.9959,19.2514,83.1289
+50,priorities,5,high,78,78,1.0,2.8388,10.6954
+50,priorities,5,medium,96,96,1.0,10.3737,37.1185
+50,priorities,5,low,485,482,0.9938,19.2611,81.5752
 50,3 channels,1,highest,26,26,1.0,6.9838,21.5523
 50,3 channels,1,high,71,71,1.0,9.9225,39.3434
 50,3 channels,1,medium,113,113,1.0,10.1159,40.2929
@@ -59,46 +59,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 50,3 channels,5,high,78,78,1.0,7.4847,40.4795
 50,3 channels,5,medium,96,96,1.0,9.792,34.3421
 50,3 channels,5,low,485,485,1.0,9.9224,38.6115
-50,priorities + 3 channels,1,highest,26,26,1.0,1.8969,5.1235
-50,priorities + 3 channels,1,high,71,71,1.0,2.3804,7.5163
-50,priorities + 3 channels,1,medium,113,113,1.0,10.8264,35.5934
-50,priorities + 3 channels,1,low,482,485,1.0062,20.0717,78.7927
-50,priorities + 3 channels,2,highest,25,25,1.0,1.5251,2.2607
-50,priorities + 3 channels,2,high,66,66,1.0,2.1571,6.4815
-50,priorities + 3 channels,2,medium,114,114,1.0,8.7333,36.8762
-50,priorities + 3 channels,2,low,516,521,1.0097,20.2602,82.6286
+50,priorities + 3 channels,1,highest,26,26,1.0,1.5645,5.1235
+50,priorities + 3 channels,1,high,71,71,1.0,2.4775,8.7561
+50,priorities + 3 channels,1,medium,113,113,1.0,10.8065,34.0938
+50,priorities + 3 channels,1,low,482,482,1.0,19.5411,75.9001
+50,priorities + 3 channels,2,highest,25,25,1.0,1.724,3.7527
+50,priorities + 3 channels,2,high,66,66,1.0,2.0508,6.2829
+50,priorities + 3 channels,2,medium,114,114,1.0,9.8982,36.8762
+50,priorities + 3 channels,2,low,516,516,1.0,19.4627,78.7733
 50,priorities + 3 channels,3,highest,19,19,1.0,1.4985,3.4935
-50,priorities + 3 channels,3,high,57,57,1.0,3.0927,10.2484
-50,priorities + 3 channels,3,medium,106,106,1.0,9.917,46.5963
-50,priorities + 3 channels,3,low,518,523,1.0097,17.716,83.2535
-50,priorities + 3 channels,4,highest,35,35,1.0,1.4915,3.0526
-50,priorities + 3 channels,4,high,62,62,1.0,2.5487,11.7003
+50,priorities + 3 channels,3,high,57,57,1.0,2.8678,8.9875
+50,priorities + 3 channels,3,medium,106,106,1.0,9.5161,36.7556
+50,priorities + 3 channels,3,low,518,518,1.0,16.0936,78.7793
+50,priorities + 3 channels,4,highest,35,35,1.0,1.4915,3.148
+50,priorities + 3 channels,4,high,62,62,1.0,2.5487,9.3701
 50,priorities + 3 channels,4,medium,86,86,1.0,8.5974,46.9655
-50,priorities + 3 channels,4,low,534,536,1.0037,19.9743,80.9399
+50,priorities + 3 channels,4,low,534,534,1.0,19.8601,79.6801
 50,priorities + 3 channels,5,highest,33,33,1.0,1.632,3.8378
-50,priorities + 3 channels,5,high,78,78,1.0,2.8388,10.6954
-50,priorities + 3 channels,5,medium,96,96,1.0,10.3737,37.1185
-50,priorities + 3 channels,5,low,485,486,1.0021,18.0848,82.8703
-50,priorities + time slots,1,highest,26,26,1.0,128.4682,783.4702
-50,priorities + time slots,1,high,71,70,0.9859,154.9604,681.2367
-50,priorities + time slots,1,medium,113,114,1.0088,154.9027,1079.6443
-50,priorities + time slots,1,low,482,510,1.0581,402.8193,1955.808
-50,priorities + time slots,2,highest,25,24,0.96,150.9351,378.0852
-50,priorities + time slots,2,high,66,65,0.9848,165.1216,887.1839
-50,priorities + time slots,2,medium,114,116,1.0175,190.8209,1082.6836
-50,priorities + time slots,2,low,516,541,1.0484,338.1684,2200.6089
-50,priorities + time slots,3,highest,19,19,1.0,266.8211,650.4298
-50,priorities + time slots,3,high,57,57,1.0,174.6593,738.7475
-50,priorities + time slots,3,medium,106,107,1.0094,172.0453,863.6204
-50,priorities + time slots,3,low,518,537,1.0367,391.5119,2138.1176
-50,priorities + time slots,4,highest,35,33,0.9429,165.093,935.6945
-50,priorities + time slots,4,high,62,62,1.0,194.0153,599.4568
-50,priorities + time slots,4,medium,86,84,0.9767,170.9085,654.4216
-50,priorities + time slots,4,low,534,539,1.0094,373.787,2247.1103
-50,priorities + time slots,5,highest,33,33,1.0,179.9419,664.3703
-50,priorities + time slots,5,high,78,77,0.9872,207.3068,761.2193
-50,priorities + time slots,5,medium,96,94,0.9792,195.7514,901.8823
-50,priorities + time slots,5,low,485,513,1.0577,391.8679,2131.943
+50,priorities + 3 channels,5,high,78,78,1.0,2.718,10.6954
+50,priorities + 3 channels,5,medium,96,96,1.0,10.0227,37.1185
+50,priorities + 3 channels,5,low,485,485,1.0,18.1088,81.5693
+50,priorities + time slots,1,highest,26,26,1.0,160.0195,677.7964
+50,priorities + time slots,1,high,71,70,0.9859,193.2406,733.207
+50,priorities + time slots,1,medium,113,113,1.0,188.2536,977.8305
+50,priorities + time slots,1,low,482,471,0.9772,357.9723,1814.319
+50,priorities + time slots,2,highest,25,25,1.0,211.153,476.3091
+50,priorities + time slots,2,high,66,66,1.0,182.4817,581.5448
+50,priorities + time slots,2,medium,114,111,0.9737,180.8,677.6479
+50,priorities + time slots,2,low,516,504,0.9767,308.4279,1971.4804
+50,priorities + time slots,3,highest,19,19,1.0,130.6735,638.538
+50,priorities + time slots,3,high,57,55,0.9649,218.8208,594.0017
+50,priorities + time slots,3,medium,106,105,0.9906,185.6457,751.7782
+50,priorities + time slots,3,low,518,512,0.9884,309.1322,1759.4314
+50,priorities + time slots,4,highest,35,33,0.9429,170.7616,601.827
+50,priorities + time slots,4,high,62,60,0.9677,179.133,491.9251
+50,priorities + time slots,4,medium,86,82,0.9535,210.5346,683.8174
+50,priorities + time slots,4,low,534,517,0.9682,377.8874,2111.7981
+50,priorities + time slots,5,highest,33,33,1.0,211.4469,621.7132
+50,priorities + time slots,5,high,78,77,0.9872,186.9625,769.2333
+50,priorities + time slots,5,medium,96,93,0.9688,139.9258,939.9026
+50,priorities + time slots,5,low,485,478,0.9856,351.5479,1638.7111
 50,"position beacons 10 Hz, first come first served",1,highest,26,16,0.6154,25.6165,62.8704
 50,"position beacons 10 Hz, first come first served",1,high,71,55,0.7746,11.1263,58.8228
 50,"position beacons 10 Hz, first come first served",1,medium,113,78,0.6903,21.5264,72.989
@@ -119,46 +119,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 50,"position beacons 10 Hz, first come first served",5,high,78,37,0.4744,20.3738,72.2958
 50,"position beacons 10 Hz, first come first served",5,medium,96,69,0.7188,16.4395,65.795
 50,"position beacons 10 Hz, first come first served",5,low,10414,7093,0.6811,17.6105,67.5528
-50,position beacons 10 Hz + priorities,1,highest,26,17,0.6538,2.1894,6.8755
-50,position beacons 10 Hz + priorities,1,high,71,49,0.6901,3.8581,11.6882
-50,position beacons 10 Hz + priorities,1,medium,113,76,0.6726,12.3164,53.7769
-50,position beacons 10 Hz + priorities,1,low,10527,7331,0.6964,52.3885,220.9888
-50,position beacons 10 Hz + priorities,2,highest,25,17,0.68,2.3011,6.0706
-50,position beacons 10 Hz + priorities,2,high,66,46,0.697,3.2849,10.0328
-50,position beacons 10 Hz + priorities,2,medium,114,78,0.6842,11.7405,48.7562
-50,position beacons 10 Hz + priorities,2,low,10589,7325,0.6918,55.5662,240.1574
-50,position beacons 10 Hz + priorities,3,highest,19,15,0.7895,1.8575,3.9762
-50,position beacons 10 Hz + priorities,3,high,57,37,0.6491,4.2059,10.5354
-50,position beacons 10 Hz + priorities,3,medium,106,76,0.717,15.4493,54.6539
-50,position beacons 10 Hz + priorities,3,low,10620,7279,0.6854,55.941,235.509
-50,position beacons 10 Hz + priorities,4,highest,35,25,0.7143,1.9265,4.6815
-50,position beacons 10 Hz + priorities,4,high,62,46,0.7419,3.6381,12.078
-50,position beacons 10 Hz + priorities,4,medium,86,64,0.7442,12.5211,40.7917
-50,position beacons 10 Hz + priorities,4,low,10669,7304,0.6846,53.6525,232.7565
-50,position beacons 10 Hz + priorities,5,highest,33,22,0.6667,1.6704,4.5892
-50,position beacons 10 Hz + priorities,5,high,78,45,0.5769,3.306,10.948
-50,position beacons 10 Hz + priorities,5,medium,96,65,0.6771,10.2949,48.829
-50,position beacons 10 Hz + priorities,5,low,10414,7271,0.6982,52.6241,220.0757
-50,position beacons 10 Hz + priorities + 3 channels,1,highest,26,24,0.9231,1.5645,6.4435
-50,position beacons 10 Hz + priorities + 3 channels,1,high,71,70,0.9859,3.6504,10.8843
-50,position beacons 10 Hz + priorities + 3 channels,1,medium,113,105,0.9292,12.6818,51.0232
-50,position beacons 10 Hz + priorities + 3 channels,1,low,10527,9966,0.9467,47.6947,213.6454
-50,position beacons 10 Hz + priorities + 3 channels,2,highest,25,23,0.92,2.2153,5.724
-50,position beacons 10 Hz + priorities + 3 channels,2,high,66,64,0.9697,2.49,10.1086
-50,position beacons 10 Hz + priorities + 3 channels,2,medium,114,109,0.9561,9.9806,45.7863
-50,position beacons 10 Hz + priorities + 3 channels,2,low,10589,10078,0.9517,50.7919,238.7088
-50,position beacons 10 Hz + priorities + 3 channels,3,highest,19,19,1.0,1.9215,4.1994
-50,position beacons 10 Hz + priorities + 3 channels,3,high,57,54,0.9474,2.873,9.2639
-50,position beacons 10 Hz + priorities + 3 channels,3,medium,106,100,0.9434,11.1543,43.8686
-50,position beacons 10 Hz + priorities + 3 channels,3,low,10620,10078,0.949,50.1367,229.1009
-50,position beacons 10 Hz + priorities + 3 channels,4,highest,35,32,0.9143,1.4243,3.9812
-50,position beacons 10 Hz + priorities + 3 channels,4,high,62,59,0.9516,2.9558,9.3343
-50,position beacons 10 Hz + priorities + 3 channels,4,medium,86,82,0.9535,11.3278,27.0368
-50,position beacons 10 Hz + priorities + 3 channels,4,low,10669,10101,0.9468,49.3531,231.7572
-50,position beacons 10 Hz + priorities + 3 channels,5,highest,33,31,0.9394,1.632,5.1889
-50,position beacons 10 Hz + priorities + 3 channels,5,high,78,71,0.9103,3.4282,11.6341
-50,position beacons 10 Hz + priorities + 3 channels,5,medium,96,93,0.9688,10.6989,45.6191
-50,position beacons 10 Hz + priorities + 3 channels,5,low,10414,9897,0.9504,47.6393,213.7139
+50,position beacons 10 Hz + priorities,1,highest,26,17,0.6538,2.0644,5.6196
+50,position beacons 10 Hz + priorities,1,high,71,51,0.7183,4.0888,11.307
+50,position beacons 10 Hz + priorities,1,medium,113,77,0.6814,14.0751,50.5746
+50,position beacons 10 Hz + priorities,1,low,10527,7353,0.6985,51.7965,223.9496
+50,position beacons 10 Hz + priorities,2,highest,25,19,0.76,2.1114,4.5944
+50,position beacons 10 Hz + priorities,2,high,66,51,0.7727,3.3357,8.2765
+50,position beacons 10 Hz + priorities,2,medium,114,81,0.7105,10.4397,52.8736
+50,position beacons 10 Hz + priorities,2,low,10589,7281,0.6876,54.9815,231.9644
+50,position beacons 10 Hz + priorities,3,highest,19,19,1.0,1.7063,3.3144
+50,position beacons 10 Hz + priorities,3,high,57,42,0.7368,3.3655,11.168
+50,position beacons 10 Hz + priorities,3,medium,106,80,0.7547,15.4505,45.1596
+50,position beacons 10 Hz + priorities,3,low,10620,7280,0.6855,56.7115,235.454
+50,position beacons 10 Hz + priorities,4,highest,35,23,0.6571,1.8303,3.935
+50,position beacons 10 Hz + priorities,4,high,62,36,0.5806,3.7509,10.0424
+50,position beacons 10 Hz + priorities,4,medium,86,62,0.7209,12.9462,32.9677
+50,position beacons 10 Hz + priorities,4,low,10669,7363,0.6901,54.5852,231.9399
+50,position beacons 10 Hz + priorities,5,highest,33,20,0.6061,2.1153,4.7529
+50,position beacons 10 Hz + priorities,5,high,78,54,0.6923,4.5237,13.9064
+50,position beacons 10 Hz + priorities,5,medium,96,71,0.7396,12.9294,40.7646
+50,position beacons 10 Hz + priorities,5,low,10414,7230,0.6943,52.5094,213.6938
+50,position beacons 10 Hz + priorities + 3 channels,1,highest,26,25,0.9615,1.9791,4.7449
+50,position beacons 10 Hz + priorities + 3 channels,1,high,71,65,0.9155,3.2336,11.2436
+50,position beacons 10 Hz + priorities + 3 channels,1,medium,113,105,0.9292,13.613,38.2777
+50,position beacons 10 Hz + priorities + 3 channels,1,low,10527,10027,0.9525,46.9374,214.9823
+50,position beacons 10 Hz + priorities + 3 channels,2,highest,25,25,1.0,1.724,4.9938
+50,position beacons 10 Hz + priorities + 3 channels,2,high,66,63,0.9545,2.9444,8.3463
+50,position beacons 10 Hz + priorities + 3 channels,2,medium,114,109,0.9561,10.1838,50.2154
+50,position beacons 10 Hz + priorities + 3 channels,2,low,10589,10024,0.9466,49.945,225.9448
+50,position beacons 10 Hz + priorities + 3 channels,3,highest,19,19,1.0,1.4513,3.1592
+50,position beacons 10 Hz + priorities + 3 channels,3,high,57,53,0.9298,3.0677,10.8443
+50,position beacons 10 Hz + priorities + 3 channels,3,medium,106,102,0.9623,12.685,45.724
+50,position beacons 10 Hz + priorities + 3 channels,3,low,10620,10062,0.9475,51.4513,228.2054
+50,position beacons 10 Hz + priorities + 3 channels,4,highest,35,32,0.9143,1.9076,5.9201
+50,position beacons 10 Hz + priorities + 3 channels,4,high,62,58,0.9355,2.6696,11.1377
+50,position beacons 10 Hz + priorities + 3 channels,4,medium,86,85,0.9884,10.9817,34.6382
+50,position beacons 10 Hz + priorities + 3 channels,4,low,10669,10141,0.9505,50.0354,229.1183
+50,position beacons 10 Hz + priorities + 3 channels,5,highest,33,31,0.9394,1.5654,4.5444
+50,position beacons 10 Hz + priorities + 3 channels,5,high,78,73,0.9359,3.2487,9.8626
+50,position beacons 10 Hz + priorities + 3 channels,5,medium,96,90,0.9375,10.1143,38.3758
+50,position beacons 10 Hz + priorities + 3 channels,5,low,10414,9849,0.9457,47.1751,209.1021
 100,"one channel, first come first served",1,highest,56,56,1.0,7.7407,35.223
 100,"one channel, first come first served",1,high,124,122,0.9839,9.5678,40.6708
 100,"one channel, first come first served",1,medium,192,189,0.9844,11.3411,36.3553
@@ -179,26 +179,26 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 100,"one channel, first come first served",5,high,139,138,0.9928,9.4982,44.8737
 100,"one channel, first come first served",5,medium,199,197,0.9899,10.6615,36.8533
 100,"one channel, first come first served",5,low,995,978,0.9829,9.7098,38.3563
-100,priorities,1,highest,56,56,1.0,1.5403,3.7933
-100,priorities,1,high,124,123,0.9919,3.3747,9.1286
-100,priorities,1,medium,192,190,0.9896,9.7755,33.6125
-100,priorities,1,low,1035,1030,0.9952,20.5631,83.195
-100,priorities,2,highest,52,51,0.9808,1.8228,4.81
-100,priorities,2,high,132,130,0.9848,2.7588,8.0179
-100,priorities,2,medium,195,193,0.9897,9.5414,31.3521
-100,priorities,2,low,1004,1000,0.996,18.1521,83.3755
-100,priorities,3,highest,45,44,0.9778,1.5682,4.4383
-100,priorities,3,high,138,137,0.9928,2.9731,8.6648
-100,priorities,3,medium,198,194,0.9798,11.8655,42.6011
-100,priorities,3,low,938,937,0.9989,20.1332,77.9974
-100,priorities,4,highest,67,67,1.0,1.6345,3.7991
-100,priorities,4,high,117,110,0.9402,2.6075,7.9386
-100,priorities,4,medium,193,190,0.9845,9.1579,40.0434
-100,priorities,4,low,1049,1037,0.9886,21.4049,83.7569
-100,priorities,5,highest,56,56,1.0,1.4883,4.1999
-100,priorities,5,high,139,137,0.9856,2.8922,8.7336
-100,priorities,5,medium,199,196,0.9849,9.1099,37.2643
-100,priorities,5,low,995,989,0.994,20.091,77.6096
+100,priorities,1,highest,56,56,1.0,1.796,3.6252
+100,priorities,1,high,124,124,1.0,3.3503,11.2352
+100,priorities,1,medium,192,192,1.0,9.5353,36.0567
+100,priorities,1,low,1035,1025,0.9903,19.959,77.6727
+100,priorities,2,highest,52,52,1.0,1.845,4.7828
+100,priorities,2,high,132,131,0.9924,2.8357,8.2381
+100,priorities,2,medium,195,193,0.9897,9.5065,37.8931
+100,priorities,2,low,1004,997,0.993,19.2465,80.2906
+100,priorities,3,highest,45,45,1.0,1.5835,3.1524
+100,priorities,3,high,138,137,0.9928,2.2863,9.4329
+100,priorities,3,medium,198,192,0.9697,9.6946,40.4382
+100,priorities,3,low,938,926,0.9872,19.7474,82.2103
+100,priorities,4,highest,67,67,1.0,1.6835,3.2672
+100,priorities,4,high,117,110,0.9402,2.8012,9.3605
+100,priorities,4,medium,193,189,0.9793,9.2655,40.1191
+100,priorities,4,low,1049,1034,0.9857,21.3473,81.4239
+100,priorities,5,highest,56,56,1.0,1.8444,4.4758
+100,priorities,5,high,139,137,0.9856,2.7731,9.1955
+100,priorities,5,medium,199,196,0.9849,8.514,37.5581
+100,priorities,5,low,995,985,0.9899,20.7526,77.478
 100,3 channels,1,highest,56,56,1.0,7.7407,29.9216
 100,3 channels,1,high,124,124,1.0,9.4749,33.639
 100,3 channels,1,medium,192,192,1.0,10.1547,36.3094
@@ -219,46 +219,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 100,3 channels,5,high,139,138,0.9928,8.2857,42.1173
 100,3 channels,5,medium,199,198,0.995,9.7373,34.6892
 100,3 channels,5,low,995,992,0.997,9.2507,37.2883
-100,priorities + 3 channels,1,highest,56,56,1.0,1.5018,3.6442
-100,priorities + 3 channels,1,high,124,124,1.0,2.9505,8.9613
-100,priorities + 3 channels,1,medium,192,192,1.0,9.7231,32.4164
-100,priorities + 3 channels,1,low,1035,1038,1.0029,19.4097,80.4046
-100,priorities + 3 channels,2,highest,52,51,0.9808,1.7808,4.752
-100,priorities + 3 channels,2,high,132,132,1.0,2.732,8.0171
-100,priorities + 3 channels,2,medium,195,195,1.0,9.5065,30.4356
-100,priorities + 3 channels,2,low,1004,1005,1.001,17.3363,78.2308
-100,priorities + 3 channels,3,highest,45,45,1.0,1.4551,4.4148
-100,priorities + 3 channels,3,high,138,138,1.0,2.8178,8.5238
-100,priorities + 3 channels,3,medium,198,198,1.0,9.8468,41.9949
-100,priorities + 3 channels,3,low,938,944,1.0064,18.8942,76.6579
-100,priorities + 3 channels,4,highest,67,67,1.0,1.6311,3.7991
-100,priorities + 3 channels,4,high,117,117,1.0,2.7386,8.2171
-100,priorities + 3 channels,4,medium,193,193,1.0,8.6032,37.6467
-100,priorities + 3 channels,4,low,1049,1049,1.0,20.365,82.7946
-100,priorities + 3 channels,5,highest,56,56,1.0,1.436,4.1999
-100,priorities + 3 channels,5,high,139,139,1.0,2.8434,8.6841
-100,priorities + 3 channels,5,medium,199,198,0.995,8.7832,37.2368
-100,priorities + 3 channels,5,low,995,997,1.002,18.1542,72.3189
-100,priorities + time slots,1,highest,56,55,0.9821,228.2642,890.5502
-100,priorities + time slots,1,high,124,118,0.9516,207.4536,822.8177
-100,priorities + time slots,1,medium,192,186,0.9688,270.289,1248.6881
-100,priorities + time slots,1,low,1035,1025,0.9903,424.7396,2259.555
-100,priorities + time slots,2,highest,52,50,0.9615,154.8946,672.6816
-100,priorities + time slots,2,high,132,130,0.9848,215.9324,845.3348
-100,priorities + time slots,2,medium,195,194,0.9949,205.2687,1213.5473
-100,priorities + time slots,2,low,1004,1025,1.0209,400.5127,2094.564
-100,priorities + time slots,3,highest,45,42,0.9333,205.6651,441.4229
-100,priorities + time slots,3,high,138,135,0.9783,199.1906,813.7336
-100,priorities + time slots,3,medium,198,200,1.0101,180.8905,1080.9483
-100,priorities + time slots,3,low,938,951,1.0139,406.7478,2230.6725
-100,priorities + time slots,4,highest,67,61,0.9104,101.2502,664.7339
-100,priorities + time slots,4,high,117,112,0.9573,223.2805,761.4507
-100,priorities + time slots,4,medium,193,183,0.9482,221.5828,849.8781
-100,priorities + time slots,4,low,1049,1055,1.0057,366.5669,2346.2478
-100,priorities + time slots,5,highest,56,54,0.9643,159.0822,717.9283
-100,priorities + time slots,5,high,139,133,0.9568,149.8208,821.599
-100,priorities + time slots,5,medium,199,192,0.9648,245.2032,1177.3462
-100,priorities + time slots,5,low,995,1009,1.0141,383.8202,2386.5145
+100,priorities + 3 channels,1,highest,56,56,1.0,1.6798,3.4299
+100,priorities + 3 channels,1,high,124,124,1.0,2.8931,9.8343
+100,priorities + 3 channels,1,medium,192,192,1.0,9.0911,36.0239
+100,priorities + 3 channels,1,low,1035,1034,0.999,19.1787,76.6705
+100,priorities + 3 channels,2,highest,52,52,1.0,1.83,4.6893
+100,priorities + 3 channels,2,high,132,132,1.0,2.7905,8.1246
+100,priorities + 3 channels,2,medium,195,195,1.0,9.3815,34.0268
+100,priorities + 3 channels,2,low,1004,1004,1.0,17.7242,74.7274
+100,priorities + 3 channels,3,highest,45,45,1.0,1.4985,3.0813
+100,priorities + 3 channels,3,high,138,138,1.0,2.2325,8.6211
+100,priorities + 3 channels,3,medium,198,197,0.9949,9.5459,40.2269
+100,priorities + 3 channels,3,low,938,936,0.9979,17.976,79.6447
+100,priorities + 3 channels,4,highest,67,67,1.0,1.5413,3.1645
+100,priorities + 3 channels,4,high,117,117,1.0,2.8533,9.2658
+100,priorities + 3 channels,4,medium,193,192,0.9948,8.5463,36.477
+100,priorities + 3 channels,4,low,1049,1048,0.999,20.3883,81.2485
+100,priorities + 3 channels,5,highest,56,56,1.0,1.5405,4.3258
+100,priorities + 3 channels,5,high,139,139,1.0,2.7157,9.1421
+100,priorities + 3 channels,5,medium,199,198,0.995,8.3866,36.3047
+100,priorities + 3 channels,5,low,995,993,0.998,19.2062,72.6725
+100,priorities + time slots,1,highest,56,55,0.9821,269.0076,599.2882
+100,priorities + time slots,1,high,124,115,0.9274,218.5412,1045.4735
+100,priorities + time slots,1,medium,192,186,0.9688,248.8808,1019.0383
+100,priorities + time slots,1,low,1035,993,0.9594,406.9449,2278.489
+100,priorities + time slots,2,highest,52,50,0.9615,161.1287,596.8216
+100,priorities + time slots,2,high,132,126,0.9545,156.3875,815.271
+100,priorities + time slots,2,medium,195,186,0.9538,195.8417,1063.0418
+100,priorities + time slots,2,low,1004,958,0.9542,344.4154,2164.1654
+100,priorities + time slots,3,highest,45,43,0.9556,241.189,651.6404
+100,priorities + time slots,3,high,138,134,0.971,212.8394,810.6537
+100,priorities + time slots,3,medium,198,188,0.9495,218.1589,934.2833
+100,priorities + time slots,3,low,938,920,0.9808,320.2172,2213.6032
+100,priorities + time slots,4,highest,67,64,0.9552,186.7097,857.3249
+100,priorities + time slots,4,high,117,109,0.9316,223.9346,798.4391
+100,priorities + time slots,4,medium,193,184,0.9534,197.766,763.7269
+100,priorities + time slots,4,low,1049,999,0.9523,315.3409,1618.3578
+100,priorities + time slots,5,highest,56,52,0.9286,172.3779,739.8798
+100,priorities + time slots,5,high,139,134,0.964,191.2935,919.9447
+100,priorities + time slots,5,medium,199,187,0.9397,222.0489,990.9347
+100,priorities + time slots,5,low,995,955,0.9598,326.7933,1933.7864
 100,"position beacons 10 Hz, first come first served",1,highest,56,16,0.2857,26.4761,76.1194
 100,"position beacons 10 Hz, first come first served",1,high,124,38,0.3065,17.1064,87.7424
 100,"position beacons 10 Hz, first come first served",1,medium,192,66,0.3438,24.5201,76.7638
@@ -279,46 +279,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 100,"position beacons 10 Hz, first come first served",5,high,139,49,0.3525,24.1174,76.4055
 100,"position beacons 10 Hz, first come first served",5,medium,199,74,0.3719,18.7213,62.7094
 100,"position beacons 10 Hz, first come first served",5,low,20897,7268,0.3478,19.1821,70.1774
-100,position beacons 10 Hz + priorities,1,highest,56,19,0.3393,2.6269,6.2882
-100,position beacons 10 Hz + priorities,1,high,124,42,0.3387,3.9379,14.199
-100,position beacons 10 Hz + priorities,1,medium,192,75,0.3906,16.6373,49.0802
-100,position beacons 10 Hz + priorities,1,low,21166,7202,0.3403,55.6828,218.6309
-100,position beacons 10 Hz + priorities,2,highest,52,13,0.25,1.786,5.6352
-100,position beacons 10 Hz + priorities,2,high,132,46,0.3485,3.6393,13.6502
-100,position beacons 10 Hz + priorities,2,medium,195,71,0.3641,14.3779,57.0213
-100,position beacons 10 Hz + priorities,2,low,21054,7297,0.3466,57.2295,219.469
-100,position beacons 10 Hz + priorities,3,highest,45,18,0.4,2.0885,3.9254
-100,position beacons 10 Hz + priorities,3,high,138,50,0.3623,3.6489,14.1127
-100,position beacons 10 Hz + priorities,3,medium,198,60,0.303,15.4374,44.8958
-100,position beacons 10 Hz + priorities,3,low,20735,7279,0.351,54.4207,215.6381
-100,position beacons 10 Hz + priorities,4,highest,67,22,0.3284,1.9519,5.3397
-100,position beacons 10 Hz + priorities,4,high,117,40,0.3419,4.3972,11.1217
-100,position beacons 10 Hz + priorities,4,medium,193,62,0.3212,13.3124,52.3131
-100,position beacons 10 Hz + priorities,4,low,21193,7337,0.3462,58.0593,232.219
-100,position beacons 10 Hz + priorities,5,highest,56,18,0.3214,2.8488,6.5783
-100,position beacons 10 Hz + priorities,5,high,139,47,0.3381,5.2193,11.3192
-100,position beacons 10 Hz + priorities,5,medium,199,72,0.3618,17.3351,47.6481
-100,position beacons 10 Hz + priorities,5,low,20897,7304,0.3495,56.5152,221.6992
-100,position beacons 10 Hz + priorities + 3 channels,1,highest,56,41,0.7321,2.0106,6.2255
-100,position beacons 10 Hz + priorities + 3 channels,1,high,124,94,0.7581,2.8485,10.2367
-100,position beacons 10 Hz + priorities + 3 channels,1,medium,192,152,0.7917,14.6375,47.2333
-100,position beacons 10 Hz + priorities + 3 channels,1,low,21166,17447,0.8243,50.6403,212.8945
-100,position beacons 10 Hz + priorities + 3 channels,2,highest,52,40,0.7692,1.8378,4.2394
-100,position beacons 10 Hz + priorities + 3 channels,2,high,132,113,0.8561,3.1988,11.3567
-100,position beacons 10 Hz + priorities + 3 channels,2,medium,195,159,0.8154,12.2357,52.3766
-100,position beacons 10 Hz + priorities + 3 channels,2,low,21054,17431,0.8279,52.1149,217.7638
-100,position beacons 10 Hz + priorities + 3 channels,3,highest,45,39,0.8667,2.3873,5.471
-100,position beacons 10 Hz + priorities + 3 channels,3,high,138,118,0.8551,3.0517,9.4733
-100,position beacons 10 Hz + priorities + 3 channels,3,medium,198,161,0.8131,11.8402,55.0261
-100,position beacons 10 Hz + priorities + 3 channels,3,low,20735,17284,0.8336,51.1085,211.219
-100,position beacons 10 Hz + priorities + 3 channels,4,highest,67,58,0.8657,2.0185,4.4893
-100,position beacons 10 Hz + priorities + 3 channels,4,high,117,96,0.8205,3.6044,11.1308
-100,position beacons 10 Hz + priorities + 3 channels,4,medium,193,159,0.8238,9.9108,46.3416
-100,position beacons 10 Hz + priorities + 3 channels,4,low,21193,17468,0.8242,52.3895,225.0932
-100,position beacons 10 Hz + priorities + 3 channels,5,highest,56,44,0.7857,2.3623,6.4564
-100,position beacons 10 Hz + priorities + 3 channels,5,high,139,112,0.8058,3.8808,11.7547
-100,position beacons 10 Hz + priorities + 3 channels,5,medium,199,157,0.7889,12.6194,42.9065
-100,position beacons 10 Hz + priorities + 3 channels,5,low,20897,17239,0.825,51.994,216.3569
+100,position beacons 10 Hz + priorities,1,highest,56,20,0.3571,2.1439,6.646
+100,position beacons 10 Hz + priorities,1,high,124,42,0.3387,3.2362,10.4581
+100,position beacons 10 Hz + priorities,1,medium,192,65,0.3385,14.557,46.0519
+100,position beacons 10 Hz + priorities,1,low,21166,7274,0.3437,53.9112,220.7031
+100,position beacons 10 Hz + priorities,2,highest,52,22,0.4231,2.3134,3.7948
+100,position beacons 10 Hz + priorities,2,high,132,43,0.3258,4.1059,13.265
+100,position beacons 10 Hz + priorities,2,medium,195,71,0.3641,17.2665,50.3125
+100,position beacons 10 Hz + priorities,2,low,21054,7243,0.344,55.3681,213.3269
+100,position beacons 10 Hz + priorities,3,highest,45,15,0.3333,2.353,4.6842
+100,position beacons 10 Hz + priorities,3,high,138,52,0.3768,3.4641,9.5303
+100,position beacons 10 Hz + priorities,3,medium,198,68,0.3434,11.95,40.9754
+100,position beacons 10 Hz + priorities,3,low,20735,7388,0.3563,53.2085,213.295
+100,position beacons 10 Hz + priorities,4,highest,67,25,0.3731,2.59,4.9786
+100,position beacons 10 Hz + priorities,4,high,117,35,0.2991,5.1107,13.3131
+100,position beacons 10 Hz + priorities,4,medium,193,70,0.3627,16.2672,50.2907
+100,position beacons 10 Hz + priorities,4,low,21193,7266,0.3428,54.5784,217.0048
+100,position beacons 10 Hz + priorities,5,highest,56,19,0.3393,2.1607,6.0426
+100,position beacons 10 Hz + priorities,5,high,139,48,0.3453,3.318,9.2525
+100,position beacons 10 Hz + priorities,5,medium,199,74,0.3719,15.3965,37.9481
+100,position beacons 10 Hz + priorities,5,low,20897,7433,0.3557,54.339,213.3987
+100,position beacons 10 Hz + priorities + 3 channels,1,highest,56,48,0.8571,1.8661,5.6677
+100,position beacons 10 Hz + priorities + 3 channels,1,high,124,102,0.8226,3.5331,9.2184
+100,position beacons 10 Hz + priorities + 3 channels,1,medium,192,153,0.7969,14.3948,53.2714
+100,position beacons 10 Hz + priorities + 3 channels,1,low,21166,17454,0.8246,50.1585,210.8366
+100,position beacons 10 Hz + priorities + 3 channels,2,highest,52,45,0.8654,1.5251,3.1197
+100,position beacons 10 Hz + priorities + 3 channels,2,high,132,105,0.7955,3.3802,8.6538
+100,position beacons 10 Hz + priorities + 3 channels,2,medium,195,164,0.841,13.8118,45.8425
+100,position beacons 10 Hz + priorities + 3 channels,2,low,21054,17349,0.824,50.5246,209.8691
+100,position beacons 10 Hz + priorities + 3 channels,3,highest,45,34,0.7556,2.2528,4.1773
+100,position beacons 10 Hz + priorities + 3 channels,3,high,138,114,0.8261,2.954,10.9822
+100,position beacons 10 Hz + priorities + 3 channels,3,medium,198,162,0.8182,11.7593,46.621
+100,position beacons 10 Hz + priorities + 3 channels,3,low,20735,17202,0.8296,50.1991,209.8437
+100,position beacons 10 Hz + priorities + 3 channels,4,highest,67,53,0.791,2.0899,4.6079
+100,position beacons 10 Hz + priorities + 3 channels,4,high,117,106,0.906,3.1046,12.7206
+100,position beacons 10 Hz + priorities + 3 channels,4,medium,193,163,0.8446,13.9347,47.7823
+100,position beacons 10 Hz + priorities + 3 channels,4,low,21193,17470,0.8243,51.3874,215.2376
+100,position beacons 10 Hz + priorities + 3 channels,5,highest,56,47,0.8393,2.1607,5.3964
+100,position beacons 10 Hz + priorities + 3 channels,5,high,139,111,0.7986,2.8377,10.6133
+100,position beacons 10 Hz + priorities + 3 channels,5,medium,199,161,0.809,13.9173,36.2297
+100,position beacons 10 Hz + priorities + 3 channels,5,low,20897,17245,0.8252,50.3064,213.7341
 200,"one channel, first come first served",1,highest,114,109,0.9561,9.5339,35.8765
 200,"one channel, first come first served",1,high,246,230,0.935,10.328,37.3981
 200,"one channel, first come first served",1,medium,386,370,0.9585,11.3161,48.238
@@ -339,26 +339,26 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 200,"one channel, first come first served",5,high,240,232,0.9667,10.1972,36.4911
 200,"one channel, first come first served",5,medium,398,382,0.9598,10.994,45.0168
 200,"one channel, first come first served",5,low,1994,1916,0.9609,10.6337,43.3917
-200,priorities,1,highest,114,110,0.9649,1.9398,4.4791
-200,priorities,1,high,246,236,0.9593,2.929,10.2556
-200,priorities,1,medium,386,373,0.9663,11.1822,37.5343
-200,priorities,1,low,2040,1973,0.9672,20.9901,90.8077
-200,priorities,2,highest,106,104,0.9811,1.565,4.0389
-200,priorities,2,high,243,236,0.9712,2.7539,10.7628
-200,priorities,2,medium,405,394,0.9728,10.9308,42.345
-200,priorities,2,low,1955,1892,0.9678,21.1202,91.8644
-200,priorities,3,highest,97,94,0.9691,1.7573,4.2412
-200,priorities,3,high,236,232,0.9831,2.7618,10.9816
-200,priorities,3,medium,385,370,0.961,12.4653,46.7514
-200,priorities,3,low,1983,1914,0.9652,21.6473,88.0335
-200,priorities,4,highest,130,127,0.9769,1.698,5.2353
-200,priorities,4,high,257,250,0.9728,3.0755,10.4209
-200,priorities,4,medium,419,405,0.9666,10.6706,42.6563
-200,priorities,4,low,2036,1953,0.9592,21.582,87.6335
-200,priorities,5,highest,122,119,0.9754,1.632,4.0732
-200,priorities,5,high,240,230,0.9583,2.5895,10.4967
-200,priorities,5,medium,398,385,0.9673,9.7314,44.4166
-200,priorities,5,low,1994,1929,0.9674,21.2435,89.2475
+200,priorities,1,highest,114,110,0.9649,2.0438,4.9639
+200,priorities,1,high,246,241,0.9797,3.0052,10.6036
+200,priorities,1,medium,386,376,0.9741,11.3217,37.4782
+200,priorities,1,low,2040,1976,0.9686,21.266,84.8461
+200,priorities,2,highest,106,100,0.9434,1.6935,4.0048
+200,priorities,2,high,243,233,0.9588,3.096,10.7466
+200,priorities,2,medium,405,392,0.9679,11.1971,42.6034
+200,priorities,2,low,1955,1892,0.9678,20.9656,87.0262
+200,priorities,3,highest,97,93,0.9588,2.1298,4.1861
+200,priorities,3,high,236,226,0.9576,3.3435,9.2484
+200,priorities,3,medium,385,366,0.9506,10.6829,42.2808
+200,priorities,3,low,1983,1916,0.9662,21.9341,90.3122
+200,priorities,4,highest,130,125,0.9615,1.7259,4.2097
+200,priorities,4,high,257,249,0.9689,2.9153,10.4542
+200,priorities,4,medium,419,403,0.9618,9.7564,38.944
+200,priorities,4,low,2036,1960,0.9627,21.2564,90.5263
+200,priorities,5,highest,122,116,0.9508,1.7683,5.0371
+200,priorities,5,high,240,230,0.9583,2.9317,9.9914
+200,priorities,5,medium,398,380,0.9548,10.9905,36.7726
+200,priorities,5,low,1994,1907,0.9564,21.2559,89.6882
 200,3 channels,1,highest,114,111,0.9737,8.1039,34.4168
 200,3 channels,1,high,246,245,0.9959,9.6503,36.1222
 200,3 channels,1,medium,386,382,0.9896,10.4805,45.4381
@@ -379,46 +379,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 200,3 channels,5,high,240,239,0.9958,9.4026,34.7452
 200,3 channels,5,medium,398,397,0.9975,10.1789,41.4526
 200,3 channels,5,low,1994,1982,0.994,9.6719,40.6355
-200,priorities + 3 channels,1,highest,114,114,1.0,1.7546,4.006
-200,priorities + 3 channels,1,high,246,246,1.0,2.6589,9.6888
-200,priorities + 3 channels,1,medium,386,385,0.9974,9.3723,35.7861
-200,priorities + 3 channels,1,low,2040,2037,0.9985,18.8454,82.1651
-200,priorities + 3 channels,2,highest,106,106,1.0,1.5044,3.7018
-200,priorities + 3 channels,2,high,243,241,0.9918,2.6281,10.6719
-200,priorities + 3 channels,2,medium,405,403,0.9951,10.3287,39.238
-200,priorities + 3 channels,2,low,1955,1956,1.0005,19.8677,83.7007
-200,priorities + 3 channels,3,highest,97,96,0.9897,1.6354,4.0507
-200,priorities + 3 channels,3,high,236,235,0.9958,2.7034,10.1006
-200,priorities + 3 channels,3,medium,385,383,0.9948,11.333,44.5987
-200,priorities + 3 channels,3,low,1983,1977,0.997,19.4872,82.2291
-200,priorities + 3 channels,4,highest,130,128,0.9846,1.6133,4.6559
-200,priorities + 3 channels,4,high,257,255,0.9922,2.7092,9.8613
-200,priorities + 3 channels,4,medium,419,418,0.9976,9.4729,41.0425
-200,priorities + 3 channels,4,low,2036,2030,0.9971,19.4492,83.4314
-200,priorities + 3 channels,5,highest,122,122,1.0,1.5423,3.9375
-200,priorities + 3 channels,5,high,240,239,0.9958,2.4335,9.7882
-200,priorities + 3 channels,5,medium,398,398,1.0,8.7327,42.1427
-200,priorities + 3 channels,5,low,1994,1996,1.001,19.3713,85.0708
-200,priorities + time slots,1,highest,114,112,0.9825,199.7654,731.0286
-200,priorities + time slots,1,high,246,228,0.9268,227.0492,858.9431
-200,priorities + time slots,1,medium,386,361,0.9352,223.6226,1027.7901
-200,priorities + time slots,1,low,2040,1937,0.9495,428.2064,2217.2745
-200,priorities + time slots,2,highest,106,96,0.9057,203.9367,607.5151
-200,priorities + time slots,2,high,243,222,0.9136,237.4234,809.7256
-200,priorities + time slots,2,medium,405,370,0.9136,203.0708,851.92
-200,priorities + time slots,2,low,1955,1846,0.9442,400.3337,2174.2458
-200,priorities + time slots,3,highest,97,92,0.9485,214.5264,791.2928
-200,priorities + time slots,3,high,236,216,0.9153,223.3066,763.1303
-200,priorities + time slots,3,medium,385,354,0.9195,224.9734,1063.4626
-200,priorities + time slots,3,low,1983,1946,0.9813,397.9168,2033.4043
-200,priorities + time slots,4,highest,130,119,0.9154,166.1955,621.2673
-200,priorities + time slots,4,high,257,239,0.93,221.5995,792.4824
-200,priorities + time slots,4,medium,419,389,0.9284,265.8416,1180.5798
-200,priorities + time slots,4,low,2036,1997,0.9808,409.0124,2390.5415
-200,priorities + time slots,5,highest,122,111,0.9098,145.8202,825.3774
-200,priorities + time slots,5,high,240,217,0.9042,184.6025,814.2707
-200,priorities + time slots,5,medium,398,365,0.9171,247.2241,1074.8144
-200,priorities + time slots,5,low,1994,1852,0.9288,396.6426,2191.3414
+200,priorities + 3 channels,1,highest,114,114,1.0,1.9071,3.8411
+200,priorities + 3 channels,1,high,246,244,0.9919,2.9096,9.7692
+200,priorities + 3 channels,1,medium,386,383,0.9922,9.6217,35.2129
+200,priorities + 3 channels,1,low,2040,2037,0.9985,19.4386,81.461
+200,priorities + 3 channels,2,highest,106,104,0.9811,1.438,3.9539
+200,priorities + 3 channels,2,high,243,242,0.9959,2.8458,9.4729
+200,priorities + 3 channels,2,medium,405,405,1.0,10.052,39.543
+200,priorities + 3 channels,2,low,1955,1952,0.9985,19.2448,82.3381
+200,priorities + 3 channels,3,highest,97,97,1.0,1.9309,4.0978
+200,priorities + 3 channels,3,high,236,235,0.9958,2.9679,9.0092
+200,priorities + 3 channels,3,medium,385,382,0.9922,9.3285,37.5631
+200,priorities + 3 channels,3,low,1983,1979,0.998,20.0173,84.3849
+200,priorities + 3 channels,4,highest,130,130,1.0,1.5417,4.1904
+200,priorities + 3 channels,4,high,257,254,0.9883,2.7073,9.1287
+200,priorities + 3 channels,4,medium,419,418,0.9976,8.6877,35.4376
+200,priorities + 3 channels,4,low,2036,2019,0.9917,19.731,82.7284
+200,priorities + 3 channels,5,highest,122,122,1.0,1.6698,4.3954
+200,priorities + 3 channels,5,high,240,238,0.9917,2.7346,9.7548
+200,priorities + 3 channels,5,medium,398,395,0.9925,10.5137,36.006
+200,priorities + 3 channels,5,low,1994,1976,0.991,19.3185,82.2006
+200,priorities + time slots,1,highest,114,105,0.9211,218.8014,822.8683
+200,priorities + time slots,1,high,246,227,0.9228,236.3899,963.1365
+200,priorities + time slots,1,medium,386,346,0.8964,215.869,1134.509
+200,priorities + time slots,1,low,2040,1826,0.8951,355.8529,1891.1611
+200,priorities + time slots,2,highest,106,95,0.8962,152.7593,848.1571
+200,priorities + time slots,2,high,243,222,0.9136,168.1379,710.2584
+200,priorities + time slots,2,medium,405,371,0.916,205.3981,1021.6683
+200,priorities + time slots,2,low,1955,1773,0.9069,356.4697,1935.684
+200,priorities + time slots,3,highest,97,91,0.9381,208.6905,879.2822
+200,priorities + time slots,3,high,236,213,0.9025,176.3399,726.2576
+200,priorities + time slots,3,medium,385,352,0.9143,216.094,1012.3998
+200,priorities + time slots,3,low,1983,1820,0.9178,352.0144,1795.4058
+200,priorities + time slots,4,highest,130,121,0.9308,182.6967,615.4256
+200,priorities + time slots,4,high,257,241,0.9377,191.4448,956.4232
+200,priorities + time slots,4,medium,419,386,0.9212,214.0871,1064.8
+200,priorities + time slots,4,low,2036,1873,0.9199,366.5959,1960.195
+200,priorities + time slots,5,highest,122,115,0.9426,246.7675,786.3996
+200,priorities + time slots,5,high,240,213,0.8875,171.8895,901.8983
+200,priorities + time slots,5,medium,398,357,0.897,218.3622,949.4916
+200,priorities + time slots,5,low,1994,1803,0.9042,365.1449,1875.4164
 200,"position beacons 10 Hz, first come first served",1,highest,114,6,0.0526,24.6784,55.2752
 200,"position beacons 10 Hz, first come first served",1,high,246,22,0.0894,21.8319,78.1076
 200,"position beacons 10 Hz, first come first served",1,medium,386,33,0.0855,16.7156,73.4568
@@ -439,46 +439,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 200,"position beacons 10 Hz, first come first served",5,high,240,19,0.0792,26.7775,47.9093
 200,"position beacons 10 Hz, first come first served",5,medium,398,28,0.0704,13.3467,40.9704
 200,"position beacons 10 Hz, first come first served",5,low,41882,3080,0.0735,18.7428,70.0152
-200,position beacons 10 Hz + priorities,1,highest,114,6,0.0526,2.663,4.2122
-200,position beacons 10 Hz + priorities,1,high,246,23,0.0935,4.6837,8.5942
-200,position beacons 10 Hz + priorities,1,medium,386,22,0.057,16.4404,56.3525
-200,position beacons 10 Hz + priorities,1,low,42143,2897,0.0687,54.3099,217.4779
-200,position beacons 10 Hz + priorities,2,highest,106,9,0.0849,2.1684,5.3968
-200,position beacons 10 Hz + priorities,2,high,243,19,0.0782,4.969,10.7647
-200,position beacons 10 Hz + priorities,2,medium,405,28,0.0691,11.5079,30.0137
-200,position beacons 10 Hz + priorities,2,low,41913,2986,0.0712,54.8089,222.8263
-200,position beacons 10 Hz + priorities,3,highest,97,4,0.0412,2.9116,3.7324
-200,position beacons 10 Hz + priorities,3,high,236,11,0.0466,3.8523,5.723
-200,position beacons 10 Hz + priorities,3,medium,385,19,0.0494,18.5934,43.1727
-200,position beacons 10 Hz + priorities,3,low,42047,2988,0.0711,56.342,226.1317
-200,position beacons 10 Hz + priorities,4,highest,130,11,0.0846,3.1705,5.349
-200,position beacons 10 Hz + priorities,4,high,257,18,0.07,4.0643,9.9048
-200,position beacons 10 Hz + priorities,4,medium,419,26,0.0621,11.8528,51.6676
-200,position beacons 10 Hz + priorities,4,low,42048,2948,0.0701,53.5347,218.2724
-200,position beacons 10 Hz + priorities,5,highest,122,10,0.082,3.7462,6.2621
-200,position beacons 10 Hz + priorities,5,high,240,22,0.0917,4.2189,9.7369
-200,position beacons 10 Hz + priorities,5,medium,398,40,0.1005,15.4949,46.1841
-200,position beacons 10 Hz + priorities,5,low,41882,3063,0.0731,55.2576,214.9043
-200,position beacons 10 Hz + priorities + 3 channels,1,highest,114,73,0.6404,2.024,4.2832
-200,position beacons 10 Hz + priorities + 3 channels,1,high,246,134,0.5447,4.2411,11.0992
-200,position beacons 10 Hz + priorities + 3 channels,1,medium,386,216,0.5596,12.2459,52.2514
-200,position beacons 10 Hz + priorities + 3 channels,1,low,42143,23607,0.5602,53.5547,218.2077
-200,position beacons 10 Hz + priorities + 3 channels,2,highest,106,58,0.5472,2.1973,5.3201
-200,position beacons 10 Hz + priorities + 3 channels,2,high,243,145,0.5967,3.8607,11.7693
-200,position beacons 10 Hz + priorities + 3 channels,2,medium,405,233,0.5753,12.9442,42.7351
-200,position beacons 10 Hz + priorities + 3 channels,2,low,41913,23200,0.5535,53.3522,222.7643
-200,position beacons 10 Hz + priorities + 3 channels,3,highest,97,49,0.5052,2.206,6.4708
-200,position beacons 10 Hz + priorities + 3 channels,3,high,236,133,0.5636,3.8076,10.5068
-200,position beacons 10 Hz + priorities + 3 channels,3,medium,385,220,0.5714,13.5594,48.5306
-200,position beacons 10 Hz + priorities + 3 channels,3,low,42047,23381,0.5561,56.3513,228.8283
-200,position beacons 10 Hz + priorities + 3 channels,4,highest,130,73,0.5615,2.388,5.2402
-200,position beacons 10 Hz + priorities + 3 channels,4,high,257,147,0.572,3.8235,13.4372
-200,position beacons 10 Hz + priorities + 3 channels,4,medium,419,244,0.5823,12.3929,47.4671
-200,position beacons 10 Hz + priorities + 3 channels,4,low,42048,23360,0.5556,53.8678,218.7415
-200,position beacons 10 Hz + priorities + 3 channels,5,highest,122,69,0.5656,2.1239,5.8733
-200,position beacons 10 Hz + priorities + 3 channels,5,high,240,143,0.5958,3.6768,11.0919
-200,position beacons 10 Hz + priorities + 3 channels,5,medium,398,230,0.5779,12.5093,45.2262
-200,position beacons 10 Hz + priorities + 3 channels,5,low,41882,23326,0.5569,54.0736,215.6915
+200,position beacons 10 Hz + priorities,1,highest,114,7,0.0614,2.5963,4.1358
+200,position beacons 10 Hz + priorities,1,high,246,10,0.0407,5.2515,8.1978
+200,position beacons 10 Hz + priorities,1,medium,386,24,0.0622,11.1224,48.1708
+200,position beacons 10 Hz + priorities,1,low,42143,3001,0.0712,55.6195,230.9655
+200,position beacons 10 Hz + priorities,2,highest,106,7,0.066,2.3199,5.8244
+200,position beacons 10 Hz + priorities,2,high,243,19,0.0782,3.6719,15.3169
+200,position beacons 10 Hz + priorities,2,medium,405,29,0.0716,20.6018,59.8875
+200,position beacons 10 Hz + priorities,2,low,41913,2985,0.0712,55.5422,215.7858
+200,position beacons 10 Hz + priorities,3,highest,97,7,0.0722,1.8779,3.5707
+200,position beacons 10 Hz + priorities,3,high,236,8,0.0339,3.8156,16.4471
+200,position beacons 10 Hz + priorities,3,medium,385,29,0.0753,15.7409,56.6066
+200,position beacons 10 Hz + priorities,3,low,42047,3080,0.0733,57.8205,230.9381
+200,position beacons 10 Hz + priorities,4,highest,130,11,0.0846,3.0173,6.9851
+200,position beacons 10 Hz + priorities,4,high,257,16,0.0623,2.7837,7.5712
+200,position beacons 10 Hz + priorities,4,medium,419,26,0.0621,16.2256,39.4834
+200,position beacons 10 Hz + priorities,4,low,42048,3000,0.0713,55.2994,211.5501
+200,position beacons 10 Hz + priorities,5,highest,122,14,0.1148,3.2111,5.9089
+200,position beacons 10 Hz + priorities,5,high,240,9,0.0375,6.1672,7.1408
+200,position beacons 10 Hz + priorities,5,medium,398,26,0.0653,14.1045,36.9032
+200,position beacons 10 Hz + priorities,5,low,41882,3172,0.0757,55.5004,221.9939
+200,position beacons 10 Hz + priorities + 3 channels,1,highest,114,65,0.5702,2.0308,4.1635
+200,position beacons 10 Hz + priorities + 3 channels,1,high,246,126,0.5122,3.5417,10.5611
+200,position beacons 10 Hz + priorities + 3 channels,1,medium,386,212,0.5492,14.3379,48.7879
+200,position beacons 10 Hz + priorities + 3 channels,1,low,42143,23653,0.5613,54.1858,228.0038
+200,position beacons 10 Hz + priorities + 3 channels,2,highest,106,61,0.5755,2.1596,5.0341
+200,position beacons 10 Hz + priorities + 3 channels,2,high,243,145,0.5967,3.6719,11.6438
+200,position beacons 10 Hz + priorities + 3 channels,2,medium,405,250,0.6173,13.2096,50.6855
+200,position beacons 10 Hz + priorities + 3 channels,2,low,41913,23490,0.5604,53.0875,219.3774
+200,position beacons 10 Hz + priorities + 3 channels,3,highest,97,47,0.4845,1.8779,5.0809
+200,position beacons 10 Hz + priorities + 3 channels,3,high,236,127,0.5381,4.2369,11.0466
+200,position beacons 10 Hz + priorities + 3 channels,3,medium,385,213,0.5532,14.1889,48.8162
+200,position beacons 10 Hz + priorities + 3 channels,3,low,42047,23559,0.5603,55.4012,225.6893
+200,position beacons 10 Hz + priorities + 3 channels,4,highest,130,66,0.5077,2.5347,5.2116
+200,position beacons 10 Hz + priorities + 3 channels,4,high,257,142,0.5525,3.0607,11.205
+200,position beacons 10 Hz + priorities + 3 channels,4,medium,419,227,0.5418,13.4785,52.8618
+200,position beacons 10 Hz + priorities + 3 channels,4,low,42048,23341,0.5551,53.1351,216.988
+200,position beacons 10 Hz + priorities + 3 channels,5,highest,122,57,0.4672,2.1808,4.9901
+200,position beacons 10 Hz + priorities + 3 channels,5,high,240,129,0.5375,3.658,11.3137
+200,position beacons 10 Hz + priorities + 3 channels,5,medium,398,221,0.5553,13.8206,42.9383
+200,position beacons 10 Hz + priorities + 3 channels,5,low,41882,23413,0.559,53.229,221.1392
 500,"one channel, first come first served",1,highest,280,231,0.825,11.6479,45.4927
 500,"one channel, first come first served",1,high,597,511,0.8559,12.31,45.2433
 500,"one channel, first come first served",1,medium,997,827,0.8295,12.0604,46.6696
@@ -499,26 +499,26 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 500,"one channel, first come first served",5,high,656,554,0.8445,11.7165,44.0853
 500,"one channel, first come first served",5,medium,1023,831,0.8123,12.8558,46.5577
 500,"one channel, first come first served",5,low,5066,4187,0.8265,12.6489,45.9344
-500,priorities,1,highest,280,247,0.8821,2.024,5.7593
-500,priorities,1,high,597,483,0.809,3.254,10.7715
-500,priorities,1,medium,997,854,0.8566,12.0545,45.8708
-500,priorities,1,low,4884,4113,0.8421,24.5423,95.7429
-500,priorities,2,highest,265,225,0.8491,2.0765,5.7686
-500,priorities,2,high,638,514,0.8056,3.6755,11.7876
-500,priorities,2,medium,946,787,0.8319,11.3835,45.1588
-500,priorities,2,low,5002,4150,0.8297,25.5994,98.5311
-500,priorities,3,highest,259,225,0.8687,1.9781,5.2941
-500,priorities,3,high,656,548,0.8354,3.3389,10.3888
-500,priorities,3,medium,1002,820,0.8184,11.9675,44.7467
-500,priorities,3,low,5057,4176,0.8258,25.3289,97.1591
-500,priorities,4,highest,308,241,0.7825,2.0698,5.4335
-500,priorities,4,high,637,522,0.8195,3.2967,10.9684
-500,priorities,4,medium,968,815,0.8419,11.7649,47.6766
-500,priorities,4,low,5044,4186,0.8299,24.005,98.3081
-500,priorities,5,highest,296,254,0.8581,1.9573,5.3964
-500,priorities,5,high,656,542,0.8262,3.4073,11.1758
-500,priorities,5,medium,1023,869,0.8495,12.021,44.4133
-500,priorities,5,low,5066,4185,0.8261,24.3234,98.7594
+500,priorities,1,highest,280,232,0.8286,2.0497,4.7574
+500,priorities,1,high,597,481,0.8057,3.3958,12.0884
+500,priorities,1,medium,997,831,0.8335,11.9103,46.7697
+500,priorities,1,low,4884,4113,0.8421,23.8808,96.0037
+500,priorities,2,highest,265,217,0.8189,1.9999,5.0021
+500,priorities,2,high,638,538,0.8433,3.5695,11.5802
+500,priorities,2,medium,946,787,0.8319,11.5563,41.463
+500,priorities,2,low,5002,4186,0.8369,25.13,97.1178
+500,priorities,3,highest,259,211,0.8147,2.0866,5.074
+500,priorities,3,high,656,545,0.8308,3.593,11.6652
+500,priorities,3,medium,1002,815,0.8134,12.1395,44.7805
+500,priorities,3,low,5057,4165,0.8236,25.3378,99.1809
+500,priorities,4,highest,308,258,0.8377,1.9022,5.4576
+500,priorities,4,high,637,526,0.8257,3.5536,11.0833
+500,priorities,4,medium,968,814,0.8409,12.6024,48.2524
+500,priorities,4,low,5044,4226,0.8378,24.5521,95.9606
+500,priorities,5,highest,296,243,0.8209,1.9986,5.0495
+500,priorities,5,high,656,556,0.8476,3.2621,9.8784
+500,priorities,5,medium,1023,836,0.8172,11.9377,47.3324
+500,priorities,5,low,5066,4168,0.8227,23.6012,94.7389
 500,3 channels,1,highest,280,269,0.9607,10.3587,40.4451
 500,3 channels,1,high,597,582,0.9749,10.9501,41.5606
 500,3 channels,1,medium,997,964,0.9669,10.2394,43.0559
@@ -539,46 +539,46 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 500,3 channels,5,high,656,641,0.9771,10.1321,40.7085
 500,3 channels,5,medium,1023,998,0.9756,11.079,40.6817
 500,3 channels,5,low,5066,4926,0.9724,10.9562,41.7571
-500,priorities + 3 channels,1,highest,280,274,0.9786,1.709,4.7009
-500,priorities + 3 channels,1,high,597,576,0.9648,2.9608,10.2711
-500,priorities + 3 channels,1,medium,997,964,0.9669,10.5642,43.414
-500,priorities + 3 channels,1,low,4884,4769,0.9765,20.9679,86.0544
-500,priorities + 3 channels,2,highest,265,257,0.9698,1.9915,5.2721
-500,priorities + 3 channels,2,high,638,618,0.9687,3.0194,9.8952
-500,priorities + 3 channels,2,medium,946,921,0.9736,9.9219,39.8707
-500,priorities + 3 channels,2,low,5002,4902,0.98,22.0074,89.0759
-500,priorities + 3 channels,3,highest,259,255,0.9846,1.6461,4.6779
-500,priorities + 3 channels,3,high,656,640,0.9756,2.9175,9.8554
-500,priorities + 3 channels,3,medium,1002,965,0.9631,9.8069,40.6707
-500,priorities + 3 channels,3,low,5057,4940,0.9769,21.4627,88.7037
-500,priorities + 3 channels,4,highest,308,295,0.9578,1.9167,4.8265
-500,priorities + 3 channels,4,high,637,615,0.9655,2.976,9.9193
-500,priorities + 3 channels,4,medium,968,941,0.9721,10.3543,44.2641
-500,priorities + 3 channels,4,low,5044,4943,0.98,20.9126,86.5099
-500,priorities + 3 channels,5,highest,296,292,0.9865,1.7148,4.8749
-500,priorities + 3 channels,5,high,656,636,0.9695,3.015,10.2381
-500,priorities + 3 channels,5,medium,1023,996,0.9736,10.7209,40.1085
-500,priorities + 3 channels,5,low,5066,4918,0.9708,20.3964,87.9334
-500,priorities + time slots,1,highest,280,216,0.7714,204.6907,821.4249
-500,priorities + time slots,1,high,597,465,0.7789,229.6045,970.8608
-500,priorities + time slots,1,medium,997,786,0.7884,266.4448,1139.8639
-500,priorities + time slots,1,low,4884,3865,0.7914,435.8223,2175.6329
-500,priorities + time slots,2,highest,265,210,0.7925,201.8018,728.1616
-500,priorities + time slots,2,high,638,499,0.7821,258.5898,937.2175
-500,priorities + time slots,2,medium,946,738,0.7801,265.0595,1072.5629
-500,priorities + time slots,2,low,5002,3973,0.7943,460.4056,2434.5042
-500,priorities + time slots,3,highest,259,213,0.8224,217.1792,909.2824
-500,priorities + time slots,3,high,656,511,0.779,240.8171,950.8109
-500,priorities + time slots,3,medium,1002,811,0.8094,252.042,1222.1981
-500,priorities + time slots,3,low,5057,4117,0.8141,459.4317,2367.4067
-500,priorities + time slots,4,highest,308,233,0.7565,230.0587,882.1247
-500,priorities + time slots,4,high,637,488,0.7661,254.0694,985.8076
-500,priorities + time slots,4,medium,968,770,0.7955,251.2445,1191.7503
-500,priorities + time slots,4,low,5044,4078,0.8085,452.496,2416.6265
-500,priorities + time slots,5,highest,296,212,0.7162,227.268,796.7682
-500,priorities + time slots,5,high,656,496,0.7561,255.3268,910.7636
-500,priorities + time slots,5,medium,1023,791,0.7732,252.2141,1156.339
-500,priorities + time slots,5,low,5066,3993,0.7882,442.7527,2269.6278
+500,priorities + 3 channels,1,highest,280,276,0.9857,1.716,4.6291
+500,priorities + 3 channels,1,high,597,578,0.9682,3.0452,10.9893
+500,priorities + 3 channels,1,medium,997,967,0.9699,9.8834,42.562
+500,priorities + 3 channels,1,low,4884,4774,0.9775,20.6093,85.7278
+500,priorities + 3 channels,2,highest,265,258,0.9736,1.8243,4.4487
+500,priorities + 3 channels,2,high,638,624,0.9781,2.9762,10.4869
+500,priorities + 3 channels,2,medium,946,922,0.9746,10.2411,39.45
+500,priorities + 3 channels,2,low,5002,4869,0.9734,21.9657,88.8521
+500,priorities + 3 channels,3,highest,259,255,0.9846,1.8143,4.8219
+500,priorities + 3 channels,3,high,656,642,0.9787,3.3542,10.7863
+500,priorities + 3 channels,3,medium,1002,965,0.9631,10.4518,40.3223
+500,priorities + 3 channels,3,low,5057,4913,0.9715,21.9568,90.6491
+500,priorities + 3 channels,4,highest,308,301,0.9773,1.6728,4.4195
+500,priorities + 3 channels,4,high,637,615,0.9655,3.1685,10.5535
+500,priorities + 3 channels,4,medium,968,948,0.9793,10.7367,44.1635
+500,priorities + 3 channels,4,low,5044,4909,0.9732,21.0001,88.116
+500,priorities + 3 channels,5,highest,296,286,0.9662,1.7747,4.5783
+500,priorities + 3 channels,5,high,656,636,0.9695,2.9572,9.0398
+500,priorities + 3 channels,5,medium,1023,992,0.9697,10.3949,37.5964
+500,priorities + 3 channels,5,low,5066,4910,0.9692,20.6987,86.0406
+500,priorities + time slots,1,highest,280,210,0.75,249.8782,925.1892
+500,priorities + time slots,1,high,597,445,0.7454,258.3616,927.2388
+500,priorities + time slots,1,medium,997,750,0.7523,233.5226,1028.108
+500,priorities + time slots,1,low,4884,3716,0.7609,413.0273,2061.8376
+500,priorities + time slots,2,highest,265,212,0.8,214.3871,834.163
+500,priorities + time slots,2,high,638,498,0.7806,254.2974,986.7138
+500,priorities + time slots,2,medium,946,737,0.7791,254.5428,1116.9212
+500,priorities + time slots,2,low,5002,3915,0.7827,431.6558,2108.734
+500,priorities + time slots,3,highest,259,202,0.7799,221.782,874.3489
+500,priorities + time slots,3,high,656,510,0.7774,265.7815,907.2816
+500,priorities + time slots,3,medium,1002,806,0.8044,253.8333,1142.8726
+500,priorities + time slots,3,low,5057,3934,0.7779,414.0819,2026.4548
+500,priorities + time slots,4,highest,308,247,0.8019,239.1395,875.6365
+500,priorities + time slots,4,high,637,499,0.7834,230.7083,884.8531
+500,priorities + time slots,4,medium,968,751,0.7758,243.6768,973.5097
+500,priorities + time slots,4,low,5044,3920,0.7772,427.6105,2160.7171
+500,priorities + time slots,5,highest,296,211,0.7128,212.7785,904.7506
+500,priorities + time slots,5,high,656,493,0.7515,228.4387,973.5133
+500,priorities + time slots,5,medium,1023,767,0.7498,262.4335,1207.4188
+500,priorities + time slots,5,low,5066,3799,0.7499,408.5506,2026.6451
 500,"position beacons 10 Hz, first come first served",1,highest,280,0,0.0,,
 500,"position beacons 10 Hz, first come first served",1,high,597,0,0.0,,
 500,"position beacons 10 Hz, first come first served",1,medium,997,0,0.0,,
@@ -599,43 +599,43 @@ vehicles,mode,seed,priority,sent,delivered,delivery,median_delay_ms,p95_delay_ms
 500,"position beacons 10 Hz, first come first served",5,high,656,1,0.0015,9.5058,9.5058
 500,"position beacons 10 Hz, first come first served",5,medium,1023,0,0.0,,
 500,"position beacons 10 Hz, first come first served",5,low,105308,44,0.0004,18.8819,66.1773
-500,position beacons 10 Hz + priorities,1,highest,280,0,0.0,,
-500,position beacons 10 Hz + priorities,1,high,597,1,0.0017,3.4682,3.4682
-500,position beacons 10 Hz + priorities,1,medium,997,0,0.0,,
-500,position beacons 10 Hz + priorities,1,low,104675,67,0.0006,37.9259,185.2723
+500,position beacons 10 Hz + priorities,1,highest,280,1,0.0036,1.0589,1.0589
+500,position beacons 10 Hz + priorities,1,high,597,1,0.0017,3.8504,3.8504
+500,position beacons 10 Hz + priorities,1,medium,997,1,0.001,4.351,4.351
+500,position beacons 10 Hz + priorities,1,low,104675,65,0.0006,41.2876,267.952
 500,position beacons 10 Hz + priorities,2,highest,265,0,0.0,,
 500,position beacons 10 Hz + priorities,2,high,638,0,0.0,,
 500,position beacons 10 Hz + priorities,2,medium,946,0,0.0,,
-500,position beacons 10 Hz + priorities,2,low,104729,63,0.0006,62.3431,264.4166
+500,position beacons 10 Hz + priorities,2,low,104729,57,0.0005,43.1955,183.7232
 500,position beacons 10 Hz + priorities,3,highest,259,0,0.0,,
 500,position beacons 10 Hz + priorities,3,high,656,1,0.0015,5.3061,5.3061
-500,position beacons 10 Hz + priorities,3,medium,1002,1,0.001,26.2577,26.2577
-500,position beacons 10 Hz + priorities,3,low,104972,50,0.0005,39.9667,190.822
-500,position beacons 10 Hz + priorities,4,highest,308,0,0.0,,
+500,position beacons 10 Hz + priorities,3,medium,1002,0,0.0,,
+500,position beacons 10 Hz + priorities,3,low,104972,68,0.0006,46.1011,203.6853
+500,position beacons 10 Hz + priorities,4,highest,308,1,0.0032,2.8267,2.8267
 500,position beacons 10 Hz + priorities,4,high,637,0,0.0,,
-500,position beacons 10 Hz + priorities,4,medium,968,3,0.0031,16.0099,36.674
-500,position beacons 10 Hz + priorities,4,low,105013,65,0.0006,47.7456,169.7755
+500,position beacons 10 Hz + priorities,4,medium,968,0,0.0,,
+500,position beacons 10 Hz + priorities,4,low,105013,59,0.0006,46.9307,234.2679
 500,position beacons 10 Hz + priorities,5,highest,296,1,0.0034,3.0632,3.0632
 500,position beacons 10 Hz + priorities,5,high,656,0,0.0,,
-500,position beacons 10 Hz + priorities,5,medium,1023,1,0.001,66.8773,66.8773
-500,position beacons 10 Hz + priorities,5,low,105308,55,0.0005,41.0642,211.0543
-500,position beacons 10 Hz + priorities + 3 channels,1,highest,280,30,0.1071,2.7675,5.5145
-500,position beacons 10 Hz + priorities + 3 channels,1,high,597,66,0.1106,4.4192,13.8136
-500,position beacons 10 Hz + priorities + 3 channels,1,medium,997,139,0.1394,14.5204,53.5202
-500,position beacons 10 Hz + priorities + 3 channels,1,low,104675,12853,0.1228,55.8143,221.9524
-500,position beacons 10 Hz + priorities + 3 channels,2,highest,265,32,0.1208,2.4119,6.026
-500,position beacons 10 Hz + priorities + 3 channels,2,high,638,78,0.1223,4.4259,12.5332
-500,position beacons 10 Hz + priorities + 3 channels,2,medium,946,102,0.1078,15.4167,57.3334
-500,position beacons 10 Hz + priorities + 3 channels,2,low,104729,13045,0.1246,56.135,223.534
-500,position beacons 10 Hz + priorities + 3 channels,3,highest,259,42,0.1622,2.2477,5.4146
-500,position beacons 10 Hz + priorities + 3 channels,3,high,656,75,0.1143,4.3155,14.0066
-500,position beacons 10 Hz + priorities + 3 channels,3,medium,1002,127,0.1267,13.6438,55.5726
-500,position beacons 10 Hz + priorities + 3 channels,3,low,104972,12920,0.1231,57.3232,224.7251
-500,position beacons 10 Hz + priorities + 3 channels,4,highest,308,37,0.1201,2.8084,5.0984
-500,position beacons 10 Hz + priorities + 3 channels,4,high,637,71,0.1115,4.57,11.1402
-500,position beacons 10 Hz + priorities + 3 channels,4,medium,968,138,0.1426,15.3808,39.1936
-500,position beacons 10 Hz + priorities + 3 channels,4,low,105013,12823,0.1221,56.4128,218.9108
-500,position beacons 10 Hz + priorities + 3 channels,5,highest,296,36,0.1216,3.0749,6.895
-500,position beacons 10 Hz + priorities + 3 channels,5,high,656,79,0.1204,3.3648,9.4563
-500,position beacons 10 Hz + priorities + 3 channels,5,medium,1023,130,0.1271,13.0562,46.008
-500,position beacons 10 Hz + priorities + 3 channels,5,low,105308,12805,0.1216,55.6671,222.9101
+500,position beacons 10 Hz + priorities,5,medium,1023,0,0.0,,
+500,position beacons 10 Hz + priorities,5,low,105308,65,0.0006,40.3402,161.0585
+500,position beacons 10 Hz + priorities + 3 channels,1,highest,280,39,0.1393,2.2128,5.3431
+500,position beacons 10 Hz + priorities + 3 channels,1,high,597,78,0.1307,3.8145,10.6115
+500,position beacons 10 Hz + priorities + 3 channels,1,medium,997,123,0.1234,11.2568,42.0839
+500,position beacons 10 Hz + priorities + 3 channels,1,low,104675,12972,0.1239,55.1801,217.7671
+500,position beacons 10 Hz + priorities + 3 channels,2,highest,265,34,0.1283,2.056,4.0621
+500,position beacons 10 Hz + priorities + 3 channels,2,high,638,95,0.1489,3.9149,10.3065
+500,position beacons 10 Hz + priorities + 3 channels,2,medium,946,110,0.1163,11.662,52.7238
+500,position beacons 10 Hz + priorities + 3 channels,2,low,104729,13095,0.125,55.9314,225.8093
+500,position beacons 10 Hz + priorities + 3 channels,3,highest,259,25,0.0965,2.1213,5.3814
+500,position beacons 10 Hz + priorities + 3 channels,3,high,656,77,0.1174,4.4837,13.366
+500,position beacons 10 Hz + priorities + 3 channels,3,medium,1002,112,0.1118,16.5546,52.7615
+500,position beacons 10 Hz + priorities + 3 channels,3,low,104972,13046,0.1243,57.1537,228.4898
+500,position beacons 10 Hz + priorities + 3 channels,4,highest,308,25,0.0812,2.654,5.7286
+500,position beacons 10 Hz + priorities + 3 channels,4,high,637,69,0.1083,3.6585,11.7686
+500,position beacons 10 Hz + priorities + 3 channels,4,medium,968,115,0.1188,11.1958,41.7472
+500,position beacons 10 Hz + priorities + 3 channels,4,low,105013,12807,0.122,55.4684,220.4419
+500,position beacons 10 Hz + priorities + 3 channels,5,highest,296,29,0.098,1.9174,4.5365
+500,position beacons 10 Hz + priorities + 3 channels,5,high,656,97,0.1479,4.0421,10.5893
+500,position beacons 10 Hz + priorities + 3 channels,5,medium,1023,122,0.1193,15.1673,57.5766
+500,position beacons 10 Hz + priorities + 3 channels,5,low,105308,12885,0.1224,56.0716,222.3328

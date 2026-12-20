@@ -36,7 +36,7 @@ We measure crossing speeds, not crashes, and claim no crash reduction. In a SUMO
 - Effect of speed feedback signs: NHTSA meta-analysis DOT HS 813 170-A (2021), speeds at the sign fell 2 to 4 mph; Hallmark, Iowa State (2014), 22 curve sites, share 5 mph or more over fell 12 to 20% at the start of the curve.
 - Bench test on 19 December 2026. An ESP32 DevKit sent 100 alerts per run to an ESP32-C3 over a direct ESP-NOW link. The receiver accepted all 300 unique alerts across two standard runs and one long-range mode run, with zero duplicates or queue drops. We used bench sketches and did not measure the distance. These runs establish delivery on the bench only. The complete units remain unbuilt.
 - Road simulation. We ran SUMO on OpenStreetMap road layouts with placeholder traffic for 60 minutes per seed across 10 seeds. We collected no road footage or field measurements.
-- Radio simulation. With 500 vehicles in range on one channel and each alert sent twice blindly (ESP-NOW broadcast has no acknowledgement), 84.8% of Highest-priority alerts got through with priority queuing, 95% inside 6 ms, and 97.5% when vehicles are split over 3 channels. Continuous 10 Hz position beacons let under 0.1% through.
+- Radio simulation. We modelled 500 vehicles, with up to two broadcasts per alert. On one channel, priority queuing cut the mean 95th-percentile delay for successful urgent alerts from 44 to 5 ms. Their success rate fell from 84.0% to 82.4%. With three independent groups, each on its own channel, priority queuing reached 97.7% within each group on average. With 10 Hz position beacons on one channel and no priority, under 0.1% succeeded. We counted each alert once if a copy finished without a collision before expiry and averaged five 30-second runs.
 - Where it fails: in heavy rain (radar detection assumed 80%) only 79% of vehicles get a crossing reading; at a blind bend with a 70 m radar range, both drivers in an encounter are warned in time in only 37.4% of encounters (59.9% at 100 m). Individual vehicle matching between the two units is weak (17.8% of confident matches in sign-on windows are wrong), so no impact claim uses it. Night is untested.
 
 > Trace: results/crossing.csv, recheck.csv (sign_on True, wrong_matches / confident), radio_load.csv (vehicles 500, priority highest, modes 'priorities', 'priorities + 3 channels', 'position beacons 10 Hz, first come first served'), crossing_rain.csv (p_detect 0.8), bend.csv (pairs_both / pairs at radar_range_m 70 and 100); results/VehiLink_Three_Run_Results.csv (attempts, unique_received, duplicates per run); SOURCES.md.
@@ -71,7 +71,7 @@ Status: **done** (in the repo now), **draft** (exists, not final), **missing** (
 | Proof of concept reproducible from the repo | [Simulation checks](../scripts/reproduce.py) in README section 4 and [separate instructions for scoring the recorded bench logs](../results/README.md#verify-the-counts) | done |
 | Everything in the video runs from the repo | Video script must use only the site, simulator, `results/` charts and `animation/` | draft: check against the final cut |
 | Video, 2 minutes max (20 s problem, 70 s solution, 30 s impact) | [Video script and render instructions](VIDEO_SCRIPT_FINAL.md) | draft (upload link missing) |
-| Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (10 slides, figures traced in deck/numbers.csv) | draft (slides 6 and 8 need the [bench update](../results/README.md) before submission) |
+| Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (10 slides, figures traced in deck/numbers.csv) | done (slides 6 and 8 and their notes include the [bench results](../results/README.md)) |
 | Live demo | https://vehilink.vercel.app, /simulator/ | done (redeploy after merge so the hero links appear) |
 | Hardware: design files | hardware/README.md, hardware/wiring_*.svg, box guide PDF referenced in SOURCES.md | done (design, not built) |
 | Hardware: wiring diagrams | hardware/wiring_retrofit.svg, hardware/wiring_sign.svg | done (design, not yet built) |
@@ -120,7 +120,7 @@ Steps (owner only, about 5 minutes):
 ## E. What a human must provide
 
 - The 2-minute video, uploaded unlisted, and its link in README section 7, `VIDEO_URL` in `dashboard/static_site.py`, and Unstop.
-- Update slides 6 and 8 and their notes in the pitch deck before submitting. Include the 300/300 bench result and keep radio range and full-device testing open. Check the PDF and PowerPoint together.
+- Check the final PDF and PowerPoint together before submitting. Slides 6 and 8 report the 300/300 bench result. Range and full-device tests remain open.
 - Add a photo of the two-board setup if available. Label it as a bench test and keep photos of complete units outstanding until those units are built.
 - The repository rename (section D), if Rishabh agrees.
 - A Vercel redeploy after merging, so the site's new hero links go live.

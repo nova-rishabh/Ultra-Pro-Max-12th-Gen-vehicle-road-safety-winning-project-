@@ -4,7 +4,7 @@
 
 A radar sign warns every driver who is too fast. A second sensor at the crossing checks whether they slowed. An optional ₹606 ESP32 box passes hazard alerts between vehicles, with no mobile network.
 
-[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Draft pitch deck](docs/VehiLink_Pitch.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
+[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/VehiLink_Pitch.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
 
 Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 1: Safer speeds on rural roads and highways
 
@@ -249,20 +249,20 @@ The sign and the recheck unit log every pass locally; the logs are compared offl
 
 ### Load, priorities and duty cycle
 
-`results/radio_load.csv`, `radio_load.png`; Angad sir's questions. Radio model, 5 seeds of 30 simulated seconds per setting. ESP-NOW broadcast has no acknowledgement, so a sender cannot know its alert collided and cannot retry it: each alert is sent twice, blindly, and counts as delivered if either copy went out alone. These are modelled transmissions, not measured receipts, and a delivered alert is not proof of a useful warning.
+Each setting uses five 30-second runs. The model allows up to two blind broadcasts per alert. An alert counts once if a copy finishes without a collision before expiry. An urgent interruption preserves the earlier alert’s copy count and success status. A clean transmission does not establish receipt. See [the results](results/radio_load.csv) and [assumptions](docs/ASSUMPTIONS.md).
 
-| 500 vehicles in range, Highest-priority alerts | Delivered | 95% arrive within |
+| Urgent alerts with 500 vehicles | Mean success rate | Mean p95 delay on success |
 |---|---:|---:|
 | Short alerts, one channel, no priorities | 84.0% | 44 ms |
-| Short alerts, priority queuing | 84.8% | 6 ms |
-| Short alerts, priorities + 3 channels | 97.5% | 5 ms |
-| Short alerts, priorities + random time slots (1 of 200) | 77.2% | 0.83 s |
+| Short alerts, priority queuing | 82.4% | 5 ms |
+| Short alerts, priorities + 3 channels | 97.7% | 5 ms |
+| Short alerts, priorities + random time slots (1 of 200) | 76.9% | 0.88 s |
 | 10 Hz position beacons, no priorities | under 0.1% | |
-| 10 Hz beacons + priorities + 3 channels | 12.6% | |
+| 10 Hz beacons + priorities + 3 channels | 10.9% | |
 
-Short event alerts mostly get through. Continuous position broadcasting swamps the channel. A vehicle hears only its own channel, so channels work only if each serves a local group, for example one direction of travel.
+On one channel, priority cut the average 95th-percentile delay from 44 to 5 ms among successful alerts. The success rate fell from 84.0% to 82.4%. Both columns average run-level results. Sending ten position updates per second per vehicle crowded out urgent alerts. A vehicle hears only its own channel, so channels work only if each serves a local group, for example one direction of travel.
 
-Between sign units, a 16-byte alert takes 51 ms on air at SF7, so the 1% limit allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
+Between sign units, a 16-byte alert takes 51 ms on air at SF7, so our chosen 1% airtime budget allows 699 alerts an hour. At SF12 it takes 1.32 s, allowing 27 (`results/lora_budget.csv`).
 
 ![Radio load](results/radio_load.png)
 
@@ -294,7 +294,8 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 | Live results site (static copy of the dashboard, with the crossing animation) | https://vehilink.vercel.app |
 | Interactive crossing simulator (also embedded on the site) | https://vehilink.vercel.app/simulator/ |
 | 2-minute video | [TBD, link after the final cut on Sun 20 Dec] |
-| Draft pitch deck, 10 slides. Slides 6 and 8 predate the [bench results](results/README.md). | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
+| Pitch deck, 10 slides | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
+| Illustrated standalone deck, 10 slides | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
 | Wiring diagrams | [Retrofit box](hardware/wiring_retrofit.svg) · [Sign unit](hardware/wiring_sign.svg) (design, not yet built) |
 | Pilot plan | [docs/PILOT.md](docs/PILOT.md) |
 | Design and plan | [FINAL_PLAN](docs/FINAL_PLAN.md) · [TRD](docs/TRD.md) · [ASSUMPTIONS](docs/ASSUMPTIONS.md) · [SOURCES](docs/SOURCES.md) |

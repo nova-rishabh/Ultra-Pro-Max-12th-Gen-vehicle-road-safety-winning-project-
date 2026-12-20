@@ -90,7 +90,7 @@ Every model parameter lives here with its value and where it comes from. "Assump
 | Alert rates per vehicle | Highest 0.02/s, High 0.05/s, Medium 0.1/s, Low 0.5/s | + 10 Hz position beacons in the contrast case | Assumption; Angad sir's warning about continuous position broadcasting is the contrast case |
 | Alert lifetimes | Highest 2 s, High 5 s, Medium 10 s, Low 10 s | | Design |
 | Contention windows | 16 without priorities; 2, 4, 16, 32 with priorities; never changed after a collision, which a broadcast sender cannot see | | Design, like Wi-Fi EDCA |
-| Copies of each ESP-NOW alert | 2, sent blindly; delivered if any copy goes out alone | | Design (19 Dec review): no acknowledgement on broadcast, so no retry after a collision |
+| Copies of each ESP-NOW alert | Up to 2 blind copies per alert. Count only the first collision-free completion strictly before expiry. Interruptions preserve both the copy count and any previous success. | | Design (19 Dec review): no acknowledgement on broadcast, so no retry after a collision |
 | Channels | 3 (2.4 GHz channels 1, 6, 11) | | Design: these do not overlap. Simplification: a vehicle hears only its own channel, so the model assumes each channel serves a local group (e.g. one direction); it measures channel capacity, not reach |
 | Time slots | 200 per frame, each vehicle draws its own at random, sends in it with probability 0.5 | | Design |
 | Vehicles in range | 50, 100, 200, 500 | | Angad sir: test with about 500 |

@@ -239,15 +239,15 @@ def page_radio() -> None:
     header("Radio load", "Short alerts mostly get through. Constant beacons don't.",
            "Angad sir's questions: about 500 vehicles, four priorities, small packets, several channels, and India's "
            "duty-cycle rule. ESP-NOW between retrofit boxes; LoRa between sign units. Broadcast has no "
-           "acknowledgement, so each alert is sent twice, blindly; these are modelled transmissions, not receipts.",
+           "acknowledgement, so the model allows two blind attempts. We count each alert once if a copy finishes alone before expiry.",
            [("Simulation, radio model", False)])
-    tiles([(f"Highest priority delivered, {most} vehicles", pct(at_most("priorities", "delivery")),
+    tiles([(f"Urgent alerts sent cleanly, {most} vehicles", f"{at_most('priorities', 'delivery'):.1%}",
             "with priority queuing, one channel", "blue"),
-           ("95% arrive within", f"{at_most('priorities', 'p95_delay_ms'):.0f} ms", "with priorities, one channel", ""),
+           ("Mean p95 delay on success", f"{at_most('priorities', 'p95_delay_ms'):.0f} ms", "with priorities, one channel", ""),
            ("With 10 Hz beacons, no priorities", pct(at_most(RADIO_MODES["With 10 Hz position beacons"][0], "delivery")),
             "of Highest-priority alerts get through", "red"),
            ("LoRa alerts per hour", f"{int(lora['alerts_per_hour'].max())}" if not lora.empty else "–",
-            "per sign unit at SF7 under the 1% rule", "")])
+            "per sign unit at SF7 with a 1% budget", "")])
     if getattr(st, "STATIC", False):  # the static site (dashboard/static_site.py) shows both cases
         cases = list(RADIO_MODES)
     else:
@@ -289,10 +289,10 @@ def _radio_charts(df: pd.DataFrame, case: str) -> None:
 
     left, right = st.columns(2, gap="large")
     with left:
-        st.altair_chart(line("delivery:Q", "Highest priority delivered in time", ".0%", alt.Scale(domain=[0, 1])),
+        st.altair_chart(line("delivery:Q", "Urgent alerts sent cleanly before expiry", ".1%", alt.Scale(domain=[0, 1])),
                         use_container_width=True)
     with right:
-        st.altair_chart(line("p95_delay_ms:Q", "95% arrive within (ms)", ",.0f", alt.Scale(type="log"),
+        st.altair_chart(line("p95_delay_ms:Q", "Mean p95 delay on success (ms)", ",.0f", alt.Scale(type="log"),
                              [1, 10, 100, 1000, 10000]), use_container_width=True)
 
 

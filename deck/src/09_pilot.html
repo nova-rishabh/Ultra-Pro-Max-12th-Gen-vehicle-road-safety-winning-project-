@@ -19,7 +19,7 @@
     .c-scale b { color:var(--ink); }
   </style>
   <div class="eyebrow">Cost, pilot and scale</div>
-  <h1>One crossing: {{cost_site}} in parts.</h1>
+  <h1>Parts for one crossing cost about {{cost_site}}</h1>
   <div class="c-wrap">
     <div class="c-cost">
       <div class="card">
@@ -27,17 +27,17 @@
         <div class="c-line"><span>Recheck unit</span><span>{{cost_recheck}}</span></div>
         <div class="c-line total"><span>One crossing</span><span>{{cost_site}}</span></div>
       </div>
-      <div class="c-note">Retail prices, 18 to 19 Dec 2026. Not yet priced: battery, charge controller, enclosure, pole, installation, calibration, upkeep. Optional in-car box: {{cost_box}}.</div>
+      <div class="c-note">Allowing {{battery}} per battery brings the estimate to <b>{{with_batteries}}</b> for two units on existing poles. Power controls, cases, mounts, installation, calibration and upkeep cost extra. The optional in-car box starts at {{cost_box}} in parts.</div>
     </div>
     <div class="c-steps">
       <h3>Pilot at one crossing, with the road authority</h3>
-      <div class="c-step"><div class="n">1</div><div><b>Diagnose the site.</b> <span>Map where people cross; check the limit and sight lines.</span></div></div>
-      <div class="c-step"><div class="n">2</div><div><b>Passive study.</b> <span>Radars on, display off; calibrate against reference equipment.</span></div></div>
+      <div class="c-step"><div class="n">1</div><div><b>Diagnose the site.</b> <span>Map where people cross and check the limit and sight lines.</span></div></div>
+      <div class="c-step"><div class="n">2</div><div><b>Passive study.</b> <span>With the display off, calibrate against reference equipment.</span></div></div>
       <div class="c-step"><div class="n">3</div><div><b>Closed course.</b> <span>Two vehicles abreast, rain, glare, link loss.</span></div></div>
-      <div class="c-step"><div class="n">4</div><div><b>Controlled trial.</b> <span>Randomised sign-on and sign-off days; one primary speed measure.</span></div></div>
+      <div class="c-step"><div class="n">4</div><div><b>Controlled trial.</b> <span>Randomise sign-on and sign-off days and compare speeds.</span></div></div>
       <div class="c-step"><div class="n">5</div><div><b>Persistence.</b> <span>Repeat after the novelty fades, then at a second site.</span></div></div>
-      <div class="c-scale"><b>Beyond one site:</b> the same two units at every crossing, each measuring its own effect, so authorities can put signs where the data says they work.</div>
+      <div class="c-scale">At a second crossing, repeat the test to see whether the effect holds under different traffic conditions.</div>
     </div>
   </div>
-  <div class="footer"><span>Prices: docs/SOURCES.md (Robocraze, Hubtronics, Moglix) and README section 5. Pilot stages: docs/STUDY_PROTOCOL.md (proposed, not run).</span><span class="page">__PAGE__</span></div>
+  <div class="footer"><span>Team estimates, 19 December 2026 · docs/SOURCES.md · Proposed study in docs/STUDY_PROTOCOL.md.</span><span class="page">__PAGE__</span></div>
 </section>

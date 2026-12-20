@@ -111,7 +111,7 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
  <label class="setting">Traffic on the channel<select id="rlTraffic"><option value="short">Short event alerts only</option><option value="beacons">Plus 10 Hz position beacons</option></select></label>
  <label class="setting">Setup<select id="rlSetup"><option value="0">One channel, no priorities</option><option value="1" selected>Priority queuing</option><option value="2">Priorities + 3 channels</option></select></label>
  <label class="setting">Vehicles in radio range<select id="rlN"><option>50</option><option>100</option><option>200</option><option selected>500</option></select></label>
- <table class="report"><tr><th>Highest-priority alerts (ESP-NOW)</th><th></th></tr><tr><td>Delivered before expiry</td><td id="rlDel"></td></tr><tr><td>95% arrive within</td><td id="rlP95"></td></tr></table>
+ <table class="report"><tr><th>Highest-priority alerts (ESP-NOW)</th><th></th></tr><tr><td>Sent cleanly before expiry</td><td id="rlDel"></td></tr><tr><td>Mean p95 delay on success</td><td id="rlP95"></td></tr></table>
  <h3>LoRa between sign units</h3>
  <label class="setting">Spreading factor (higher = longer range)<select id="rlSf"></select></label>
  <p class="note" id="rlLora"></p>
@@ -939,10 +939,10 @@ const RL_MODES={short:['one channel, first come first served','priorities','prio
 for(const l of D.summary.lora){const o=document.createElement('option');o.value=l.sf;o.textContent='SF'+l.sf;$('rlSf').append(o)}
 function radioLoad(){
  const row=D.summary.radio[RL_MODES[$('rlTraffic').value][+$('rlSetup').value]][$('rlN').value];
- txt('rlDel',row.delivery>0&&row.delivery<.001?'under 0.1%':((row.delivery>=.995&&row.delivery<1)||(row.delivery>0&&row.delivery<.095)?(100*row.delivery).toFixed(1):Math.round(100*row.delivery))+'%');
+ txt('rlDel',row.delivery>0&&row.delivery<.001?'under 0.1%':(100*row.delivery).toFixed(1)+'%');
  txt('rlP95',row.p95_ms>=1000?(row.p95_ms/1000).toFixed(1)+' s':Math.round(row.p95_ms)+' ms');
  const l=D.summary.lora.find(x=>x.sf===+$('rlSf').value);
- txt('rlLora','A 16-byte alert takes '+Math.round(l.airtime_ms)+' ms on air, so the '+Math.round(100*l.duty_cycle)+'% duty-cycle limit (DoT G.S.R. 853(E), 2021) allows '+l.per_hour+' alerts an hour per sign unit.');
+ txt('rlLora','A 16-byte alert takes '+Math.round(l.airtime_ms)+' ms on air, so the '+Math.round(100*l.duty_cycle)+'% airtime budget in this model allows '+l.per_hour+' alerts an hour per sign unit.');
 }
 for(const id of ['rlTraffic','rlSetup','rlN','rlSf'])$(id).onchange=radioLoad;
 function openModal(id){

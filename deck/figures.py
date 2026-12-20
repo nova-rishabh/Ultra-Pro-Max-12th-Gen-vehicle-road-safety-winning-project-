@@ -143,6 +143,13 @@ def compute() -> dict[str, tuple[str, str]]:
     f["lora_sf12_s"] = (_r(float(lb["12"]["airtime_ms"]) / 1000, 2) + " s", src + ": sf=12, airtime_ms")
     f["lora_sf12_h"] = (lb["12"]["alerts_per_hour"], src + ": sf=12, alerts_per_hour at 1% duty cycle")
 
+    bench = _rows("VehiLink_Three_Run_Results.csv")
+    src = "results/VehiLink_Three_Run_Results.csv"
+    for col in ("attempts", "unique_received", "duplicates"):
+        f["bench_" + col] = (str(sum(int(r[col]) for r in bench)), src + ": sum of " + col)
+    for row in bench:
+        f["bench_" + row["mode"].lower()] = (row["unique_received"], src + ": unique_received, " + row["mode"])
+
     # Parts (docs/SOURCES.md part prices and hardware revision; README section 5)
     src = "docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec); README section 5"
     sign = 412 + 876 + 775 + 4 * 590 + 1439
@@ -150,6 +157,9 @@ def compute() -> dict[str, tuple[str, str]]:
     f["cost_sign"] = (_inr(sign), src + ": ESP32 412 + radar 876 + LoRa 775 + 4 x P10 590 + 20 W panel 1,439")
     f["cost_recheck"] = (_inr(recheck), src + ": ESP32 412 + radar 876 + LoRa 775 + 20 W panel 1,439")
     f["cost_site"] = (_inr(sign + recheck), src + ": sign + recheck, before battery")
+    battery = 2049
+    f["battery"] = (_inr(battery), src + ": team battery allowance per unit")
+    f["with_batteries"] = (_inr(sign + recheck + 2 * battery), src + ": site + two battery allowances")
     f["cost_box"] = (_inr(412 + 167 + 27), src + ": ESP32 412 + OLED 167 + buzzer 27")
 
     f["v2v_rule"] = ("3 Aug 2026 draft; new vehicles from 1 Oct 2028; 5.875 to 5.925 GHz",
