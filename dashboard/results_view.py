@@ -46,7 +46,7 @@ div[data-testid="stMarkdownContainer"] p.section-sub { color: #6E6E73; font-size
 </style>"""
 
 
-@alt.theme.register("vehilink_apple", enable=True)
+@alt.theme.register("skorpel_apple", enable=True)
 def apple_theme() -> dict[str, Any]:
     return {"config": {
         "font": FONT, "background": "white", "view": {"stroke": None},
@@ -297,7 +297,7 @@ def _radio_charts(df: pd.DataFrame, case: str) -> None:
 
 
 def page_bench() -> None:
-    runs = data.load_result("VehiLink_Three_Run_Results")
+    runs = data.load_result("Skorpel_Three_Run_Results")
     if not runs.empty:
         sent = int(runs["attempts"].sum())
         received = int(runs["unique_received"].sum())

@@ -4,7 +4,7 @@
 
 A radar sign warns every driver who is too fast. A second sensor at the crossing checks whether they slowed. An optional ₹606 ESP32 box passes hazard alerts between vehicles, with no mobile network.
 
-[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/VehiLink_Standalone.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
+[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/Skorpel_Standalone.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
 
 Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 1: Safer speeds on rural roads and highways
 
@@ -81,8 +81,8 @@ Code: `velink/messages.py` (`Alert`, `Receiver`, `TxQueue`). The same bytes in `
 **1. Install** (about 3 minutes, mostly the SUMO download):
 
 ```bash
-git clone https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-.git vehilink
-cd vehilink
+git clone https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-.git skorpel
+cd skorpel
 python -m venv .venv                   # Windows: py -3.11 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate   (or call .venv\Scripts\python directly)
 pip install -r requirements.txt
@@ -118,7 +118,7 @@ python dashboard/static_site.py           # site/index.html, the results site (o
 - One simulation run: `python sim/run.py --scenario village --seed 1 --minutes 10 --set crossing.enabled=true --set stretch.units=2 --set fastag.read_p=0.0 --set crossing.sign=always` (under a second; output in `sim/out/`; the same command works in bash, PowerShell and cmd).
 - Interactive dashboard: `streamlit run dashboard/app.py`, then open http://localhost:8501.
 - Crossing simulator data and animation: `python sim/simulator_data.py` (writes `simulator/data.js`) and `python sim/animation_data.py` (writes `animation/assets/sim.js`); both regenerate the committed files exactly. Open `simulator/index.html` in a browser.
-- Crossing animation video (Node.js, downloads HyperFrames 0.10.43 and a headless Chrome on first use, about 1 minute): `cd animation && npm run render`, which writes `animation/renders/vehilink_crossing_simulation.mp4`; the next `python dashboard/static_site.py` puts it on the site.
+- Crossing animation video (Node.js, downloads HyperFrames 0.10.43 and a headless Chrome on first use, about 1 minute): `cd animation && npm run render`, which writes `animation/renders/skorpel_crossing_simulation.mp4`; the next `python dashboard/static_site.py` puts it on the site.
 - Crossing replay video (needs FFmpeg, about 3 minutes): `python sim/replay_video.py` writes `results/crossing_replay.mp4`.
 - Firmware (compiles; untested on boards, though a two-board bench test of the alert format passed with bench sketches, see `results/README.md`): `pio run -d firmware/retrofit` and `pio run -d firmware/sign` with [PlatformIO](https://platformio.org). The first build downloads the ESP32 toolchain; after that each takes about 15 s.
 
@@ -182,7 +182,7 @@ All results are **simulation results**, except one bench measurement of the aler
 
 ### ESP-NOW bench test: 300 of 300 alerts delivered
 
-`results/README.md`, `results/VehiLink_Three_Run_Results.csv`, sender and receiver logs. On 19 Dec 2026 an ESP32 DevKit broadcast the project's 14-byte hazard alert (`firmware/common/alert.h`) to an ESP32-C3 in three runs of 100: automatic at 1 Mb/s, automatic in long-range mode (250 kb/s), and BOOT-button presses at 1 Mb/s. The receiver accepted all 300 unique alerts, with zero duplicates and zero queue drops.
+`results/README.md`, `results/Skorpel_Three_Run_Results.csv`, sender and receiver logs. On 19 Dec 2026 an ESP32 DevKit broadcast the project's 14-byte hazard alert (`firmware/common/alert.h`) to an ESP32-C3 in three runs of 100: automatic at 1 Mb/s, automatic in long-range mode (250 kb/s), and BOOT-button presses at 1 Mb/s. The receiver accepted all 300 unique alerts, with zero duplicates and zero queue drops.
 
 | Run | Sent | Received | Missed |
 |---|---:|---:|---:|
@@ -296,9 +296,9 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 | Live results site (static copy of the dashboard, with the crossing animation) | https://vehilink.vercel.app |
 | Interactive crossing simulator (also embedded on the site) | https://vehilink.vercel.app/simulator/ |
 | 2-minute video | Pending final cut; the competition entry uses a viewable Google Drive link. |
-| Pitch deck, 10 slides | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
-| Illustrated standalone deck, 10 slides | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
-| Aaryav's V3 kit and box guide (separate branches) | [V3 kit: `vehilink-lr-v3`](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/vehilink-lr-v3) · [Box guide: `docs/vehilink-box-guide`](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/docs/vehilink-box-guide) |
+| Pitch deck, 10 slides | [PDF](docs/Skorpel_Pitch.pdf) · [PowerPoint with speaker notes](docs/Skorpel_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
+| Illustrated standalone deck, 10 slides | [PDF](docs/Skorpel_Standalone.pdf) · [PowerPoint](docs/Skorpel_Standalone.pptx) |
+| Aaryav's V3 kit and box guide (separate branches) | [Skorpel V3 kit](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/vehilink-lr-v3) · [ESP32 box guide](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/docs/vehilink-box-guide) |
 | Wiring diagrams | [Retrofit box](hardware/wiring_retrofit.svg) · [Sign unit](hardware/wiring_sign.svg) (design, not yet built) |
 | Pilot plan | [docs/PILOT.md](docs/PILOT.md) |
 | Design and plan | [FINAL_PLAN](docs/FINAL_PLAN.md) · [TRD](docs/TRD.md) · [ASSUMPTIONS](docs/ASSUMPTIONS.md) · [SOURCES](docs/SOURCES.md) |

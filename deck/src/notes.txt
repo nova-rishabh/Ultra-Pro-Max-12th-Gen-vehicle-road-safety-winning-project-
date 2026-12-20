@@ -1,4 +1,4 @@
-Speaker notes for docs/VehiLink_Pitch.pptx. {{key}} is filled from deck/figures.py; deck/numbers.csv lists each source.
+Speaker notes for docs/Skorpel_Pitch.pptx. {{key}} is filled from deck/figures.py; deck/numbers.csv lists each source.
 
 ## 01
 A radar sign warns drivers who exceed the limit. A second sensor measures speeding across all traffic at the crossing. Team T1 chose Theme 1, safer speeds on rural roads and highways.
@@ -46,7 +46,7 @@ See results/radio_load.csv and results/lora_budget.csv.
 The ESP32 DevKit sent {{bench_attempts}} messages directly to an ESP32-C3 across three runs. The receiver recorded {{bench_unique_received}} unique messages and {{bench_duplicates}} duplicates. We tested automatic sending in standard and long-range modes, then button presses in standard mode.
 The boards used dedicated test sketches at close range. The team did not measure range or latency. The full firmware compiles, but the radar parser, P10 display driver and integrated hardware tests are pending.
 The proposed retrofit box measures {{box_size}}. Its speed readout requires the GPS upgrade. The current firmware sends a manual hazard alert from a button.
-See results/VehiLink_Three_Run_Results.csv, docs/SOURCES.md and firmware/README.md.
+See results/Skorpel_Three_Run_Results.csv, docs/SOURCES.md and firmware/README.md.
 
 ## 09
 The sign costs {{cost_sign}} in parts and the second sensor costs {{cost_recheck}}. Together that is {{cost_site}}. Allowing {{battery}} for each battery brings the estimate to {{with_batteries}}. We assume existing poles. We still need quotes for power controls, enclosures, mounts, installation, calibration and upkeep. The optional in-car box starts at {{cost_box}}. Recheck parts availability and battery sizing before purchase.

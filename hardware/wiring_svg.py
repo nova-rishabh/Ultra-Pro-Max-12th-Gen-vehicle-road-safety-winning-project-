@@ -92,7 +92,7 @@ def route(s, a, b, kind, mx, dashed=False):
 
 
 def retrofit():
-    s = Svg(1180, 760, "VehiLink retrofit box: wiring", "firmware/retrofit/src/main.cpp · one box per vehicle · ESP-NOW, 2.4 GHz channel 1")
+    s = Svg(1180, 760, "Skorpel retrofit box: wiring", "firmware/retrofit/src/main.cpp · one box per vehicle · ESP-NOW, 2.4 GHz channel 1")
     e, eh = esp32(s, 470, 130, 240,
                   [("3v3", "3V3"), ("gndL", "GND"), ("21", "GPIO21 SDA"), ("22", "GPIO22 SCL"), ("16", "GPIO16 RX2")],
                   [("vin", "5V (VIN)"), ("gndR", "GND"), ("25", "GPIO25"), ("0", "GPIO0 BOOT")])
@@ -140,11 +140,11 @@ def retrofit():
         "Pins from the firmware: PIN_BUTTON = 0, PIN_BUZZER = 25, OLED on the default I2C pins (21, 22), address 0x3C.",
         "Compiles with PlatformIO for the ESP32 DevKit; untested on boards. No build photos: nothing has been built.",
         "Parts and prices: hardware/README.md. 5 V and 3.3 V only inside the box; 12 V stays in the fused car adapter."])
-    s.save(OUT / "wiring_retrofit.svg", "VehiLink retrofit box wiring diagram, design not yet built")
+    s.save(OUT / "wiring_retrofit.svg", "Skorpel retrofit box wiring diagram, design not yet built")
 
 
 def sign():
-    s = Svg(1240, 980, "VehiLink radar sign unit: wiring", "firmware/sign/src/main.cpp · one per site · the recheck unit is the same box without the panel and display")
+    s = Svg(1240, 980, "Skorpel radar sign unit: wiring", "firmware/sign/src/main.cpp · one per site · the recheck unit is the same box without the panel and display")
     e, eh = esp32(s, 500, 130, 240,
                   [("vinL", "5V (VIN)"), ("3v3L", "3V3"), ("gndL", "GND"), ("16", "GPIO16 RX2"), ("17", "GPIO17 TX2"),
                    ("13", "GPIO13"), ("14", "GPIO14")],
@@ -202,7 +202,7 @@ def sign():
     s.legend(50, 905, [
         "Pins from the firmware: radar UART2 on 16/17, TM1637 on 13/14, SX1262 new Module(5, 33, 32, 27) on VSPI, panel MOSFET on 26.",
         "Compile-only: no parts in hand, untested on boards, no build photos. Grounds are common. Power: final sizes after a 24-hour load measurement."])
-    s.save(OUT / "wiring_sign.svg", "VehiLink radar sign unit wiring diagram, design not yet built")
+    s.save(OUT / "wiring_sign.svg", "Skorpel radar sign unit wiring diagram, design not yet built")
 
 
 if __name__ == "__main__":

@@ -143,8 +143,8 @@ def compute() -> dict[str, tuple[str, str]]:
     f["lora_sf12_s"] = (_r(float(lb["12"]["airtime_ms"]) / 1000, 2) + " s", src + ": sf=12, airtime_ms")
     f["lora_sf12_h"] = (lb["12"]["alerts_per_hour"], src + ": sf=12, alerts_per_hour at 1% duty cycle")
 
-    bench = _rows("VehiLink_Three_Run_Results.csv")
-    src = "results/VehiLink_Three_Run_Results.csv"
+    bench = _rows("Skorpel_Three_Run_Results.csv")
+    src = "results/Skorpel_Three_Run_Results.csv"
     for col in ("attempts", "unique_received", "duplicates"):
         f["bench_" + col] = (str(sum(int(r[col]) for r in bench)), src + ": sum of " + col)
     for row in bench:
@@ -164,5 +164,5 @@ def compute() -> dict[str, tuple[str, str]]:
 
     f["v2v_rule"] = ("3 Aug 2026 draft; new vehicles from 1 Oct 2028; 5.875 to 5.925 GHz",
                      "docs/SOURCES.md: 2028 V2V (draft rule, not a final notification)")
-    f["box_size"] = ("88 × 55 × 25.5 mm", "docs/SOURCES.md: VehiLink Box Guide rev. 01, CAD model")
+    f["box_size"] = ("88 × 55 × 25.5 mm", "docs/SOURCES.md: ESP32 box guide rev. 01, CAD model")
     return f

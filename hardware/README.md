@@ -105,7 +105,7 @@ Wiring diagrams (**design, not yet built**), drawn from the pin numbers in the f
 
 On 19 December 2026, the receiver accepted 100 unique alerts in each of three runs. Two runs used standard mode and one used long-range mode. The receiver reported zero duplicates and zero queue drops. We did not measure range, latency or performance in moving vehicles.
 
-[Three-run CSV](../results/VehiLink_Three_Run_Results.csv) · [Score the recorded logs](../results/README.md#verify-the-counts) · [Repeat the test](../results/README.md#repeat-the-bench-test)
+[Three-run CSV](../results/Skorpel_Three_Run_Results.csv) · [Score the recorded logs](../results/README.md#verify-the-counts) · [Repeat the test](../results/README.md#repeat-the-bench-test)
 
 ## Planned test of two complete retrofit boxes
 

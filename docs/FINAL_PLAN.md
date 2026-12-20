@@ -21,7 +21,7 @@ For anything in the right-hand column: **leave the code, config defaults and tes
 
 **Measure, don't identify.** Slowdown is reported as crossing-speed statistics over all vehicles in matched sign-on and sign-off windows. Individual slowdown is reported only for vehicles matched with confidence, with ambiguous and unmatched vehicles counted separately.
 
-**Name:** VehiLink (to be confirmed by Rishabh; see section 9). Use one spelling everywhere.
+Use **Skorpel** throughout the submission.
 
 ## 2. Event rules this plan must meet (official page, re-read 18 Dec)
 
@@ -151,6 +151,5 @@ The [recorded two-board runs](../results/README.md) verified one-hop delivery wi
 ## 9. Decisions waiting for Rishabh (defaults apply until he answers)
 
 1. Fines and FASTag are out of the submission. **Default: out**, as agreed on 17 Dec.
-2. The name. **Default: VehiLink.**
-3. Hardware update, 19 Dec. The [two-board delivery test](../results/README.md) covered part of S2 using bench sketches. All 300 alerts arrived. S1 and S3 compile. Full-device testing, latency, negative cases and photos remain outstanding.
-4. DECISIONS.md line for this plan (draft for Rishabh's approval): `| 18 Dec | Submission = radar sign that warns every driver, downstream speed recheck at the crossing, ESP32 ESP-NOW retrofit for offline hazard alerts; no fines, FASTag or toll reader; docs/FINAL_PLAN.md overrides earlier docs | Agreed with Angad sir on the 17 Dec call (Aaryav's Final idea review) | Rishabh |`
+2. Hardware update, 19 Dec. The [two-board delivery test](../results/README.md) covered part of S2 using bench sketches. All 300 alerts arrived. S1 and S3 compile. Full-device testing, latency, negative cases and photos remain outstanding.
+3. DECISIONS.md line for this plan (draft for Rishabh's approval): `| 18 Dec | Submission = radar sign that warns every driver, downstream speed recheck at the crossing, ESP32 ESP-NOW retrofit for offline hazard alerts; no fines, FASTag or toll reader; docs/FINAL_PLAN.md overrides earlier docs | Agreed with Angad sir on the 17 Dec call (Aaryav's Final idea review) | Rishabh |`

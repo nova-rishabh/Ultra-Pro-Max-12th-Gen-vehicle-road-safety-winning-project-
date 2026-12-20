@@ -11,7 +11,7 @@ def test_site_builds_with_links_and_simulation_labels(tmp_path: Path) -> None:
     assert 'href="#simulator"' in page or not static_site.SIMULATOR.exists()
     assert "simulated traffic on NH-503" in page and "Two ESP32 boards" in page
     assert "no hardware has been built" not in page
-    if (static_site.ROOT / "results" / "VehiLink_Three_Run_Results.csv").exists():
+    if (static_site.ROOT / "results" / "Skorpel_Three_Run_Results.csv").exists():
         assert "300 of 300 messages reached the second board" in page
     assert "Simulation" in page  # every result page carries the label
     assert "/blob/main/docs/SOURCES.md" in page

@@ -392,9 +392,9 @@ PAGES = {
 
 
 def main() -> None:
-    st.set_page_config(page_title="VehiLink dashboard", layout="wide")
+    st.set_page_config(page_title="Skorpel dashboard", layout="wide")
     st.markdown(CSS + STYLE, unsafe_allow_html=True)
-    st.sidebar.markdown("### VehiLink")
+    st.sidebar.markdown("### Skorpel")
     st.sidebar.caption("A radar sign that warns every driver, a second sensor that checks, and an ESP32 box for "
                        "offline alerts. Results from the simulation.")
     names = list(PAGES)

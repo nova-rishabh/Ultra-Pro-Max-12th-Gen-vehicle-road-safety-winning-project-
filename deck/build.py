@@ -1,8 +1,8 @@
-"""Build the VehiLink pitch deck: python deck/build.py
+"""Build the Skorpel pitch deck: python deck/build.py
 
 Fills deck/src/NN_*.html with the figures from deck/figures.py (computed from results/*.csv), renders
-each slide to deck/png/NN.png with headless Chromium, prints all slides to docs/VehiLink_Pitch.pdf and
-puts the PNGs, full bleed, with speaker notes, into docs/VehiLink_Pitch.pptx. Every figure and its
+each slide to deck/png/NN.png with headless Chromium, prints all slides to docs/Skorpel_Pitch.pdf and
+puts the PNGs, full bleed, with speaker notes, into docs/Skorpel_Pitch.pptx. Every figure and its
 source row is written to deck/numbers.csv.
 
 Needs: a Chromium or chrome-headless-shell binary (set CHROME, or Playwright's copy in
@@ -26,7 +26,7 @@ sys.path.insert(0, str(DECK))
 from figures import ROOT as _R, compute  # noqa: E402
 
 SRC, BUILD, PNG = DECK / "src", DECK / "build", DECK / "png"
-PDF, PPTX = ROOT / "docs" / "VehiLink_Pitch.pdf", ROOT / "docs" / "VehiLink_Pitch.pptx"
+PDF, PPTX = ROOT / "docs" / "Skorpel_Pitch.pdf", ROOT / "docs" / "Skorpel_Pitch.pptx"
 W, H = 1920, 1080
 BLUE, GREY, LIGHT, INK, SEC, GRID, RED = "#0071E3", "#AEAEB2", "#D2D2D7", "#1D1D1F", "#6E6E73", "#E8E8ED", "#FF3B30"
 
@@ -153,7 +153,7 @@ def main() -> None:
     if len(slides) > 10:
         sys.exit("The event allows 10 slides or fewer")
     head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            '<link rel="stylesheet" href="../src/style.css"><style>@page{size:1920px 1080px;margin:0}</style></head><body>')
+            '<title>Skorpel pitch</title><link rel="stylesheet" href="../src/style.css"><style>@page{size:1920px 1080px;margin:0}</style></head><body>')
     bodies = []
     exe = chrome()
     for i, src in enumerate(slides, 1):
@@ -189,7 +189,7 @@ def build_pptx(n: int, notes: dict[str, str]) -> None:
         s = prs.slides.add_slide(blank)
         s.shapes.add_picture(str(PNG / f"{i:02d}.png"), 0, 0, prs.slide_width, prs.slide_height)
         s.notes_slide.notes_text_frame.text = notes.get(f"{i:02d}", "")
-    prs.core_properties.title = "VehiLink pitch"
+    prs.core_properties.title = "Skorpel pitch"
     prs.core_properties.author = "Team T1"
     prs.save(PPTX)
     print("wrote", PPTX)

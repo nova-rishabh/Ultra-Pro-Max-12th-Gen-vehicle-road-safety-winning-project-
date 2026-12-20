@@ -1,6 +1,6 @@
-# TRD: VE Link (working name)
+# TRD: Skorpel
 
-> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (FASTag reads, violation records, the fines experiments and the toll relay; section 13 on hazard alerts is current). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (FASTag reads, violation records, the fines experiments and the toll relay; section 13 on hazard alerts is current). The submission is Skorpel: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
 
 Technical requirements and design. What to build is in [PRD.md](PRD.md); tests in [TEST_PLAN.md](TEST_PLAN.md); who does what and when in [TASKS.md](TASKS.md). Every number used below as a model parameter lives in [ASSUMPTIONS.md](ASSUMPTIONS.md) and `config/default.toml`.
 

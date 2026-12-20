@@ -33,10 +33,10 @@ SECTIONS = [  # (anchor, nav label, page)
 SIMULATOR = ROOT / "simulator" / "index.html"  # interactive crossing simulator, served at /simulator/
 VEGA = ("https://cdn.jsdelivr.net/npm/vega@6", "https://cdn.jsdelivr.net/npm/vega-lite@6",
         "https://cdn.jsdelivr.net/npm/vega-embed@7")
-DECKS = (ROOT / "docs" / "VehiLink_Pitch.pdf",)
+DECKS = (ROOT / "docs" / "Skorpel_Pitch.pdf",)
 VIDEO_URL = ""  # the 2-minute video, once uploaded (unlisted YouTube or Drive); the link is hidden while empty
 MEDIA = {"crossing_replay.mp4": ROOT / "results" / "crossing_replay.mp4",       # copied when present
-         "simulation.mp4": ROOT / "animation" / "renders" / "vehilink_crossing_simulation.mp4"}
+         "simulation.mp4": ROOT / "animation" / "renders" / "skorpel_crossing_simulation.mp4"}
 
 
 class _Column:
@@ -201,7 +201,7 @@ HERO = """<header class="hero">
 SIM_SECTION = """<section class="sim" id="simulator"><div class="wrap">
 <p class="eyebrow2">Try it</p><h2>Drive the crossing yourself.</h2>
 <p class="lede2">Switch the radar sign on and off, follow one car from the driver's seat, compare both runs side by side, knock out the crossing radar, or send a hazard alert over the retrofit link.</p>
-<div class="simframe"><iframe src="simulator/" title="VehiLink crossing simulator" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
+<div class="simframe"><iframe src="simulator/" title="Skorpel crossing simulator" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
 <div class="simlinks"><a href="simulator/" target="_blank" rel="noopener">Open full screen &#8599;</a></div>
 <p class="caption">Replays 16 vehicles from the SUMO simulation (one seed, placeholder traffic) on a road drawn shorter than the real 250 m. The full results, over 10 seeds, are in the sections below.</p>
 </div></section>"""
@@ -340,11 +340,11 @@ def build(out: Path) -> Path:
            .replace('div[data-testid="stMarkdownContainer"] ', ""))
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VehiLink</title>
+<title>Skorpel</title>
 <meta name="description" content="A radar sign that warns every driver at a rural crossing, a second sensor that checks, and an ESP32 box for offline hazard alerts. Simulation results.">
 <style>{css}{PAGE_CSS}</style>{scripts}</head>
 <body>
-<nav class="top"><div class="in"><a class="brand" href="#">VehiLink</a>{nav}<a class="l keep" href="{REPO_URL}">GitHub</a></div></nav>
+<nav class="top"><div class="in"><a class="brand" href="#">Skorpel</a>{nav}<a class="l keep" href="{REPO_URL}">GitHub</a></div></nav>
 {_hero("deck.pdf" if deck else "")}
 {FILM if MEDIA["simulation.mp4"].exists() else ""}
 {SIM_SECTION if SIMULATOR.exists() else ""}

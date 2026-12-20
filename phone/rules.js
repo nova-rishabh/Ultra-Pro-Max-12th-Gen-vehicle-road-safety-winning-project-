@@ -1,5 +1,5 @@
 // The two in-car rules the phone demo runs, copied from velink so the phone shows what the car's
-// own VehiLink software would decide. Keep in step with:
+// own Skorpel software would decide. Keep in step with:
 //   SpeedCheck  <- velink/relay.py  Onboard.sample and cooldown_left (deck pages 5 to 8)
 //   followCheck <- velink/fog.py    follow_check (deck page 2)
 // phone/rules.test.mjs checks both against phone/cases.json, which velink itself writes.

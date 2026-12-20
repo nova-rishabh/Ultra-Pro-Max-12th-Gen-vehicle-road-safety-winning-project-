@@ -1,6 +1,6 @@
 # Demo video script (task T20)
 
-> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (working name VE Link and the mix, fines and measure charts, which are no longer used). The submission is VehiLink: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
+> **Earlier design, superseded by [FINAL_PLAN.md](FINAL_PLAN.md).** This file describes the first plan (the mix, fines and measure charts, which are no longer used). The submission is Skorpel: a radar sign that warns everyone, a recheck at the crossing and an ESP32 ESP-NOW retrofit, with no fines, FASTag or toll reader. Kept as a record; where it disagrees with FINAL_PLAN.md or the README, they win.
 
 Two minutes or less: 20 s problem, 70 s working solution, 30 s impact. Flow 2 (village stretch) leads; Flow 1 (blind curve) is secondary (DECISIONS.md, 15 Dec).
 
@@ -34,7 +34,7 @@ Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as 
 
 | Time | Shot | Voice-over |
 |---|---|---|
-| 0:20 to 0:30 | Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10` (finishes in seconds) | "VE Link is a chain of solar roadside units. Here, four of them run our real unit software inside a traffic simulation of a built-up stretch of National Highway 503 near Una, Himachal Pradesh." |
+| 0:20 to 0:30 | Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10` (finishes in seconds) | "Skorpel is a chain of solar roadside units. Here, four of them run our real unit software inside a traffic simulation of a built-up stretch of National Highway 503 near Una, Himachal Pradesh." |
 | 0:30 to 0:40 | Dashboard, **Map** page | "Each unit sees every vehicle with radar, with or without V2V, and talks to the next unit over LoRa radio, with no mobile network." |
 | 0:40 to 0:58 | Dashboard, **Village** page: per-sign table, then the "Every pass" chart | "A speeding driver sees their own speed. The next unit recognises the same vehicle, by its hashed FASTag or by when it should arrive, and checks whether it stayed slow. So every sign measures its own effect: here, the share of warned drivers who slowed by the next unit was [TBD from a non-placeholder run]." |
 | 0:58 to 1:10 | Dashboard, **Records** page: authority inbox with hashed IDs | "Only a driver still over the limit at three units in a row gets a violation record, passed unit to unit to the nearest police post. Tag IDs are hashed, and everyone else's are deleted." |
@@ -47,7 +47,7 @@ Check before recording: the 68.1% and 70.8% figures are marked in SOURCES.md as 
 |---|---|---|---|
 | 1:30 to 1:42 | Dashboard, **Results** page: `mix` chart | "With V2V alone, both vehicles need it: with 20% of vehicles equipped, only 4% of crashes have it on both sides. Our units warned [TBD] of hidden-vehicle encounters in time, with no V2V at all." | "20% of vehicles equipped: both have V2V in 4% of crashes [US DOT, 2020]" · units alone: [TBD from results/mix.csv] |
 | 1:42 to 1:52 | Dashboard, **Results** page: `fines` and `measure` charts | "We count our failures too: false fines [TBD from results/fines.csv], and how close each sign's measured effect is to the truth [TBD from results/measure.csv]." | [TBD] |
-| 1:52 to 2:00 | Closing card | "Solar, offline, and built from parts that exist today. VE Link, Team T1." | "Cost per unit: [TBD from the cost table]" · repository link |
+| 1:52 to 2:00 | Closing card | "Solar, offline, and built from parts that exist today. Skorpel, Team T1." | "Cost per unit: [TBD from the cost table]" · repository link |
 
 ## Shot list (all run from the repo)
 1. Terminal: `python sim/run.py --scenario village --seed 1 --minutes 10`.

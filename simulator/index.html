@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VehiLink · Crossing simulator</title>
+<title>Skorpel · Crossing simulator</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#131719;--surface:#1e2326;--line:#343a3c;--soft:#b4bdc0;--green:#bef968;--amber:#ffd07b;--blue:#9edaff;--pad:clamp(12px,2vw,30px);font:15px/1.42 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#f6f8f7;background:#131719;font-variant-numeric:tabular-nums}
@@ -56,7 +56,7 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
 </head><body>
 <div id="app">
 <div id="world"><canvas id="scene" aria-label="Illustrative village road simulation"></canvas></div>
-<header><div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M1 5h6q5 0 9 5l1 1-4 5-2-3q-2-2-5-2H1zm22 15 4-5 3 4q2 2 4 2h5v6h-6q-5 0-9-5zM1 21h5q3 0 5-3l7-9q4-5 10-5h10l-5 6h-5q-3 0-5 3l-7 9q-4 5-10 5H1z"/></svg>VehiLink</div>
+<header><div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M1 5h6q5 0 9 5l1 1-4 5-2-3q-2-2-5-2H1zm22 15 4-5 3 4q2 2 4 2h5v6h-6q-5 0-9-5zM1 21h5q3 0 5-3l7-9q4-5 10-5h10l-5 6h-5q-3 0-5 3l-7 9q-4 5-10 5H1z"/></svg>Skorpel</div>
 <nav aria-label="Perspective"><button id="god" title="God view" aria-label="God view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg><span>God view</span></button><button id="compare" title="Compare sign off and on" aria-label="Compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v16H4Q2 20 2 18V6Q2 4 4 4ZM15 4h5Q22 4 22 6v12q0 2-2 2h-5ZM12 3v18"/></svg><span>Compare</span></button><button id="driver" title="Driver view" aria-label="Driver view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 11Q12 6 22 11M3 13q7 0 7 8M21 13q-7 0-7 8M13.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span>Driver view</span></button></nav>
 <div class="tools"><button id="radioBtn" title="Priorities and radio load" aria-label="Priorities and radio load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l3-10 3 10M10 17h4M8 6a6 6 0 0 0 0 8M16 6a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M13.2 10a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 1 0 2.4 0"/></svg><span class="title">Radio</span></button><button id="results" title="Results and export" aria-label="Results and export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15v-5m5 5V5m5 10V8"/></svg><span class="title">Results</span></button><button class="ico" id="help" title="Demo guide" aria-label="Demo guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/></svg></button></div></header>
 <main id="stage">
@@ -126,7 +126,7 @@ dialog{border:1px solid #42494c;border-radius:21px;padding:0;background:#171c1f;
  <h3>Two experiments</h3><p>Judge demo replays 16 vehicles from the SUMO simulation of the NH-503 village road (seed 1, placeholder traffic) with feedback off and on: the same traffic, measured by both radars, including the reads they missed. Driver response picks the SUMO run with 20%, 30% (the repository assumption, from NHTSA DOT HS 813 170-A) or 50% of warned drivers slowing down. Live traffic lets you queue cars, auto-rickshaws and vans and switch sensors during a run.</p>
  <h3>What the simulation represents</h3><p>In the judge demo, speeds and times are SUMO's; the 250 m between the radars is drawn shorter, and each pass is drawn as a smooth change from its speed at A to its speed at B. Car sizes and the road are schematic. Closely spaced independent traces are drawn side by side for visibility. Opposing traffic is scenery and never enters the counts. The driver sees their own speed, the public sign and any fresh advisory. The two viewing angles are schematic.</p>
  <h3>Optional connected layer</h3><p>A synthetic debris alert (High priority) leaves at 9.5 s and expires 5 s later, as in the repository model. The hops are slowed down so you can watch them: 0.8 s for LoRa, 0.3 s processing and 0.45 s for ESP-NOW. Real airtime is about 51 ms for a 16-byte LoRa alert at SF7 and under 1 ms for an ESP-NOW frame. No message gives no assurance of safety.</p>
- <p class="note"><strong>VehiLink · crossing simulator</strong><br>All inputs and observations are simulated. This offline demonstration cannot establish real driver response, sensor accuracy, radio range or crash reduction.</p>
+ <p class="note"><strong>Skorpel · crossing simulator</strong><br>All inputs and observations are simulated. This offline demonstration cannot establish real driver response, sensor accuracy, radio range or crash reduction.</p>
 </div></dialog>
 <script src="data.js"></script>
 <script>
@@ -236,7 +236,7 @@ function auditSnapshot(){
  });
  const decision=site==="downstream"?"unavailable_crossing_sensor":site==="battery"?"unavailable_sign_treatment":!complete?"incomplete_run":
    counts.some(x=>x.crossing_coverage===null||x.crossing_coverage<QUALITY_GATE)?"below_illustrative_coverage_gate":"synthetic_comparison_only";
- return {schema_version:1,build:"VehiLink crossing simulator",data_type:"synthetic_not_field_evidence",
+ return {schema_version:1,build:"Skorpel crossing simulator",data_type:"synthetic_not_field_evidence",
   as_of_simulation_s:Number(t.toFixed(3)),complete,decision,assumptions:{posted_limit_kmh:LIMIT,schematic_spacing_m:DIST,driver_response_threshold_pct:Number($("response").value),
    sensor_misses_enabled:$("misses").checked,site_condition:site,illustrative_coverage_gate:QUALITY_GATE,radio_requested:$("radio").checked,
    radio_active:wireless,radio_fault:wireless?$("fault").value:null,hazard_ttl_s:TTL,expected_full_duration_s:END},counts};
@@ -745,13 +745,13 @@ function updateLive(){
 function exportLive(){
  const rows=['data_type,synthetic_vehicle,type,crossing_sim_s,approach_radar_kmh,sign_warned,crossing_radar_kmh,crossing_read_status'];
  for(const v of crossings)rows.push(['synthetic',v.id,kinds[v.type].name,v.time.toFixed(2),v.a.toFixed(1),v.warned,v.b==null?'':v.b.toFixed(1),v.b==null?'missed':'valid'].join(','));
- saveFile(rows.join('\r\n')+'\r\n','text/csv;charset=utf-8','VehiLink_live_observations.csv')
+ saveFile(rows.join('\r\n')+'\r\n','text/csv;charset=utf-8','Skorpel_live_observations.csv')
 }
-$("audit").onclick=()=>saveFile(JSON.stringify(auditSnapshot(),null,2)+"\n","application/json","VehiLink_synthetic_run_summary.json");
+$("audit").onclick=()=>saveFile(JSON.stringify(auditSnapshot(),null,2)+"\n","application/json","Skorpel_synthetic_run_summary.json");
 $("csv").onclick=()=>{if(live)return exportLive();
  const rows=["arm,synthetic_vehicle,a_time_s,simulated_entry_kmh,a_radar_seen,sign_warned,b_time_s,simulated_crossing_kmh,b_radar_seen,assumed_response_pct,misses_enabled,site_condition,generic_slow_down,individually_matchable,a_observed_kmh,b_observed_kmh"];
  traces.slice(0,2).forEach((trace,i)=>trace.forEach(v=>rows.push([i?"sign_on":"sign_off",v.id,v.at.toFixed(2),v.a,v.aRead,v.warned,v.arrived.toFixed(2),v.b,v.bRead,$("response").value,$("misses").checked,$("site").value,v.generic,v.aRead&&v.bRead&&!v.ambiguous,v.aRead&&!v.ambiguous?v.a:"",v.bRead?v.b:""].join(","))));
- saveFile(rows.join("\r\n")+"\r\n","text/csv;charset=utf-8","VehiLink_synthetic_comparison.csv");
+ saveFile(rows.join("\r\n")+"\r\n","text/csv;charset=utf-8","Skorpel_synthetic_comparison.csv");
 };
 
 
@@ -950,7 +950,7 @@ function openModal(id){
  if(id==='radioLoad')radioLoad();
  hide('fixedSettings',live);hide('liveSettings',!live);
  for(let el of ['config','guide','report','radioLoad'])hide(el,el!==id);
- txt('modalTitle',{config:'Simulation settings',report:'Crossing results',guide:'VehiLink simulator guide',radioLoad:'Priorities and radio load'}[id]);
+ txt('modalTitle',{config:'Simulation settings',report:'Crossing results',guide:'Skorpel simulator guide',radioLoad:'Priorities and radio load'}[id]);
  $('modal').showModal();$('modal').scrollTop=0;prevTime=null
 }
 function closeModal(){$('modal').close();prevTime=null;render()}

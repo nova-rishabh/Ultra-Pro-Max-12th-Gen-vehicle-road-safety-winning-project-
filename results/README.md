@@ -4,7 +4,7 @@
 
 An ESP32 DevKit broadcast 300 test alerts on channel 1. An ESP32-C3 accepted all 300 unique alerts. The sender and receiver recorded the same sequence numbers in each run. The receiver reported zero duplicates and zero queue drops.
 
-[VehiLink_Three_Run_Results.csv](VehiLink_Three_Run_Results.csv) · [VehiLink_Three_Run_Evidence.zip](VehiLink_Three_Run_Evidence.zip?raw=true)
+[Skorpel_Three_Run_Results.csv](Skorpel_Three_Run_Results.csv) · [Skorpel_Three_Run_Evidence.zip](Skorpel_Three_Run_Evidence.zip?raw=true)
 
 | Trigger | Radio mode | Run ID | Sent | Received | Missed |
 |---|---|---|---:|---:|---:|
@@ -35,8 +35,8 @@ The ZIP includes both sketches and the shared header. On two spare boards, use A
 
 | Sketch | Board | Role |
 |---|---|---|
-| `firmware/VehiLinkSender` | ESP32 Dev Module | DevKit sender |
-| `firmware/VehiLinkBench` | ESP32C3 Dev Module, USB CDC On Boot enabled | C3 receiver |
+| `firmware/SkorpelSender` | ESP32 Dev Module | DevKit sender |
+| `firmware/SkorpelBench` | ESP32C3 Dev Module, USB CDC On Boot enabled | C3 receiver |
 
 Open both serial monitors at 115200 baud. Send `?` to each and check for `READY` and a passing local check. Send `T` to the DevKit for the two automatic runs. After `DONE`, send `P` to the DevKit and press and release its BOOT button until it reports `DONE`. Send `?` to each board and save the matching summaries and bitmaps before disconnecting. The new run IDs will differ.
 

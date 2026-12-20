@@ -1,10 +1,10 @@
 {
-  "name": "vehilink-submission",
+  "name": "skorpel-submission",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "npx --yes hyperframes@0.10.43 preview",
     "check": "npx --yes hyperframes@0.10.43 check",
-    "render": "npx --yes hyperframes@0.10.43 render -o ../renders/vehilink_submission_draft.mp4"
+    "render": "npx --yes hyperframes@0.10.43 render -o ../renders/skorpel_submission_draft.mp4"
   }
 }

@@ -52,12 +52,12 @@ lora_sf7_ms,51 ms,"results/lora_budget.csv: sf=7, airtime_ms"
 lora_sf7_h,699,"results/lora_budget.csv: sf=7, alerts_per_hour at 1% duty cycle"
 lora_sf12_s,1.32 s,"results/lora_budget.csv: sf=12, airtime_ms"
 lora_sf12_h,27,"results/lora_budget.csv: sf=12, alerts_per_hour at 1% duty cycle"
-bench_attempts,300,results/VehiLink_Three_Run_Results.csv: sum of attempts
-bench_unique_received,300,results/VehiLink_Three_Run_Results.csv: sum of unique_received
-bench_duplicates,0,results/VehiLink_Three_Run_Results.csv: sum of duplicates
-bench_auto_std,100,"results/VehiLink_Three_Run_Results.csv: unique_received, AUTO_STD"
-bench_auto_lr,100,"results/VehiLink_Three_Run_Results.csv: unique_received, AUTO_LR"
-bench_press_std,100,"results/VehiLink_Three_Run_Results.csv: unique_received, PRESS_STD"
+bench_attempts,300,results/Skorpel_Three_Run_Results.csv: sum of attempts
+bench_unique_received,300,results/Skorpel_Three_Run_Results.csv: sum of unique_received
+bench_duplicates,0,results/Skorpel_Three_Run_Results.csv: sum of duplicates
+bench_auto_std,100,"results/Skorpel_Three_Run_Results.csv: unique_received, AUTO_STD"
+bench_auto_lr,100,"results/Skorpel_Three_Run_Results.csv: unique_received, AUTO_LR"
+bench_press_std,100,"results/Skorpel_Three_Run_Results.csv: unique_received, PRESS_STD"
 cost_sign,"₹5,862","docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec); README section 5: ESP32 412 + radar 876 + LoRa 775 + 4 x P10 590 + 20 W panel 1,439"
 cost_recheck,"₹3,502","docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec); README section 5: ESP32 412 + radar 876 + LoRa 775 + 20 W panel 1,439"
 cost_site,"₹9,364","docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec); README section 5: sign + recheck, before battery"
@@ -65,4 +65,4 @@ battery,"₹2,049",docs/SOURCES.md part prices (18 Dec) and hardware revision (1
 with_batteries,"₹13,462",docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec); README section 5: site + two battery allowances
 cost_box,₹606,docs/SOURCES.md part prices (18 Dec) and hardware revision (19 Dec); README section 5: ESP32 412 + OLED 167 + buzzer 27
 v2v_rule,3 Aug 2026 draft; new vehicles from 1 Oct 2028; 5.875 to 5.925 GHz,"docs/SOURCES.md: 2028 V2V (draft rule, not a final notification)"
-box_size,88 × 55 × 25.5 mm,"docs/SOURCES.md: VehiLink Box Guide rev. 01, CAD model"
+box_size,88 × 55 × 25.5 mm,"docs/SOURCES.md: ESP32 box guide rev. 01, CAD model"
