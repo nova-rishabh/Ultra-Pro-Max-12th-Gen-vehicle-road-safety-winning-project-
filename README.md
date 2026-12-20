@@ -4,7 +4,7 @@
 
 A radar sign warns every driver who is too fast. A second sensor at the crossing checks whether they slowed. An optional ₹606 ESP32 box passes hazard alerts between vehicles, with no mobile network.
 
-[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/VehiLink_Pitch.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
+[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/VehiLink_Standalone.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
 
 Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 1: Safer speeds on rural roads and highways
 
