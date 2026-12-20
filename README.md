@@ -31,7 +31,7 @@ Three parts. They measure and warn. They do not fine anyone, read FASTags or ide
 | Part | What it does | Needs anything in the vehicle? |
 |---|---|---|
 | **A. Radar sign** | A 24 GHz radar measures each approaching vehicle 40 m before the sign. Over the limit, the sign lights at once with "SLOW DOWN" and, when the reading can only belong to that driver, their speed. | No. Works with zero equipped vehicles |
-| **B. Recheck unit** | A second radar 250 m on, at the crossing, measures speed again. It compares sign-on and sign-off periods over all vehicles, to show whether the warning worked. | No |
+| **B. Recheck unit** | A second radar measures speed at the crossing, 210 m after the sign in the model. It compares sign-on and sign-off periods over all vehicles, to show whether the warning worked. | No |
 | **C. ESP32 retrofit box** | Vehicles without a V2V radio swap short hazard alerts over ESP-NOW: an oncoming vehicle at a blind bend, a slow vehicle in fog, a hazard ahead. No router, no SIM. Today the firmware receives and shows every alert type; only a manual "hazard ahead" button sends one. Not yet safe to rely on (section 6). | A box costing about ₹606 in parts |
 
 **Who it is for.**
@@ -45,7 +45,7 @@ Three parts. They measure and warn. They do not fine anyone, read FASTags or ide
 ## 3. How it works
 
 ```
-  traffic ──►  [A] radar sign  ──── 250 m ────►  [B] recheck at the crossing
+  traffic ──►  [A] radar sign  ──── 210 m ────►  [B] crossing measurement line
                warns at once                    measures every vehicle
                     │  LoRa 866 MHz, 1% duty cycle      │
                     └─────────── speed advisory ────────┘
@@ -75,6 +75,8 @@ Code: `velink/messages.py` (`Alert`, `Receiver`, `TxQueue`). The same bytes in `
 ## 4. Setup and run
 
 **You need:** Git, Python 3.11 or newer (tested on 3.11; every pinned package has wheels for 3.11 to 3.14), and about 2 GB of disk (SUMO is a 1.4 GB pip download). Optional: Node.js 18 or newer for the phone checks and the animation, PlatformIO for the firmware, FFmpeg for the replay video. Run every command from the repository root. Tested from a fresh clone on Linux (Arch, Python 3.11, 19 Dec) and on Windows 11 (Python 3.11, Node 24, checked by Rishabh on 18 Dec).
+
+**From a source ZIP:** Extract all files and open `simulator/index.html` for the offline demo. For a full numerical comparison, clone the repo and check out the exact commit used for the submitted ZIP with `git checkout --detach <submission-commit>` before running the steps below. The ZIP has no Git metadata, so it cannot run the full comparison.
 
 **1. Install** (about 3 minutes, mostly the SUMO download):
 
@@ -223,7 +225,7 @@ This used two bench sketches, not the full retrofit or sign firmware, and the fu
 | On, old speed back after 16 s | 77.3% | 46.9 km/h | 56.4 km/h |
 | On, old speed back after 8 s | 77.5% | 47.0 km/h | 56.6 km/h |
 
-A responder at 40 km/h needs 22.5 s for the 250 m to the crossing, so anyone who speeds up within about 20 s arrives at their old speed. NHTSA found the downstream effect of speed feedback signs smaller than at the sign. The release times are stress tests, not forecasts: the benefit at the crossing depends on how long drivers stay slow, which only a field study can measure.
+At a steady 40 km/h, the 250 m from A’s speed-check line to the crossing takes 22.5 s. In this simulation, allowing warned drivers to regain their old speed after 20 s erased the difference in the share over the limit. NHTSA found the downstream effect of speed feedback signs smaller than at the sign. The release times are stress tests, not forecasts: the benefit at the crossing depends on how long drivers stay slow, which only a field study can measure.
 
 ### Recheck by windows
 
@@ -293,7 +295,7 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 |---|---|
 | Live results site (static copy of the dashboard, with the crossing animation) | https://vehilink.vercel.app |
 | Interactive crossing simulator (also embedded on the site) | https://vehilink.vercel.app/simulator/ |
-| 2-minute video | [TBD, link after the final cut on Sun 20 Dec] |
+| 2-minute video | Pending final cut; the competition entry uses a viewable Google Drive link. |
 | Pitch deck, 10 slides | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
 | Illustrated standalone deck, 10 slides | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
 | Wiring diagrams | [Retrofit box](hardware/wiring_retrofit.svg) · [Sign unit](hardware/wiring_sign.svg) (design, not yet built) |
