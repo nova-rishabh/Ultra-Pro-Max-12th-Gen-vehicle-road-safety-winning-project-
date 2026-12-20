@@ -1,6 +1,6 @@
 # Submission pack
 
-Written Sat 19 Dec 2026 for the Unstop entry (deadline Sun 20 Dec 2026, 11:59 pm IST; we submit by 9 pm). Every number below comes from a CSV in `results/` or a line in [SOURCES.md](SOURCES.md); the trace is given in brackets after each answer and should **not** be pasted. [FINAL_PLAN.md](FINAL_PLAN.md) still overrides this file.
+Written Sat 19 Dec 2026 for the Unstop entry (team target: Sun 20 Dec 2026, 9 pm IST; confirm the submission-stage cutoff in Unstop). Every number below comes from a CSV in `results/` or a line in [SOURCES.md](SOURCES.md); the trace is given in brackets after each answer and should **not** be pasted. [FINAL_PLAN.md](FINAL_PLAN.md) still overrides this file.
 
 ## A. Idea submission: ready to paste
 
@@ -13,16 +13,16 @@ India recorded 1,77,175 road deaths in 2024; over-speeding was linked to 70.28% 
 > Trace: MoRTH, Road Accidents in India 2024, Tables 3.1 and 7.1 (SOURCES.md, Road deaths). V2V: India's draft rule of 3 Aug 2026 (SOURCES.md, V2V in India).
 
 ### Road users and location affected
-Pedestrians, cyclists and two-wheeler riders crossing or turning at village junctions on rural national and state highways, and every driver approaching them. Our test site is a village crossing on NH-503 near Una, Himachal Pradesh (road shape from OpenStreetMap), with a blind bend on NH-5 at Kharaban as a second case. Road authorities (PWD, NHAI) are the buyers; owners of older vehicles are optional users of the retrofit box.
+Pedestrians, cyclists and two-wheeler riders crossing or turning at village junctions on rural national and state highways, and every driver approaching them. Our simulation location is a village crossing on NH-503 near Una, Himachal Pradesh (road shape from OpenStreetMap), with a blind bend on NH-5 at Kharaban as a second case. Road authorities (PWD, NHAI) are the buyers; owners of older vehicles are optional users of the retrofit box.
 
 ### Proposed solution
 VehiLink has three parts that measure and warn; nothing fines or identifies anyone.
 (A) A solar radar sign measures each approaching vehicle 40 m before the sign and, the moment it is over the limit, shows "SLOW DOWN", with the driver's speed when the reading can only be theirs. It tracks every vehicle, so a slow car does not hide a speeder behind it, and it works with zero equipped vehicles.
-(B) A recheck radar 250 m on, at the crossing, measures speed again. The simulation alternates 10-minute windows. The proposed field pilot would randomise sign-on and sign-off blocks and compare speeds across all vehicles at the crossing.
+(B) A second radar measures speed at the crossing, 210 m after the sign in the model (250 m from the first speed-check line). The simulation alternates 10-minute windows. The proposed field pilot would randomise sign-on and sign-off blocks and compare speeds across all vehicles at the crossing.
 (C) An optional ESP32 retrofit box (about ₹606 in parts) lets vehicles without a factory V2V radio swap short hazard alerts over ESP-NOW, with no router or SIM. Alerts carry four priorities and an expiry time; a missing alert means "no information", never "all clear". It is a prototype: alerts are not yet authenticated, so it would be tested off public roads first.
 
 ### Novelty versus existing approaches
-Speed feedback signs exist and cut speeds at the sign, but drivers can brake at the sign and speed up after it, and in our prior-art search we found no product that checks speeds further down the road. Blind-bend warning poles also exist (for example Roads that Honk on the Jammu-Srinagar highway), and we credit them. What we did not find elsewhere: (1) a sign paired with its own downstream recheck at the crossing, run in randomised sign-on and sign-off windows so every site measures its own effect; (2) an offline alert format for low-cost retrofit boxes, with four priorities, an expiry time and where the alert applies, load-tested in a radio model with 500 vehicles in range, which could bridge the years before factory V2V reaches most of the fleet.
+Speed feedback signs exist and cut speeds at the sign, but drivers can brake at the sign and speed up after it, and in our prior-art search we found no product that checks speeds further down the road. Blind-bend warning poles also exist (for example Roads that Honk on the Jammu-Srinagar highway), and we credit them. What we did not find elsewhere: (1) a sign paired with its own downstream recheck at the crossing, run in randomised sign-on and sign-off windows so a pilot can estimate the effect at each site; (2) an offline alert format for low-cost retrofit boxes, with four priorities, an expiry time and where the alert applies, load-tested in a radio model with 500 vehicles in range, which could bridge the years before factory V2V reaches most of the fleet.
 
 > Trace: PRIOR_ART.md (part-by-part survey; "checking the same vehicle further down the road" not found); SOURCES.md, Existing systems.
 
@@ -42,14 +42,15 @@ We measure crossing speeds, not crashes, and claim no crash reduction. In a SUMO
 > Trace: results/crossing.csv, recheck.csv (sign_on True, wrong_matches / confident), radio_load.csv (vehicles 500, priority highest, modes 'priorities', 'priorities + 3 channels', 'position beacons 10 Hz, first come first served'), crossing_rain.csv (p_detect 0.8), bend.csv (pairs_both / pairs at radar_range_m 70 and 100); results/VehiLink_Three_Run_Results.csv (attempts, unique_received, duplicates per run); SOURCES.md.
 
 ### Deployment feasibility and rough cost
-Priced parts (Indian retail, 18 and 19 Dec 2026): sign unit ₹5,862 (with a 2 x 2 P10 display for 320 mm digits), recheck unit ₹3,502, so ₹9,364 per crossing before batteries; retrofit box ₹606 (₹892 with GPS). Batteries, enclosures, mounting, charge controller, installation, calibration and upkeep are not priced yet. Units run on a 20 W solar panel and a 12 V battery of at least 10 Ah (final sizes after a 24-hour load measurement) and need no mains power or mobile network. Firmware for both boxes is written and compiles but is untested on boards; a two-board bench test of the alert format passed (300 of 300 delivered, bench sketches, not the full box firmware), and the full units are not built yet. Before a pilot we must settle which row of the DoT 865 to 868 MHz licence-exemption rule (G.S.R. 853(E), 2021) the LoRa link falls under, and add adaptive power control. A pilot needs road-authority approval for one crossing, a measured traffic baseline, and a few weeks of randomised sign-on and sign-off blocks (docs/PILOT.md).
+Priced parts (Indian retail, 18 and 19 Dec 2026): sign unit ₹5,862 (with a 2 x 2 P10 display for 320 mm digits), recheck unit ₹3,502, so ₹9,364 per crossing before batteries; retrofit box ₹606 (₹892 with GPS). Batteries, enclosures, mounting, charge controller, installation, calibration and upkeep are not priced yet. Each unit is designed for a 20 W solar panel and a 12 V battery of at least 10 Ah, with final sizing pending a 24-hour load measurement. The design does not rely on mains power or a mobile network. Firmware for both boxes is written and compiles but is untested on boards; a two-board bench test of the alert format passed (300 of 300 delivered, bench sketches, not the full box firmware), and the full units are not built yet. Before a pilot we must settle which row of the DoT 865 to 868 MHz licence-exemption rule (G.S.R. 853(E), 2021) the LoRa link falls under, and add adaptive power control. A pilot needs road-authority approval for one crossing, a measured traffic baseline, and a few weeks of randomised sign-on and sign-off blocks (docs/PILOT.md).
 
 > Trace: README section 5; hardware/README.md (Parts and prices, Power budget); docs/PILOT.md section 6; deck/numbers.csv (cost_sign, cost_recheck, cost_site); SOURCES.md, Hardware and cost check and Radio band.
 
 ### Links to paste
 - Repository: https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project- (or `https://github.com/nova-rishabh/vehilink` after the rename in section D)
 - Live site: https://vehilink.vercel.app · Simulator: https://vehilink.vercel.app/simulator/
-- Video: [TBD, unlisted YouTube or Drive]
+- Project ZIP: [TBD, Google Drive folder containing the complete ZIP and README; verify signed-out access]
+- Video: [TBD, separate viewable Google Drive video link; at most 2 minutes]
 - Deck: docs/VehiLink_Pitch.pdf
 
 ## B. Checklist: every official requirement
@@ -70,9 +71,9 @@ Status: **done** (in the repo now), **draft** (exists, not final), **missing** (
 | README 8. Team contributions | README.md section 8 | done |
 | Proof of concept reproducible from the repo | [Simulation checks](../scripts/reproduce.py) in README section 4 and [separate instructions for scoring the recorded bench logs](../results/README.md#verify-the-counts) | done |
 | Everything in the video runs from the repo | Video script must use only the site, simulator, `results/` charts and `animation/` | draft: check against the final cut |
-| Video, 2 minutes max (20 s problem, 70 s solution, 30 s impact) | [Video script and render instructions](VIDEO_SCRIPT_FINAL.md) | draft (upload link missing) |
+| Video, 2 minutes max (20 s problem, 70 s solution, 30 s impact) | [Video script and render instructions](VIDEO_SCRIPT_FINAL.md) | draft (upload link missing; preset radio card at 1:13–1:26 is stale, so omit it or refresh it from the final CSV before rendering) |
 | Pitch deck, 10 slides or fewer | docs/VehiLink_Pitch.pdf / .pptx (10 slides, figures traced in deck/numbers.csv) | done (slides 6 and 8 and their notes include the [bench results](../results/README.md)) |
-| Live demo | https://vehilink.vercel.app, /simulator/ | done (redeploy after merge so the hero links appear) |
+| Live demo | https://vehilink.vercel.app, /simulator/ | live on an older build; updated GitHub results and deck are the reference until redeployment |
 | Hardware: design files | hardware/README.md, hardware/wiring_*.svg, box guide PDF referenced in SOURCES.md | done (design, not built) |
 | Hardware: wiring diagrams | hardware/wiring_retrofit.svg, hardware/wiring_sign.svg | done (design, not yet built) |
 | Hardware: parts list with costs | README section 5, hardware/README.md | done; enclosures and installation not priced |
