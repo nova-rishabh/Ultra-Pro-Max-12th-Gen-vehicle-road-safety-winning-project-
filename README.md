@@ -4,7 +4,7 @@
 
 A radar sign warns every driver who is too fast. A second sensor at the crossing checks whether they slowed. An optional ₹606 ESP32 box passes hazard alerts between vehicles, with no mobile network.
 
-[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/VehiLink_Standalone.pdf) · Video: link to come · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
+[Live site](https://vehilink.vercel.app) · [Simulator](https://vehilink.vercel.app/simulator/) · [Pitch deck](docs/VehiLink_Standalone.pdf) · [Video](https://drive.google.com/file/d/15LxfsAzl_u7Yl4yNeAMduxSMJtxZqdxk/view?usp=sharing) · [Wiring](hardware/README.md#wiring) · [Pilot plan](docs/PILOT.md)
 
 Team T1 · Road Safety Hackathon 2027 (CoERS, IIT Madras, with PanIIT) · Theme 1: Safer speeds on rural roads and highways
 
@@ -295,7 +295,7 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 |---|---|
 | Live results site (static copy of the dashboard, with the crossing animation) | https://vehilink.vercel.app |
 | Interactive crossing simulator (also embedded on the site) | https://vehilink.vercel.app/simulator/ |
-| 2-minute video | Pending final cut; the competition entry uses a viewable Google Drive link. |
+| 2-minute video | [Google Drive](https://drive.google.com/file/d/15LxfsAzl_u7Yl4yNeAMduxSMJtxZqdxk/view?usp=sharing) |
 | Pitch deck, 10 slides | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
 | Illustrated standalone deck, 10 slides | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
 | Aaryav's V3 kit and box guide (separate branches) | [V3 kit: `vehilink-lr-v3`](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/vehilink-lr-v3) · [Box guide: `docs/vehilink-box-guide`](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/docs/vehilink-box-guide) |
