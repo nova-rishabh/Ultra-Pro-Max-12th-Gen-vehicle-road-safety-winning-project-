@@ -1,4 +1,4 @@
-# VehiLink
+# Skorpel
 
 **Safer speeds at rural crossings, without asking drivers to buy anything.**
 
@@ -298,6 +298,7 @@ Wrong outcome measures, selective radar misses, time imbalance between sign stat
 | 2-minute video | Pending final cut; the competition entry uses a viewable Google Drive link. |
 | Pitch deck, 10 slides | [PDF](docs/VehiLink_Pitch.pdf) · [PowerPoint with speaker notes](docs/VehiLink_Pitch.pptx) · rebuild with `python deck/build.py` (figures traced in `deck/numbers.csv`) |
 | Illustrated standalone deck, 10 slides | [PDF](docs/VehiLink_Standalone.pdf) · [PowerPoint](docs/VehiLink_Standalone.pptx) |
+| Aaryav's V3 kit and box guide (separate branches) | [V3 kit: `vehilink-lr-v3`](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/vehilink-lr-v3) · [Box guide: `docs/vehilink-box-guide`](https://github.com/nova-rishabh/Ultra-Pro-Max-12th-Gen-vehicle-road-safety-winning-project-/tree/docs/vehilink-box-guide) |
 | Wiring diagrams | [Retrofit box](hardware/wiring_retrofit.svg) · [Sign unit](hardware/wiring_sign.svg) (design, not yet built) |
 | Pilot plan | [docs/PILOT.md](docs/PILOT.md) |
 | Design and plan | [FINAL_PLAN](docs/FINAL_PLAN.md) · [TRD](docs/TRD.md) · [ASSUMPTIONS](docs/ASSUMPTIONS.md) · [SOURCES](docs/SOURCES.md) |
