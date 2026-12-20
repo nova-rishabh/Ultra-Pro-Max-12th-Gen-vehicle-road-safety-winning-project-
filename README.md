@@ -311,8 +311,8 @@ Team T1. Guided by Angad sir.
 
 | Member | Contribution |
 |---|---|
-| **Rishabh** | Team lead, review, Unstop entry |
+| **Rishabh** | Project lead, video and submission (Unstop entry) |
 | **Shaurya** | Code, simulation, results |
-| **Aaryav** | Deck, video edit |
+| **Aaryav** | Idea, pitch deck and the 300/300 ESP32 bench test |
 
 **Credits.** SUMO (Eclipse, EPL-2.0), OpenStreetMap contributors (ODbL), NumPy, Matplotlib, pandas, Streamlit, Altair, pydeck, pytest, PlatformIO, Arduino core for ESP32, Adafruit SSD1306 and GFX, RadioLib and TM1637Display. Versions and licences: [docs/SOURCES.md](docs/SOURCES.md).
